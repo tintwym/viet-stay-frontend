@@ -29,7 +29,7 @@ export const metadata: Metadata = {
     template: "%s · An Việt",
   },
   description:
-    "Plan Vietnam tours and family homestays with clear day-by-day itineraries. Bilingual EN / မြန်မာ.",
+    "Clear Vietnam itineraries and handpicked Da Nang stays. Bilingual EN / မြန်မာ.",
 };
 
 export default function RootLayout({

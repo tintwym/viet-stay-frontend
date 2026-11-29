@@ -61,12 +61,12 @@ export const ui = {
   },
   heroCtaPlan: { en: "Plan with AI", my: "AI နဲ့ စီစဉ်ရန်" },
   heroHeadline: {
-    en: "Plan Vietnam like a clear itinerary.",
-    my: "ဗီယက်နမ်ခရီးကို အစီအစဉ်ရှင်းရှင်းနဲ့ စီစဉ်ပါ။",
+    en: "Vietnam, planned with quiet clarity.",
+    my: "ဗီယက်နမ်ခရီးကို တိတိကျကျ၊ ရှင်းရှင်းလင်းလင်း စီစဉ်ပါ။",
   },
   heroSupport: {
-    en: "Vietnam day tours plus Airbnb-style stays focused on Da Nang.",
-    my: "ဗီယက်နမ် နေ့စဉ်ခရီးစဉ်များနဲ့ ဒါနန်းအဓိက Airbnb ပုံစံ တည်းခိုရာများ။",
+    en: "Guided day routes across the country, and handpicked homes along Da Nang’s coast.",
+    my: "နိုင်ငံအနှံ့ လမ်းညွှန်ပါ နေ့စဉ်ခရီးများ၊ ဒါနန်းကမ်းခြေတစ်လျှောက် ရွေးချယ်ထားသော နေအိမ်များ။",
   },
   heroCtaTours: { en: "Browse tours", my: "ခရီးစဉ်များကြည့်ရန်" },
   heroCtaHomestays: { en: "Find a Da Nang stay", my: "ဒါနန်းတည်းခိုရာ ရှာရန်" },
@@ -79,8 +79,8 @@ export const ui = {
   },
   featuredHomestays: { en: "Stays in Da Nang", my: "ဒါနန်းရှိ တည်းခိုရာများ" },
   featuredHomestaysSupport: {
-    en: "Search apartments, houses, and rooms by neighborhood — My Khe to Son Tra.",
-    my: "ရပ်ကွက်အလိုက် တိုက်ခန်း၊ အိမ်နဲ့ အခန်းများ ရှာပါ — မီခေမှ ဆွန်ထရာအထိ။",
+    en: "Beach lofts, river flats, and quiet hillside houses — from My Khe to Son Tra.",
+    my: "ကမ်းခြေလော့ဖ်၊ မြစ်ကမ်းတိုက်ခန်း၊ တောင်စောင်းအိမ်ငြိမ်များ — မီခေမှ ဆွန်ထရာအထိ။",
   },
   viewAll: { en: "View all", my: "အားလုံးကြည့်ရန်" },
   days: { en: "days", my: "ရက်" },
@@ -134,8 +134,8 @@ export const ui = {
   },
   homestaysTitle: { en: "Stays in Da Nang", my: "ဒါနန်းရှိ တည်းခိုရာများ" },
   homestaysSupport: {
-    en: "Airbnb-style search for apartments, houses, and rooms across Da Nang.",
-    my: "ဒါနန်းတစ်မြို့လုံးရှိ တိုက်ခန်း၊ အိမ်နဲ့ အခန်းများကို Airbnb ပုံစံနဲ့ ရှာပါ။",
+    en: "Browse apartments, houses, and rooms across Da Nang — filter by dates, guests, and neighborhood.",
+    my: "ဒါနန်းတစ်မြို့လုံးရှိ တိုက်ခန်း၊ အိမ်နဲ့ အခန်းများကို ရက်၊ ဧည့်သည်နဲ့ ရပ်ကွက်အလိုက် ရှာပါ။",
   },
   bookingTitle: { en: "Booking inquiry", my: "ကြိုတင်မေးမြန်းခြင်း" },
   bookingSupport: {
@@ -206,8 +206,8 @@ export const ui = {
   afternoon: { en: "Afternoon", my: "နေ့လည်" },
   evening: { en: "Evening", my: "ညနေ" },
   footerTagline: {
-    en: "An Việt — Vietnam tours and Da Nang stays, planned with a clear schedule.",
-    my: "အန်ဗီယက် — ဗီယက်နမ်ခရီးစဉ်များနဲ့ ဒါနန်းတည်းခိုရာများ၊ အစီအစဉ်ရှင်းရှင်း။",
+    en: "An Việt — clear Vietnam itineraries, and stays chosen for Da Nang.",
+    my: "အန်ဗီယက် — ဗီယက်နမ်ခရီးအစီအစဉ် ရှင်းရှင်း၊ ဒါနန်းအတွက် ရွေးချယ်ထားသော တည်းခိုရာများ။",
   },
   footerExplore: { en: "Explore", my: "လှည့်ကြည့်ရန်" },
   footerContact: { en: "Contact us", my: "ဆက်သွယ်ရန်" },
@@ -242,8 +242,8 @@ export const ui = {
     my: "ခရီးစဉ် သို့မဟုတ် ဒါနန်းတည်းခိုရာ ရွေးပါ",
   },
   step1Body: {
-    en: "Browse day tours across Vietnam, then search Da Nang apartments and homes.",
-    my: "ဗီယက်နမ်ခရီးစဉ်များကို ကြည့်ပြီး ဒါနန်းတိုက်ခန်း/အိမ်များကို ရှာပါ။",
+    en: "Choose a guided route across Vietnam, or a home that fits your Da Nang days.",
+    my: "ဗီယက်နမ်လမ်းညွှန်ခရီးတစ်ခု၊ သို့မဟုတ် ဒါနန်းနေ့များနဲ့ ကိုက်ညီတဲ့ နေအိမ်တစ်လုံး ရွေးပါ။",
   },
   step2Title: { en: "Send an inquiry", my: "မေးမြန်းချက် ပို့ပါ" },
   step2Body: {
