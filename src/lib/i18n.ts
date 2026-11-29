@@ -1,5 +1,7 @@
 export type Locale = "en" | "my";
 
+export const LOCALE_COOKIE = "anviet-locale";
+
 export type LocalizedString = {
   en: string;
   my: string;

@@ -9,7 +9,13 @@ import {
   useState,
   type ReactNode,
 } from "react";
-import { ui, t, type Locale, type LocalizedString } from "@/lib/i18n";
+import {
+  ui,
+  t,
+  LOCALE_COOKIE,
+  type Locale,
+  type LocalizedString,
+} from "@/lib/i18n";
 
 type LocaleContextValue = {
   locale: Locale;
@@ -20,25 +26,26 @@ type LocaleContextValue = {
 
 const LocaleContext = createContext<LocaleContextValue | null>(null);
 
-const STORAGE_KEY = "anviet-locale";
+function persistLocale(locale: Locale) {
+  window.localStorage.setItem(LOCALE_COOKIE, locale);
+  document.cookie = `${LOCALE_COOKIE}=${locale};path=/;max-age=31536000;samesite=lax`;
+  document.documentElement.lang = locale === "my" ? "my" : "en";
+}
 
 export function LocaleProvider({ children }: { children: ReactNode }) {
+  // Always start with "en" so SSR HTML and the first client render match.
   const [locale, setLocaleState] = useState<Locale>("en");
-  const [ready, setReady] = useState(false);
 
   useEffect(() => {
-    const saved = window.localStorage.getItem(STORAGE_KEY);
-    if (saved === "en" || saved === "my") {
-      setLocaleState(saved);
-    }
-    setReady(true);
+    const saved = window.localStorage.getItem(LOCALE_COOKIE);
+    const next = saved === "en" || saved === "my" ? saved : "en";
+    setLocaleState(next);
+    persistLocale(next);
   }, []);
 
   useEffect(() => {
-    if (!ready) return;
-    document.documentElement.lang = locale === "my" ? "my" : "en";
-    window.localStorage.setItem(STORAGE_KEY, locale);
-  }, [locale, ready]);
+    persistLocale(locale);
+  }, [locale]);
 
   const setLocale = useCallback((next: Locale) => {
     setLocaleState(next);

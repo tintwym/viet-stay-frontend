@@ -39,6 +39,7 @@ export default function RootLayout({
     <html
       lang="en"
       className={`${display.variable} ${body.variable} ${myanmar.variable} h-full`}
+      suppressHydrationWarning
     >
       <body
         className="flex min-h-full flex-col font-[family-name:var(--font-body),family-name:var(--font-myanmar),sans-serif]"
@@ -48,7 +49,9 @@ export default function RootLayout({
             <SiteHeader />
           </Suspense>
           <main className="flex-1">{children}</main>
-          <SiteFooter />
+          <Suspense fallback={null}>
+            <SiteFooter />
+          </Suspense>
         </LocaleProvider>
       </body>
     </html>

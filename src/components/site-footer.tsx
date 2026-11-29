@@ -14,7 +14,6 @@ const CONTACT = {
 
 export function SiteFooter() {
   const { copy, tx } = useLocale();
-  const year = new Date().getFullYear();
 
   return (
     <footer className="mt-auto border-t border-[var(--jade)]/10 bg-[var(--jade-deep)] text-white">
@@ -133,7 +132,7 @@ export function SiteFooter() {
       <div className="border-t border-white/10">
         <div className="mx-auto flex max-w-6xl flex-col gap-1 px-4 py-4 text-xs text-white/50 sm:flex-row sm:items-center sm:justify-between sm:px-6">
           <p>
-            © {year} {copy.brandMark}. {tx(copy.footerRights)}
+            © 2026 {copy.brandMark}. {tx(copy.footerRights)}
           </p>
           <a href={`mailto:${CONTACT.email}`} className="hover:text-white/80">
             {CONTACT.email}
