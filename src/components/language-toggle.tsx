@@ -29,7 +29,7 @@ export function LanguageToggle({
         type="button"
         onClick={() => setLocale("en")}
         className={cn(
-          "rounded-full px-2.5 py-1 text-xs font-medium transition-colors",
+          "min-w-[2.25rem] rounded-full px-2.5 py-1 text-xs font-medium leading-none transition-colors",
           locale === "en"
             ? hero
               ? "bg-white text-[var(--jade-deep)]"
@@ -45,7 +45,7 @@ export function LanguageToggle({
         type="button"
         onClick={() => setLocale("my")}
         className={cn(
-          "rounded-full px-2.5 py-1 text-xs font-medium transition-colors",
+          "min-w-[2.5rem] rounded-full px-2.5 py-1 text-xs font-medium leading-none transition-colors",
           locale === "my"
             ? hero
               ? "bg-white text-[var(--jade-deep)]"

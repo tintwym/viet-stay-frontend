@@ -57,7 +57,7 @@ export function SiteHeader() {
         <Link
           href="/"
           className={cn(
-            "font-[family-name:var(--font-display)] text-2xl tracking-tight sm:text-[1.7rem]",
+            "font-[family-name:var(--font-display),family-name:var(--font-myanmar)] text-2xl tracking-tight sm:text-[1.7rem]",
             solid ? "text-[var(--jade-deep)]" : "text-white drop-shadow-sm",
           )}
         >
@@ -69,7 +69,11 @@ export function SiteHeader() {
             const active =
               link.href === "/"
                 ? pathname === "/"
-                : pathname.startsWith(link.href);
+                : link.href === "/homestays"
+                  ? pathname === "/homestays" ||
+                    pathname.startsWith("/homestays/")
+                  : pathname === link.href ||
+                    pathname.startsWith(`${link.href}/`);
             return (
               <Link
                 key={link.href}
@@ -103,7 +107,7 @@ export function SiteHeader() {
             className={cn(
               solid
                 ? "text-[var(--jade-deep)] hover:bg-[var(--jade)]/10"
-                : "text-white hover:bg-white/15 hover:text-white",
+                : "text-white drop-shadow-[0_1px_6px_rgba(12,40,34,0.45)] hover:bg-white/15 hover:text-white",
             )}
             onClick={() => setOpen((v) => !v)}
             aria-expanded={open}
@@ -124,21 +128,35 @@ export function SiteHeader() {
           )}
         >
           <nav className="flex flex-col gap-1">
-            {links.map((link) => (
-              <Link
-                key={link.href}
-                href={link.href}
-                onClick={() => setOpen(false)}
-                className={cn(
-                  "rounded-xl px-3 py-2.5 text-sm",
-                  solid
-                    ? "text-[var(--ink)] hover:bg-[var(--jade)]/10"
-                    : "text-white/90 hover:bg-white/10",
-                )}
-              >
-                {link.label}
-              </Link>
-            ))}
+            {links.map((link) => {
+              const active =
+                link.href === "/"
+                  ? pathname === "/"
+                  : link.href === "/homestays"
+                    ? pathname === "/homestays" ||
+                      pathname.startsWith("/homestays/")
+                    : pathname === link.href ||
+                      pathname.startsWith(`${link.href}/`);
+              return (
+                <Link
+                  key={link.href}
+                  href={link.href}
+                  onClick={() => setOpen(false)}
+                  className={cn(
+                    "rounded-xl px-3 py-2.5 text-sm",
+                    solid
+                      ? active
+                        ? "bg-[var(--jade)]/12 font-medium text-[var(--jade-deep)]"
+                        : "text-[var(--ink)] hover:bg-[var(--jade)]/10"
+                      : active
+                        ? "bg-white/15 font-medium text-white"
+                        : "text-white/90 hover:bg-white/10",
+                  )}
+                >
+                  {link.label}
+                </Link>
+              );
+            })}
           </nav>
         </div>
       ) : null}

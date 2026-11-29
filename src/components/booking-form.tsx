@@ -195,7 +195,7 @@ export function BookingForm() {
         </div>
       </div>
 
-      <div className="grid gap-4 sm:grid-cols-3">
+      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
         <div className="space-y-2">
           <Label htmlFor="checkIn">{tx(copy.formCheckIn)}</Label>
           <Input
@@ -216,7 +216,7 @@ export function BookingForm() {
             onChange={(e) => update("checkOut", e.target.value)}
           />
         </div>
-        <div className="space-y-2">
+        <div className="space-y-2 sm:col-span-2 lg:col-span-1">
           <Label htmlFor="guests">{tx(copy.formGuests)}</Label>
           <Input
             id="guests"

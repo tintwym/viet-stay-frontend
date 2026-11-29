@@ -32,7 +32,7 @@ export function TourDetail({ tour }: { tour: Tour }) {
           <p className="text-xs tracking-[0.14em] text-white/75 uppercase">
             {tx(tour.region)}
           </p>
-          <h1 className="mt-2 max-w-3xl font-[family-name:var(--font-display)] text-4xl text-white sm:text-5xl">
+          <h1 className="mt-2 max-w-3xl font-[family-name:var(--font-display),family-name:var(--font-myanmar)] text-4xl text-white sm:text-5xl">
             {tx(tour.title)}
           </h1>
         </div>
@@ -53,7 +53,7 @@ export function TourDetail({ tour }: { tour: Tour }) {
             </FadeIn>
 
             <FadeIn className="mt-12" delayMs={80}>
-              <h2 className="font-[family-name:var(--font-display)] text-3xl text-[var(--ink)]">
+              <h2 className="font-[family-name:var(--font-display),family-name:var(--font-myanmar)] text-3xl text-[var(--ink)]">
                 {tx(copy.itinerary)}
               </h2>
               <p className="mt-2 text-sm text-[var(--ink-soft)]">
@@ -68,7 +68,7 @@ export function TourDetail({ tour }: { tour: Tour }) {
           <aside className="h-fit space-y-8 lg:sticky lg:top-8">
             <FadeIn delayMs={120}>
               <div className="rounded-3xl border border-[var(--ink-soft)]/10 bg-white/80 p-6 backdrop-blur">
-                <h2 className="font-[family-name:var(--font-display)] text-2xl text-[var(--ink)]">
+                <h2 className="font-[family-name:var(--font-display),family-name:var(--font-myanmar)] text-2xl text-[var(--ink)]">
                   {tx(copy.inclusions)}
                 </h2>
                 <ul className="mt-4 space-y-3">

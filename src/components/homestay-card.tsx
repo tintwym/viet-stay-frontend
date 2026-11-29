@@ -29,7 +29,7 @@ export function HomestayCard({ stay }: { stay: Homestay }) {
             <p className="text-xs tracking-wide text-[var(--ink-soft)] uppercase">
               {tx(stay.neighborhood)} · {tx(stay.city)}
             </p>
-            <h3 className="mt-1 font-[family-name:var(--font-display)] text-xl leading-tight text-[var(--ink)]">
+            <h3 className="mt-1 font-[family-name:var(--font-display),family-name:var(--font-myanmar)] text-xl leading-tight text-[var(--ink)]">
               {tx(stay.title)}
             </h3>
           </div>

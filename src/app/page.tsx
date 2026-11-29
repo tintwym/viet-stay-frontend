@@ -28,10 +28,10 @@ export default function HomePage() {
         />
         <div className="absolute inset-0 bg-[linear-gradient(180deg,color-mix(in_oklab,var(--jade-deep)_48%,transparent)_0%,color-mix(in_oklab,var(--jade-deep)_22%,transparent)_42%,color-mix(in_oklab,var(--mist)_35%,transparent)_78%,var(--mist)_100%)]" />
         <div className="relative mx-auto flex min-h-[100svh] max-w-6xl flex-col justify-end px-4 pb-14 pt-28 sm:px-6 sm:pb-20">
-          <p className="animate-hero-rise font-[family-name:var(--font-display)] text-5xl text-white drop-shadow sm:text-6xl md:text-7xl">
+          <p className="animate-hero-rise font-[family-name:var(--font-display),family-name:var(--font-myanmar)] text-5xl text-white drop-shadow sm:text-6xl md:text-7xl">
             {copy.brandMark}
           </p>
-          <h1 className="animate-hero-rise-delay mt-4 max-w-xl font-[family-name:var(--font-display)] text-3xl leading-[1.12] text-white sm:text-4xl md:text-[2.75rem]">
+          <h1 className="animate-hero-rise-delay mt-4 max-w-xl font-[family-name:var(--font-display),family-name:var(--font-myanmar)] text-3xl leading-[1.12] text-white sm:text-4xl md:text-[2.75rem]">
             {tx(copy.heroHeadline)}
           </h1>
           <p className="animate-hero-rise-delay-2 mt-4 max-w-md text-base text-white/90 sm:text-lg">
@@ -67,7 +67,7 @@ export default function HomePage() {
               <p className="text-xs font-semibold tracking-[0.16em] text-[var(--lantern)] uppercase">
                 {tx(copy.featuredLabel)}
               </p>
-              <h2 className="mt-2 font-[family-name:var(--font-display)] text-3xl text-[var(--ink)] sm:text-4xl">
+              <h2 className="mt-2 font-[family-name:var(--font-display),family-name:var(--font-myanmar)] text-3xl text-[var(--ink)] sm:text-4xl">
                 {tx(copy.featuredTours)}
               </h2>
               <p className="mt-2 max-w-xl text-[var(--ink-soft)]">
@@ -100,7 +100,7 @@ export default function HomePage() {
       <section className="border-y border-[var(--jade)]/10 bg-[var(--jade)]/[0.06]">
         <div className="mx-auto max-w-6xl px-4 py-14 sm:px-6 sm:py-16">
           <FadeIn>
-            <h2 className="font-[family-name:var(--font-display)] text-3xl text-[var(--ink)] sm:text-4xl">
+            <h2 className="font-[family-name:var(--font-display),family-name:var(--font-myanmar)] text-3xl text-[var(--ink)] sm:text-4xl">
               {tx(copy.howItWorks)}
             </h2>
           </FadeIn>
@@ -114,7 +114,7 @@ export default function HomePage() {
                 <p className="text-xs font-semibold tracking-[0.16em] text-[var(--jade)] uppercase">
                   0{i + 1}
                 </p>
-                <h3 className="mt-2 font-[family-name:var(--font-display)] text-2xl text-[var(--ink)]">
+                <h3 className="mt-2 font-[family-name:var(--font-display),family-name:var(--font-myanmar)] text-2xl text-[var(--ink)]">
                   {tx(step.title)}
                 </h3>
                 <p className="mt-2 text-sm leading-relaxed text-[var(--ink-soft)]">
@@ -133,7 +133,7 @@ export default function HomePage() {
               <p className="text-xs font-semibold tracking-[0.16em] text-[var(--lantern)] uppercase">
                 {tx(copy.stayLabel)}
               </p>
-              <h2 className="mt-2 font-[family-name:var(--font-display)] text-3xl text-[var(--ink)] sm:text-4xl">
+              <h2 className="mt-2 font-[family-name:var(--font-display),family-name:var(--font-myanmar)] text-3xl text-[var(--ink)] sm:text-4xl">
                 {tx(copy.featuredHomestays)}
               </h2>
               <p className="mt-2 max-w-xl text-[var(--ink-soft)]">

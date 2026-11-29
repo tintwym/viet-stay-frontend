@@ -26,7 +26,7 @@ export function TourCard({ tour }: { tour: Tour }) {
           <p className="text-xs tracking-wide text-white/90 uppercase drop-shadow">
             {tx(tour.region)} · {tour.days} {tx(copy.days)}
           </p>
-          <h3 className="mt-1 font-[family-name:var(--font-display)] text-2xl leading-tight">
+          <h3 className="mt-1 font-[family-name:var(--font-display),family-name:var(--font-myanmar)] text-2xl leading-tight">
             {tx(tour.title)}
           </h3>
           <p className="mt-2 line-clamp-2 text-sm text-white/85">

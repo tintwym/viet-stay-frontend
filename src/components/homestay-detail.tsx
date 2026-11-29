@@ -5,10 +5,11 @@ import Link from "next/link";
 import { Star } from "lucide-react";
 import { FadeIn } from "@/components/fade-in";
 import { useLocale } from "@/components/locale-provider";
+import { propertyTypeLabel } from "@/lib/i18n";
 import type { Homestay } from "@/lib/types";
 
 export function HomestayDetail({ stay }: { stay: Homestay }) {
-  const { copy, tx } = useLocale();
+  const { locale, copy, tx } = useLocale();
   const gallery = stay.photos?.length ? stay.photos : [stay.image];
 
   return (
@@ -25,13 +26,13 @@ export function HomestayDetail({ stay }: { stay: Homestay }) {
             <p className="text-xs tracking-[0.14em] text-[var(--lantern)] uppercase">
               {tx(stay.neighborhood)} · {tx(stay.city)}
             </p>
-            <h1 className="mt-2 font-[family-name:var(--font-display)] text-4xl text-[var(--ink)] sm:text-5xl">
+            <h1 className="mt-2 font-[family-name:var(--font-display),family-name:var(--font-myanmar)] text-4xl text-[var(--ink)] sm:text-5xl">
               {tx(stay.title)}
             </h1>
             <p className="mt-2 inline-flex items-center gap-1 text-sm text-[var(--ink-soft)]">
               <Star className="size-3.5 fill-[var(--lantern)] text-[var(--lantern)]" />
               {stay.rating.toFixed(2)} · {stay.reviewCount} {tx(copy.reviews)} ·{" "}
-              {stay.propertyType}
+              {propertyTypeLabel(stay.propertyType, locale)}
             </p>
           </div>
         </div>
@@ -62,6 +63,24 @@ export function HomestayDetail({ stay }: { stay: Homestay }) {
             </div>
           ))}
         </div>
+        {gallery.length > 1 ? (
+          <div className="-mx-4 mt-3 flex gap-2 overflow-x-auto px-4 pb-1 sm:hidden [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+            {gallery.slice(1).map((photo, index) => (
+              <div
+                key={`mobile-${photo}-${index}`}
+                className="relative h-28 w-40 shrink-0 overflow-hidden rounded-xl"
+              >
+                <Image
+                  src={photo}
+                  alt={tx(stay.imageAlt)}
+                  fill
+                  sizes="160px"
+                  className="object-cover"
+                />
+              </div>
+            ))}
+          </div>
+        ) : null}
       </section>
 
       <section className="mx-auto max-w-6xl px-4 py-12 sm:px-6 sm:py-16">
@@ -79,7 +98,7 @@ export function HomestayDetail({ stay }: { stay: Homestay }) {
             </FadeIn>
 
             <FadeIn className="mt-10" delayMs={60}>
-              <h2 className="font-[family-name:var(--font-display)] text-3xl text-[var(--ink)]">
+              <h2 className="font-[family-name:var(--font-display),family-name:var(--font-myanmar)] text-3xl text-[var(--ink)]">
                 {tx(copy.amenities)}
               </h2>
               <ul className="mt-4 grid gap-3 sm:grid-cols-2">
@@ -96,7 +115,7 @@ export function HomestayDetail({ stay }: { stay: Homestay }) {
             </FadeIn>
 
             <FadeIn className="mt-10" delayMs={90}>
-              <h2 className="font-[family-name:var(--font-display)] text-3xl text-[var(--ink)]">
+              <h2 className="font-[family-name:var(--font-display),family-name:var(--font-myanmar)] text-3xl text-[var(--ink)]">
                 {tx(copy.hostNotes)}
               </h2>
               <p className="mt-3 max-w-2xl leading-relaxed text-[var(--ink-soft)]">
@@ -108,7 +127,7 @@ export function HomestayDetail({ stay }: { stay: Homestay }) {
           <aside className="h-fit lg:sticky lg:top-24">
             <FadeIn delayMs={80}>
               <div className="rounded-[1.75rem] border border-[var(--ink-soft)]/10 bg-white p-6 shadow-[0_18px_50px_-28px_rgba(18,63,54,0.35)]">
-                <p className="font-[family-name:var(--font-display)] text-3xl text-[var(--ink)]">
+                <p className="font-[family-name:var(--font-display),family-name:var(--font-myanmar)] text-3xl text-[var(--ink)]">
                   <span className="text-[var(--lantern)]">
                     ${stay.priceFromUsd}
                   </span>

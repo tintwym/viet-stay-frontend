@@ -26,7 +26,7 @@ export function ItineraryTimeline({ days }: { days: TourDay[] }) {
             <p className="text-xs font-semibold tracking-[0.14em] text-[var(--jade)] uppercase">
               Day {day.day}
             </p>
-            <h3 className="mt-1 font-[family-name:var(--font-display)] text-xl text-[var(--ink)] sm:text-2xl">
+            <h3 className="mt-1 font-[family-name:var(--font-display),family-name:var(--font-myanmar)] text-xl text-[var(--ink)] sm:text-2xl">
               {tx(day.title)}
             </h3>
           </div>

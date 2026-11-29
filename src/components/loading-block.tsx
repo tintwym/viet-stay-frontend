@@ -31,7 +31,7 @@ export function ErrorBlock({
   const { copy, tx } = useLocale();
   return (
     <div className="mx-auto mt-8 max-w-md rounded-3xl border border-[var(--ink-soft)]/10 bg-white/85 px-6 py-10 text-center shadow-sm">
-      <p className="font-[family-name:var(--font-display)] text-xl text-[var(--ink)]">
+      <p className="font-[family-name:var(--font-display),family-name:var(--font-myanmar)] text-xl text-[var(--ink)]">
         {tx(copy.loadErrorTitle)}
       </p>
       <p className="mt-2 text-sm text-[var(--ink-soft)]">
