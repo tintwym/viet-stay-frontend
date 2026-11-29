@@ -33,15 +33,35 @@ export type Tour = {
 export type Homestay = {
   slug: string;
   title: LocalizedString;
-  region: LocalizedString;
+  city: LocalizedString;
+  neighborhood: LocalizedString;
   summary: LocalizedString;
   nightsHint: number;
   priceFromUsd: number;
   maxGuests: number;
+  bedrooms: number;
+  beds: number;
+  bathrooms: number;
+  propertyType: "apartment" | "house" | "room" | string;
+  lat: number;
+  lng: number;
   image: string;
   imageAlt: LocalizedString;
+  photos: string[];
+  rating: number;
+  reviewCount: number;
   amenities: LocalizedString[];
+  tags: string[];
   hostNotes: LocalizedString;
+};
+
+export type HomestaySearchParams = {
+  guests?: number;
+  minPrice?: number;
+  maxPrice?: number;
+  neighborhood?: string;
+  tag?: string;
+  q?: string;
 };
 
 export type BookingTarget = {

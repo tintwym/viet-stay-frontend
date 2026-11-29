@@ -2,55 +2,100 @@
 
 import Image from "next/image";
 import Link from "next/link";
+import { Star } from "lucide-react";
 import { FadeIn } from "@/components/fade-in";
 import { useLocale } from "@/components/locale-provider";
 import type { Homestay } from "@/lib/types";
 
 export function HomestayDetail({ stay }: { stay: Homestay }) {
   const { copy, tx } = useLocale();
+  const gallery = stay.photos?.length ? stay.photos : [stay.image];
 
   return (
     <>
-      <section className="relative min-h-[52vh] overflow-hidden sm:min-h-[58vh]">
-        <Image
-          src={stay.image}
-          alt={tx(stay.imageAlt)}
-          fill
-          priority
-          sizes="100vw"
-          className="object-cover"
-        />
-        <div className="absolute inset-0 bg-gradient-to-b from-[var(--ink)]/55 via-[var(--ink)]/30 to-[var(--mist)]" />
-        <div className="relative mx-auto flex min-h-[52vh] max-w-6xl flex-col justify-end px-4 pb-12 pt-28 sm:min-h-[58vh] sm:px-6 sm:pb-16">
-          <Link
-            href="/homestays"
-            className="mb-4 w-fit text-sm text-white/80 hover:text-white"
-          >
-            ← {tx(copy.backToHomestays)}
-          </Link>
-          <p className="text-xs tracking-[0.14em] text-white/75 uppercase">
-            {tx(stay.region)}
-          </p>
-          <h1 className="mt-2 max-w-3xl font-[family-name:var(--font-display)] text-4xl text-white sm:text-5xl">
-            {tx(stay.title)}
-          </h1>
+      <section className="mx-auto max-w-6xl px-4 pt-24 sm:px-6 sm:pt-28">
+        <Link
+          href="/homestays"
+          className="text-sm text-[var(--ink-soft)] hover:text-[var(--jade-deep)]"
+        >
+          ← {tx(copy.backToHomestays)}
+        </Link>
+        <div className="mt-4 flex flex-wrap items-end justify-between gap-3">
+          <div>
+            <p className="text-xs tracking-[0.14em] text-[var(--lantern)] uppercase">
+              {tx(stay.neighborhood)} · {tx(stay.city)}
+            </p>
+            <h1 className="mt-2 font-[family-name:var(--font-display)] text-4xl text-[var(--ink)] sm:text-5xl">
+              {tx(stay.title)}
+            </h1>
+            <p className="mt-2 inline-flex items-center gap-1 text-sm text-[var(--ink-soft)]">
+              <Star className="size-3.5 fill-[var(--lantern)] text-[var(--lantern)]" />
+              {stay.rating.toFixed(2)} · {stay.reviewCount} {tx(copy.reviews)} ·{" "}
+              {stay.propertyType}
+            </p>
+          </div>
+        </div>
+
+        <div className="mt-6 grid gap-2 sm:grid-cols-4 sm:grid-rows-2 sm:gap-3">
+          <div className="relative aspect-[4/3] overflow-hidden rounded-2xl sm:col-span-2 sm:row-span-2 sm:aspect-auto sm:min-h-[22rem]">
+            <Image
+              src={gallery[0]}
+              alt={tx(stay.imageAlt)}
+              fill
+              priority
+              sizes="(max-width: 640px) 100vw, 50vw"
+              className="object-cover"
+            />
+          </div>
+          {gallery.slice(1, 5).map((photo, index) => (
+            <div
+              key={`${photo}-${index}`}
+              className="relative hidden aspect-[4/3] overflow-hidden rounded-2xl sm:block"
+            >
+              <Image
+                src={photo}
+                alt={tx(stay.imageAlt)}
+                fill
+                sizes="25vw"
+                className="object-cover"
+              />
+            </div>
+          ))}
         </div>
       </section>
 
       <section className="mx-auto max-w-6xl px-4 py-12 sm:px-6 sm:py-16">
-        <div className="grid gap-12 lg:grid-cols-[1.4fr_0.8fr]">
+        <div className="grid gap-10 lg:grid-cols-[1.35fr_0.85fr] lg:gap-12">
           <div>
             <FadeIn>
-              <p className="leading-relaxed text-[var(--ink-soft)]">
-                {tx(stay.summary)}
+              <p className="text-sm font-medium text-[var(--ink)]">
+                {stay.bedrooms} {tx(copy.bedrooms)} · {stay.beds} {tx(copy.beds)}{" "}
+                · {stay.bathrooms} {tx(copy.bathrooms)} · {stay.maxGuests}{" "}
+                {tx(copy.guests)}
               </p>
-              <p className="mt-4 text-sm font-medium text-[var(--jade-deep)]">
-                {tx(copy.from)} ${stay.priceFromUsd}
-                {tx(copy.perNight)} · {stay.maxGuests} {tx(copy.guests)}
+              <p className="mt-4 leading-relaxed text-[var(--ink-soft)]">
+                {tx(stay.summary)}
               </p>
             </FadeIn>
 
-            <FadeIn className="mt-12" delayMs={80}>
+            <FadeIn className="mt-10" delayMs={60}>
+              <h2 className="font-[family-name:var(--font-display)] text-3xl text-[var(--ink)]">
+                {tx(copy.amenities)}
+              </h2>
+              <ul className="mt-4 grid gap-3 sm:grid-cols-2">
+                {stay.amenities.map((item) => (
+                  <li
+                    key={item.en}
+                    className="flex gap-2 text-sm text-[var(--ink-soft)]"
+                  >
+                    <span className="mt-1.5 size-1.5 shrink-0 rounded-full bg-[var(--lantern)]" />
+                    {tx(item)}
+                  </li>
+                ))}
+              </ul>
+            </FadeIn>
+
+            <FadeIn className="mt-10" delayMs={90}>
               <h2 className="font-[family-name:var(--font-display)] text-3xl text-[var(--ink)]">
                 {tx(copy.hostNotes)}
               </h2>
@@ -60,23 +105,29 @@ export function HomestayDetail({ stay }: { stay: Homestay }) {
             </FadeIn>
           </div>
 
-          <aside className="h-fit lg:sticky lg:top-8">
-            <FadeIn delayMs={120}>
-              <div className="rounded-3xl border border-[var(--ink-soft)]/10 bg-white/80 p-6 backdrop-blur">
-                <h2 className="font-[family-name:var(--font-display)] text-2xl text-[var(--ink)]">
-                  {tx(copy.amenities)}
-                </h2>
-                <ul className="mt-4 space-y-3">
-                  {stay.amenities.map((item) => (
-                    <li
-                      key={item.en}
-                      className="flex gap-2 text-sm text-[var(--ink-soft)]"
-                    >
-                      <span className="mt-1.5 size-1.5 shrink-0 rounded-full bg-[var(--lantern)]" />
-                      {tx(item)}
-                    </li>
-                  ))}
-                </ul>
+          <aside className="h-fit lg:sticky lg:top-24">
+            <FadeIn delayMs={80}>
+              <div className="rounded-[1.75rem] border border-[var(--ink-soft)]/10 bg-white p-6 shadow-[0_18px_50px_-28px_rgba(18,63,54,0.35)]">
+                <p className="font-[family-name:var(--font-display)] text-3xl text-[var(--ink)]">
+                  <span className="text-[var(--lantern)]">
+                    ${stay.priceFromUsd}
+                  </span>
+                  <span className="text-base font-normal text-[var(--ink-soft)]">
+                    {tx(copy.perNight)}
+                  </span>
+                </p>
+                <p className="mt-2 text-sm text-[var(--ink-soft)]">
+                  {tx(copy.inquiryOnlyHint)}
+                </p>
+                <div className="mt-5 space-y-2 rounded-2xl border border-[var(--ink-soft)]/12 bg-[var(--mist)]/70 p-4 text-sm text-[var(--ink-soft)]">
+                  <p>
+                    {stay.maxGuests} {tx(copy.guests)} · {stay.bedrooms}{" "}
+                    {tx(copy.bedrooms)}
+                  </p>
+                  <p>
+                    {tx(stay.neighborhood)}, {tx(stay.city)}
+                  </p>
+                </div>
                 <Link
                   href={`/booking?for=homestay:${stay.slug}`}
                   className="mt-6 inline-flex h-11 w-full items-center justify-center rounded-full bg-[var(--jade)] text-sm font-medium text-white transition hover:bg-[var(--jade-deep)]"

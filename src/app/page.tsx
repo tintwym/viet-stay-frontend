@@ -39,22 +39,22 @@ export default function HomePage() {
           </p>
           <div className="animate-hero-rise-delay-2 mt-8 flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-center">
             <Link
-              href="/tours"
+              href="/homestays"
               className="inline-flex h-11 items-center justify-center rounded-full bg-white px-6 text-sm font-medium text-[var(--jade-deep)] transition hover:bg-white/90"
+            >
+              {tx(copy.heroCtaHomestays)}
+            </Link>
+            <Link
+              href="/tours"
+              className="inline-flex h-11 items-center justify-center rounded-full border border-white/65 bg-[var(--jade-deep)]/30 px-6 text-sm font-medium text-white backdrop-blur-sm transition hover:bg-[var(--jade-deep)]/50"
             >
               {tx(copy.heroCtaTours)}
             </Link>
             <Link
               href="/plan"
-              className="inline-flex h-11 items-center justify-center rounded-full border border-white/65 bg-[var(--jade-deep)]/30 px-6 text-sm font-medium text-white backdrop-blur-sm transition hover:bg-[var(--jade-deep)]/50"
-            >
-              {tx(copy.heroCtaPlan)}
-            </Link>
-            <Link
-              href="/homestays"
               className="text-sm font-medium text-white/85 underline-offset-4 hover:text-white hover:underline sm:ml-1"
             >
-              {tx(copy.heroCtaHomestays)}
+              {tx(copy.heroCtaPlan)}
             </Link>
           </div>
         </div>
@@ -154,7 +154,7 @@ export default function HomePage() {
         ) : null}
         {staysState.status === "success" ? (
           <div className="mt-8 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
-            {staysState.data.map((stay, i) => (
+            {staysState.data.slice(0, 3).map((stay, i) => (
               <FadeIn key={stay.slug} delayMs={Math.min(i, 4) * 40}>
                 <HomestayCard stay={stay} />
               </FadeIn>

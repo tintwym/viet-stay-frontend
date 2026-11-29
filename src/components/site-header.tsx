@@ -34,7 +34,15 @@ export function SiteHeader() {
     { href: "/booking", label: tx(copy.navBooking) },
   ];
 
-  const solid = scrolled || open;
+  // Stay detail and other light-top pages need a solid header from first paint.
+  const hasDarkHero =
+    pathname === "/" ||
+    pathname === "/tours" ||
+    pathname === "/homestays" ||
+    pathname === "/booking" ||
+    pathname === "/plan" ||
+    pathname.startsWith("/tours/");
+  const solid = scrolled || open || !hasDarkHero;
 
   return (
     <header

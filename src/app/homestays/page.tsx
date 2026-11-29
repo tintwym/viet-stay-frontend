@@ -1,42 +1,57 @@
 "use client";
 
+import { useEffect, useState } from "react";
 import { ErrorBlock, LoadingBlock } from "@/components/loading-block";
-import { FadeIn } from "@/components/fade-in";
-import { HomestayCard } from "@/components/homestay-card";
 import { PageHero } from "@/components/page-hero";
+import { StaySearch } from "@/components/stay-search";
 import { useLocale } from "@/components/locale-provider";
-import { useApiData } from "@/hooks/use-api-data";
 import { fetchHomestays } from "@/lib/api";
+import type { Homestay } from "@/lib/types";
 
 export default function HomestaysPage() {
   const { copy, tx } = useLocale();
-  const state = useApiData(fetchHomestays, []);
+  const [stays, setStays] = useState<Homestay[] | null>(null);
+  const [error, setError] = useState(false);
+
+  useEffect(() => {
+    let active = true;
+    fetchHomestays()
+      .then((data) => {
+        if (!active) return;
+        setStays(data);
+      })
+      .catch(() => {
+        if (!active) return;
+        setError(true);
+      });
+    return () => {
+      active = false;
+    };
+  }, []);
 
   return (
     <>
       <PageHero
         title={tx(copy.homestaysTitle)}
         support={tx(copy.homestaysSupport)}
-        image="/images/hoi-an-house.jpg"
-        imageAlt="Traditional wooden house in Hoi An"
+        image="/images/stays/da-nang-hero.jpg"
+        imageAlt="Sunlit beach shoreline near Da Nang"
+        compact
       />
-      <section className="mx-auto max-w-6xl px-4 py-12 sm:px-6 sm:py-14">
-        {state.status === "loading" ? <LoadingBlock /> : null}
-        {state.status === "error" ? (
-          <ErrorBlock onRetry={state.reload} />
+      <section className="relative z-10 mx-auto -mt-6 max-w-6xl px-4 pb-16 sm:-mt-8 sm:px-6 sm:pb-20">
+        {error ? (
+          <ErrorBlock
+            onRetry={() => {
+              setError(false);
+              setStays(null);
+              fetchHomestays()
+                .then(setStays)
+                .catch(() => setError(true));
+            }}
+          />
         ) : null}
-        {state.status === "success" && state.data.length === 0 ? (
-          <p className="text-[var(--ink-soft)]">{tx(copy.emptyHomestays)}</p>
-        ) : null}
-        {state.status === "success" && state.data.length > 0 ? (
-          <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
-            {state.data.map((stay, i) => (
-              <FadeIn key={stay.slug} delayMs={Math.min(i, 4) * 40}>
-                <HomestayCard stay={stay} />
-              </FadeIn>
-            ))}
-          </div>
-        ) : null}
+        {!error && stays === null ? <LoadingBlock /> : null}
+        {!error && stays ? <StaySearch initialStays={stays} /> : null}
       </section>
     </>
   );

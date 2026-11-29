@@ -2,6 +2,7 @@ import type {
   BookingPayload,
   BookingTarget,
   Homestay,
+  HomestaySearchParams,
   Tour,
   TripPlan,
   TripPlanRequest,
@@ -41,8 +42,16 @@ export function fetchTour(slug: string) {
   return request<Tour>(`/api/tours/${slug}`);
 }
 
-export function fetchHomestays() {
-  return request<Homestay[]>("/api/homestays");
+export function fetchHomestays(params: HomestaySearchParams = {}) {
+  const query = new URLSearchParams();
+  if (params.guests != null) query.set("guests", String(params.guests));
+  if (params.minPrice != null) query.set("minPrice", String(params.minPrice));
+  if (params.maxPrice != null) query.set("maxPrice", String(params.maxPrice));
+  if (params.neighborhood) query.set("neighborhood", params.neighborhood);
+  if (params.tag) query.set("tag", params.tag);
+  if (params.q) query.set("q", params.q);
+  const suffix = query.toString() ? `?${query.toString()}` : "";
+  return request<Homestay[]>(`/api/homestays${suffix}`);
 }
 
 export function fetchHomestay(slug: string) {
