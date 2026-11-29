@@ -103,7 +103,7 @@ export function BookingForm() {
         });
         setStatus("success");
       } catch (error) {
-        setApiError(error instanceof Error ? error.message : "Request failed");
+        setApiError(tx(copy.formApiError));
         setStatus("api-error");
       }
     });
@@ -121,6 +121,7 @@ export function BookingForm() {
           <Input
             id="name"
             className={fieldClass}
+            placeholder={tx(copy.formNamePlaceholder)}
             value={form.name}
             onChange={(e) => update("name", e.target.value)}
             autoComplete="name"
@@ -132,6 +133,7 @@ export function BookingForm() {
             id="email"
             type="email"
             className={fieldClass}
+            placeholder={tx(copy.formEmailPlaceholder)}
             value={form.email}
             onChange={(e) => update("email", e.target.value)}
             autoComplete="email"
@@ -145,6 +147,7 @@ export function BookingForm() {
           <Input
             id="phone"
             className={fieldClass}
+            placeholder={tx(copy.formPhonePlaceholder)}
             value={form.phone}
             onChange={(e) => update("phone", e.target.value)}
             autoComplete="tel"
@@ -181,7 +184,7 @@ export function BookingForm() {
             value={form.selection}
             onChange={(e) => update("selection", e.target.value)}
           >
-            <option value="">—</option>
+            <option value="">{tx(copy.formSelectionPlaceholder)}</option>
             {options.map((item) => (
               <option key={item.value} value={item.value}>
                 {tx(item.label)}
@@ -266,7 +269,7 @@ export function BookingForm() {
       <Button
         type="submit"
         disabled={pending}
-        className="h-11 rounded-full bg-[var(--jade)] px-6 text-white hover:bg-[var(--jade-deep)]"
+        className="h-11 w-full rounded-full bg-[var(--jade)] px-6 text-white shadow-sm transition hover:bg-[var(--jade-deep)] sm:w-auto"
       >
         {pending ? tx(copy.formSending) : tx(copy.formSubmit)}
       </Button>

@@ -26,7 +26,7 @@ function HomestayDetailBody() {
   if (state.status === "error") {
     return (
       <div className="mx-auto max-w-lg px-4 pt-28 text-center">
-        <ErrorBlock message={state.error} onRetry={state.reload} />
+        <ErrorBlock onRetry={state.reload} />
         <p className="mt-2 text-sm text-[var(--ink-soft)]">
           {tx(copy.notFoundBody)}
         </p>

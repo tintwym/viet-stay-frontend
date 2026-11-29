@@ -12,7 +12,7 @@ export function LoadingBlock() {
       {Array.from({ length: 3 }).map((_, index) => (
         <div
           key={index}
-          className="overflow-hidden rounded-2xl bg-white/70 shadow-sm"
+          className="overflow-hidden rounded-2xl border border-[var(--ink-soft)]/8 bg-white/80"
         >
           <div className="aspect-[4/3] animate-pulse bg-[var(--jade)]/10" />
         </div>
@@ -23,32 +23,27 @@ export function LoadingBlock() {
 }
 
 export function ErrorBlock({
-  message,
   onRetry,
 }: {
-  message: string;
+  message?: string;
   onRetry?: () => void;
 }) {
-  const { locale } = useLocale();
+  const { copy, tx } = useLocale();
   return (
-    <div className="mx-auto max-w-lg py-16 text-center">
-      <p className="text-sm font-medium text-red-700">
-        {locale === "my" ? "ဒေတာ မရရှိပါ" : "Could not load data"}
+    <div className="mx-auto mt-8 max-w-md rounded-3xl border border-[var(--ink-soft)]/10 bg-white/85 px-6 py-10 text-center shadow-sm">
+      <p className="font-[family-name:var(--font-display)] text-xl text-[var(--ink)]">
+        {tx(copy.loadErrorTitle)}
       </p>
-      <p className="mt-2 text-xs text-[var(--ink-soft)]">{message}</p>
-      <p className="mt-2 text-xs text-[var(--ink-soft)]">
-        {locale === "my"
-          ? "Backend API (port 4851) ဖွင့်ထားကြောင်း စစ်ပါ။"
-          : "Check that the backend API is running on port 4851."}
+      <p className="mt-2 text-sm text-[var(--ink-soft)]">
+        {tx(copy.loadErrorHint)}
       </p>
       {onRetry ? (
         <Button
           type="button"
-          variant="outline"
-          className="mt-4 rounded-full"
+          className="mt-5 h-10 rounded-full bg-[var(--jade)] px-5 text-white hover:bg-[var(--jade-deep)]"
           onClick={onRetry}
         >
-          {locale === "my" ? "ပြန်ကြိုးစားရန်" : "Retry"}
+          {tx(copy.retry)}
         </Button>
       ) : null}
     </div>

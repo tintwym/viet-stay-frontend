@@ -20,10 +20,10 @@ export default function HomestaysPage() {
         image="/images/hoi-an-house.jpg"
         imageAlt="Traditional wooden house in Hoi An"
       />
-      <section className="mx-auto max-w-6xl px-4 py-14 sm:px-6 sm:py-16">
+      <section className="mx-auto max-w-6xl px-4 py-12 sm:px-6 sm:py-14">
         {state.status === "loading" ? <LoadingBlock /> : null}
         {state.status === "error" ? (
-          <ErrorBlock message={state.error} onRetry={state.reload} />
+          <ErrorBlock onRetry={state.reload} />
         ) : null}
         {state.status === "success" && state.data.length === 0 ? (
           <p className="text-[var(--ink-soft)]">{tx(copy.emptyHomestays)}</p>

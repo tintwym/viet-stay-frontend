@@ -32,9 +32,9 @@ export function TourCard({ tour }: { tour: Tour }) {
           <p className="mt-2 line-clamp-2 text-sm text-white/85">
             {tx(tour.summary)}
           </p>
-          <p className="mt-3 text-sm font-medium">
+          <p className="mt-3 text-sm font-medium text-[var(--lantern)]">
             {tx(copy.from)} ${tour.priceFromUsd}
-            {tx(copy.perPerson)}
+            <span className="text-white/85">{tx(copy.perPerson)}</span>
           </p>
         </div>
       </div>

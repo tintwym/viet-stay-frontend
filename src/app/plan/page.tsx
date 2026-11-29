@@ -15,8 +15,9 @@ export default function PlanPage() {
         support={tx(copy.planSupport)}
         image="/images/ha-long.jpg"
         imageAlt="Ha Long Bay limestone islands"
+        compact
       />
-      <section className="mx-auto max-w-6xl px-4 py-12 sm:px-6 sm:py-16">
+      <section className="relative z-10 mx-auto -mt-6 max-w-6xl px-4 pb-16 sm:-mt-8 sm:px-6 sm:pb-20">
         <FadeIn>
           <PlanWorkspace />
         </FadeIn>

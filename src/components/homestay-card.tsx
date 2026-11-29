@@ -32,9 +32,9 @@ export function HomestayCard({ stay }: { stay: Homestay }) {
           <p className="mt-2 line-clamp-2 text-sm text-white/85">
             {tx(stay.summary)}
           </p>
-          <p className="mt-3 text-sm font-medium">
+          <p className="mt-3 text-sm font-medium text-[var(--lantern)]">
             {tx(copy.from)} ${stay.priceFromUsd}
-            {tx(copy.perNight)}
+            <span className="text-white/85">{tx(copy.perNight)}</span>
           </p>
         </div>
       </div>

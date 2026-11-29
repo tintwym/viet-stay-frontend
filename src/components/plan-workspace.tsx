@@ -75,7 +75,7 @@ export function PlanWorkspace() {
         setPlan(result);
       } catch (err) {
         setPlan(null);
-        setError(err instanceof Error ? err.message : tx(copy.planError));
+        setError(tx(copy.planError));
       }
     });
   }
@@ -96,7 +96,7 @@ export function PlanWorkspace() {
     <div className="grid gap-8 lg:grid-cols-[minmax(0,0.95fr)_minmax(0,1.15fr)] lg:gap-10">
       <form
         onSubmit={onSubmit}
-        className="h-fit space-y-5 rounded-3xl border border-[var(--ink-soft)]/10 bg-white/85 p-5 shadow-sm backdrop-blur sm:p-6 lg:sticky lg:top-24"
+        className="h-fit space-y-5 rounded-[1.75rem] border border-[var(--ink-soft)]/10 bg-white p-5 shadow-[0_18px_50px_-28px_rgba(18,63,54,0.35)] sm:p-6 lg:sticky lg:top-24"
       >
         <div className="grid gap-4 sm:grid-cols-2">
           <div className="space-y-2">
@@ -203,11 +203,19 @@ export function PlanWorkspace() {
         </Button>
       </form>
 
-      <section className="rounded-3xl border border-[var(--ink-soft)]/10 bg-white/70 p-5 backdrop-blur sm:p-6">
+      <section className="rounded-[1.75rem] border border-[var(--ink-soft)]/10 bg-[linear-gradient(160deg,#ffffff_0%,color-mix(in_oklab,var(--jade)_6%,white)_100%)] p-5 sm:p-6">
         {!plan ? (
-          <p className="py-16 text-center text-sm text-[var(--ink-soft)]">
-            {tx(copy.planEmpty)}
-          </p>
+          <div className="flex min-h-[22rem] flex-col items-center justify-center px-4 text-center">
+            <p className="text-xs font-semibold tracking-[0.16em] text-[var(--lantern)] uppercase">
+              An Việt
+            </p>
+            <p className="mt-3 font-[family-name:var(--font-display)] text-2xl text-[var(--ink)]">
+              {tx(copy.planEmptyTitle)}
+            </p>
+            <p className="mt-2 max-w-sm text-sm text-[var(--ink-soft)]">
+              {tx(copy.planEmpty)}
+            </p>
+          </div>
         ) : (
           <div className="space-y-6">
             <div>
