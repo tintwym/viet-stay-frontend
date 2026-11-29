@@ -50,13 +50,13 @@
 
 :root {
   /* Ha Long dawn — jade water, mist air, ink type, lantern gold accent */
-  --mist: #eef4f2;
-  --ink: #1a2421;
-  --ink-soft: #5a6a64;
-  --jade: #1f6f5b;
-  --jade-deep: #134a3d;
-  --lagoon: #2a7f8f;
-  --lantern: #c47a2c;
+  --mist: #f3f7f5;
+  --ink: #182320;
+  --ink-soft: #5b6964;
+  --jade: #1d6d5c;
+  --jade-deep: #123f36;
+  --lagoon: #2f7f90;
+  --lantern: #ca8a2c;
 
   --background: var(--mist);
   --foreground: var(--ink);
@@ -66,11 +66,11 @@
   --popover-foreground: var(--ink);
   --primary: var(--jade);
   --primary-foreground: #f7fffb;
-  --secondary: #d9ebe4;
+  --secondary: #deebe6;
   --secondary-foreground: var(--jade-deep);
-  --muted: #e2ece8;
+  --muted: #e7efeb;
   --muted-foreground: var(--ink-soft);
-  --accent: #d7ebe7;
+  --accent: #d9ece8;
   --accent-foreground: var(--jade-deep);
   --destructive: oklch(0.577 0.245 27.325);
   --border: color-mix(in oklab, var(--ink-soft) 18%, transparent);
@@ -79,14 +79,14 @@
   --chart-1: var(--jade);
   --chart-2: var(--lagoon);
   --chart-3: var(--lantern);
-  --chart-4: #3d8f6e;
-  --chart-5: #6aa89a;
+  --chart-4: #4b957a;
+  --chart-5: #73aba0;
   --radius: 0.75rem;
   --sidebar: #ffffff;
   --sidebar-foreground: var(--ink);
   --sidebar-primary: var(--jade);
   --sidebar-primary-foreground: #f7fffb;
-  --sidebar-accent: #d9ebe4;
+  --sidebar-accent: #deebe6;
   --sidebar-accent-foreground: var(--jade-deep);
   --sidebar-border: color-mix(in oklab, var(--ink-soft) 18%, transparent);
   --sidebar-ring: var(--jade);
@@ -99,8 +99,8 @@
   body {
     @apply bg-background text-foreground antialiased;
     background-image:
-      radial-gradient(ellipse 80% 50% at 10% -10%, #d4ebe4 0%, transparent 55%),
-      radial-gradient(ellipse 60% 40% at 100% 0%, #d7e8ec 0%, transparent 50%);
+      radial-gradient(ellipse 80% 50% at 10% -10%, #d8e9e2 0%, transparent 55%),
+      radial-gradient(ellipse 60% 40% at 100% 0%, #dbe9ee 0%, transparent 50%);
     background-attachment: fixed;
   }
   html {

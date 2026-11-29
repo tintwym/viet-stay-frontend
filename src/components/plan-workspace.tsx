@@ -223,12 +223,12 @@ export function PlanWorkspace() {
               <span
                 className={cn(
                   "rounded-full px-3 py-1 text-xs font-medium",
-                  plan.source === "openai"
+                  plan.source !== "sample"
                     ? "bg-[var(--jade)]/12 text-[var(--jade-deep)]"
                     : "bg-[var(--lantern)]/15 text-[var(--ink)]",
                 )}
               >
-                {plan.source === "openai"
+                {plan.source !== "sample"
                   ? tx(copy.planAiBadge)
                   : tx(copy.planSampleBadge)}
               </span>

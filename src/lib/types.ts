@@ -83,6 +83,6 @@ export type TripPlan = {
   days: TripPlanDay[];
   estimatedUsd: number;
   disclaimer: LocalizedString;
-  source: "openai" | "sample";
+  source: "gemini" | "sample";
   createdAt: string;
 };

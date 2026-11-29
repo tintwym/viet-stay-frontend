@@ -35,8 +35,8 @@ export const ui = {
   planResult: { en: "Your itinerary", my: "သင့်အစီအစဉ်" },
   planEstimate: { en: "Estimated from", my: "ခန့်မှန်းကုန်ကျ" },
   planSampleBadge: {
-    en: "Sample plan (no OpenAI key)",
-    my: "နမူနာအစီအစဉ် (OpenAI key မရှိ)",
+    en: "Sample plan (no Gemini key)",
+    my: "နမူနာအစီအစဉ် (Gemini key မရှိ)",
   },
   planAiBadge: { en: "AI-generated", my: "AI ထုတ်ထားသည်" },
   planBookCta: { en: "Continue to booking inquiry", my: "ကြိုတင်မေးမြန်းသို့ ဆက်ရန်" },
