@@ -61,3 +61,28 @@ export type BookingPayload = {
   guests: number;
   message?: string;
 };
+
+export type TripPlanRequest = {
+  locale: "en" | "my";
+  budgetUsd?: number;
+  checkIn: string;
+  checkOut: string;
+  guests: number;
+  interests: string[];
+  notes?: string;
+};
+
+export type TripPlanDay = TourDay & {
+  suggestedTourSlug?: string;
+  suggestedHomestaySlug?: string;
+};
+
+export type TripPlan = {
+  id: string;
+  summary: LocalizedString;
+  days: TripPlanDay[];
+  estimatedUsd: number;
+  disclaimer: LocalizedString;
+  source: "openai" | "sample";
+  createdAt: string;
+};

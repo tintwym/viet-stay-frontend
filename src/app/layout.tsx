@@ -32,7 +32,9 @@ export const metadata: Metadata = {
     "Plan Vietnam tours and family homestays with clear day-by-day itineraries. Bilingual EN / မြန်မာ.",
 };
 
-export default function RootLayout({ children }: LayoutProps<"/">) {
+export default function RootLayout({
+  children,
+}: Readonly<{ children: React.ReactNode }>) {
   return (
     <html
       lang="en"

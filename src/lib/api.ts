@@ -3,6 +3,8 @@ import type {
   BookingTarget,
   Homestay,
   Tour,
+  TripPlan,
+  TripPlanRequest,
 } from "@/lib/types";
 
 const API_URL =
@@ -59,4 +61,11 @@ export function submitBooking(payload: BookingPayload) {
       body: JSON.stringify(payload),
     },
   );
+}
+
+export function requestTripPlan(payload: TripPlanRequest) {
+  return request<TripPlan>("/api/ai/trip-plan", {
+    method: "POST",
+    body: JSON.stringify(payload),
+  });
 }

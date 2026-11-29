@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 
 type State<T> =
   | { status: "loading"; data: null; error: null }
@@ -13,6 +13,11 @@ export function useApiData<T>(loader: () => Promise<T>, deps: unknown[] = []) {
     data: null,
     error: null,
   });
+  const [tick, setTick] = useState(0);
+
+  const reload = useCallback(() => {
+    setTick((value) => value + 1);
+  }, []);
 
   useEffect(() => {
     let active = true;
@@ -36,7 +41,7 @@ export function useApiData<T>(loader: () => Promise<T>, deps: unknown[] = []) {
       active = false;
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, deps);
+  }, [...deps, tick]);
 
-  return state;
+  return { ...state, reload };
 }

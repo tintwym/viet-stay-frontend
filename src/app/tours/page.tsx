@@ -1,6 +1,10 @@
 "use client";
 
-import { ErrorBlock, LoadingBlock } from "@/components/loading-block";
+import {
+  ErrorBlock,
+  LoadingBlock,
+  SampleDataNote,
+} from "@/components/loading-block";
 import { FadeIn } from "@/components/fade-in";
 import { PageHero } from "@/components/page-hero";
 import { TourCard } from "@/components/tour-card";
@@ -21,8 +25,15 @@ export default function ToursPage() {
         imageAlt="Rice terraces in Sa Pa, Vietnam"
       />
       <section className="mx-auto max-w-6xl px-4 py-14 sm:px-6 sm:py-16">
+        {state.status === "success" ? (
+          <div className="mb-8">
+            <SampleDataNote />
+          </div>
+        ) : null}
         {state.status === "loading" ? <LoadingBlock /> : null}
-        {state.status === "error" ? <ErrorBlock message={state.error} /> : null}
+        {state.status === "error" ? (
+          <ErrorBlock message={state.error} onRetry={state.reload} />
+        ) : null}
         {state.status === "success" && state.data.length === 0 ? (
           <p className="text-[var(--ink-soft)]">{tx(copy.emptyTours)}</p>
         ) : null}

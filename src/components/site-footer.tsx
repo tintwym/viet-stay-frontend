@@ -24,6 +24,9 @@ export function SiteFooter() {
           <Link href="/homestays" className="hover:text-[var(--jade-deep)]">
             {tx(copy.navHomestays)}
           </Link>
+          <Link href="/plan" className="hover:text-[var(--jade-deep)]">
+            {tx(copy.navPlan)}
+          </Link>
           <Link href="/booking" className="hover:text-[var(--jade-deep)]">
             {tx(copy.navBooking)}
           </Link>

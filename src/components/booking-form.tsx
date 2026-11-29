@@ -27,9 +27,9 @@ export function BookingForm() {
   const searchParams = useSearchParams();
   const preset = searchParams.get("for") ?? "";
   const [pending, startTransition] = useTransition();
-  const [status, setStatus] = useState<"idle" | "success" | "error" | "api-error">(
-    "idle",
-  );
+  const [status, setStatus] = useState<
+    "idle" | "success" | "error" | "date-error" | "api-error"
+  >("idle");
   const [apiError, setApiError] = useState("");
   const [targets, setTargets] = useState<BookingTarget[]>([]);
   const [form, setForm] = useState<FormState>(() => ({
@@ -79,6 +79,11 @@ export function BookingForm() {
       !form.guests
     ) {
       setStatus("error");
+      return;
+    }
+
+    if (Date.parse(form.checkOut) <= Date.parse(form.checkIn)) {
+      setStatus("date-error");
       return;
     }
 
@@ -229,6 +234,11 @@ export function BookingForm() {
       {status === "error" ? (
         <p className="text-sm text-red-700" role="alert">
           {tx(copy.formError)}
+        </p>
+      ) : null}
+      {status === "date-error" ? (
+        <p className="text-sm text-red-700" role="alert">
+          {tx(copy.formDateError)}
         </p>
       ) : null}
       {status === "api-error" ? (
