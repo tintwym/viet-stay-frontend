@@ -1,0 +1,93 @@
+"use client";
+
+import Image from "next/image";
+import Link from "next/link";
+import { FadeIn } from "@/components/fade-in";
+import { useLocale } from "@/components/locale-provider";
+import type { Homestay } from "@/lib/types";
+
+export function HomestayDetail({ stay }: { stay: Homestay }) {
+  const { copy, tx } = useLocale();
+
+  return (
+    <>
+      <section className="relative min-h-[52vh] overflow-hidden sm:min-h-[58vh]">
+        <Image
+          src={stay.image}
+          alt={tx(stay.imageAlt)}
+          fill
+          priority
+          sizes="100vw"
+          className="object-cover"
+        />
+        <div className="absolute inset-0 bg-gradient-to-b from-[var(--ink)]/55 via-[var(--ink)]/30 to-[var(--mist)]" />
+        <div className="relative mx-auto flex min-h-[52vh] max-w-6xl flex-col justify-end px-4 pb-12 pt-28 sm:min-h-[58vh] sm:px-6 sm:pb-16">
+          <Link
+            href="/homestays"
+            className="mb-4 w-fit text-sm text-white/80 hover:text-white"
+          >
+            ← {tx(copy.backToHomestays)}
+          </Link>
+          <p className="text-xs tracking-[0.14em] text-white/75 uppercase">
+            {tx(stay.region)}
+          </p>
+          <h1 className="mt-2 max-w-3xl font-[family-name:var(--font-display)] text-4xl text-white sm:text-5xl">
+            {tx(stay.title)}
+          </h1>
+        </div>
+      </section>
+
+      <section className="mx-auto max-w-6xl px-4 py-12 sm:px-6 sm:py-16">
+        <div className="grid gap-12 lg:grid-cols-[1.4fr_0.8fr]">
+          <div>
+            <FadeIn>
+              <p className="leading-relaxed text-[var(--ink-soft)]">
+                {tx(stay.summary)}
+              </p>
+              <p className="mt-4 text-sm font-medium text-[var(--jade-deep)]">
+                {tx(copy.from)} ${stay.priceFromUsd}
+                {tx(copy.perNight)} · {stay.maxGuests} {tx(copy.guests)}
+              </p>
+            </FadeIn>
+
+            <FadeIn className="mt-12" delayMs={80}>
+              <h2 className="font-[family-name:var(--font-display)] text-3xl text-[var(--ink)]">
+                {tx(copy.hostNotes)}
+              </h2>
+              <p className="mt-3 max-w-2xl leading-relaxed text-[var(--ink-soft)]">
+                {tx(stay.hostNotes)}
+              </p>
+            </FadeIn>
+          </div>
+
+          <aside className="h-fit lg:sticky lg:top-8">
+            <FadeIn delayMs={120}>
+              <div className="rounded-3xl border border-[var(--ink-soft)]/10 bg-white/80 p-6 backdrop-blur">
+                <h2 className="font-[family-name:var(--font-display)] text-2xl text-[var(--ink)]">
+                  {tx(copy.amenities)}
+                </h2>
+                <ul className="mt-4 space-y-3">
+                  {stay.amenities.map((item) => (
+                    <li
+                      key={item.en}
+                      className="flex gap-2 text-sm text-[var(--ink-soft)]"
+                    >
+                      <span className="mt-1.5 size-1.5 shrink-0 rounded-full bg-[var(--lantern)]" />
+                      {tx(item)}
+                    </li>
+                  ))}
+                </ul>
+                <Link
+                  href={`/booking?for=homestay:${stay.slug}`}
+                  className="mt-6 inline-flex h-11 w-full items-center justify-center rounded-full bg-[var(--jade)] text-sm font-medium text-white transition hover:bg-[var(--jade-deep)]"
+                >
+                  {tx(copy.bookThisStay)}
+                </Link>
+              </div>
+            </FadeIn>
+          </aside>
+        </div>
+      </section>
+    </>
+  );
+}
