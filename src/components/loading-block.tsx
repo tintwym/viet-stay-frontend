@@ -4,11 +4,21 @@ import { useLocale } from "@/components/locale-provider";
 import { Button } from "@/components/ui/button";
 
 export function LoadingBlock() {
-  const { locale } = useLocale();
   return (
-    <p className="py-16 text-center text-sm text-[var(--ink-soft)]">
-      {locale === "my" ? "ဖတ်နေသည်…" : "Loading…"}
-    </p>
+    <div
+      className="mt-8 grid gap-5 sm:grid-cols-2 lg:grid-cols-3"
+      aria-hidden
+    >
+      {Array.from({ length: 3 }).map((_, index) => (
+        <div
+          key={index}
+          className="overflow-hidden rounded-2xl bg-white/70 shadow-sm"
+        >
+          <div className="aspect-[4/3] animate-pulse bg-[var(--jade)]/10" />
+        </div>
+      ))}
+      <span className="sr-only">Loading…</span>
+    </div>
   );
 }
 
@@ -42,16 +52,5 @@ export function ErrorBlock({
         </Button>
       ) : null}
     </div>
-  );
-}
-
-export function SampleDataNote() {
-  const { locale } = useLocale();
-  return (
-    <p className="rounded-full border border-[var(--jade)]/20 bg-[var(--jade)]/8 px-3 py-1 text-xs text-[var(--jade-deep)]">
-      {locale === "my"
-        ? "နမူနာဒေတာ · database မချိတ်ရသေး"
-        : "Sample data · no database yet"}
-    </p>
   );
 }

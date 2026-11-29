@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useState, useTransition } from "react";
+import { ChevronDown } from "lucide-react";
 import { useSearchParams } from "next/navigation";
 import { useLocale } from "@/components/locale-provider";
 import { Button } from "@/components/ui/button";
@@ -108,8 +109,9 @@ export function BookingForm() {
     });
   }
 
-  const fieldClass =
-    "h-10 rounded-xl border-[var(--ink-soft)]/20 bg-white px-3 text-[var(--ink)]";
+  const fieldClass = "shadow-none";
+  const selectClass =
+    "h-11 w-full appearance-none rounded-xl border border-[var(--ink-soft)]/18 bg-white/92 px-3 pr-10 text-sm text-[var(--ink)] shadow-sm outline-none transition-[border-color,box-shadow,background-color] focus:border-[var(--jade)]/45 focus:bg-white focus:ring-4 focus:ring-[color:color-mix(in_oklab,var(--jade)_18%,transparent)]";
 
   return (
     <form onSubmit={onSubmit} className="space-y-5">
@@ -150,38 +152,44 @@ export function BookingForm() {
         </div>
         <div className="space-y-2">
           <Label htmlFor="interest">{tx(copy.formType)}</Label>
-          <select
-            id="interest"
-            className={`${fieldClass} w-full`}
-            value={form.interest}
-            onChange={(e) => {
-              const interest = e.target.value as FormState["interest"];
-              update("interest", interest);
-              update("selection", "");
-            }}
-          >
-            <option value="tour">{tx(copy.formTypeTour)}</option>
-            <option value="homestay">{tx(copy.formTypeHomestay)}</option>
-            <option value="both">{tx(copy.formTypeBoth)}</option>
-          </select>
+          <div className="relative">
+            <select
+              id="interest"
+              className={selectClass}
+              value={form.interest}
+              onChange={(e) => {
+                const interest = e.target.value as FormState["interest"];
+                update("interest", interest);
+                update("selection", "");
+              }}
+            >
+              <option value="tour">{tx(copy.formTypeTour)}</option>
+              <option value="homestay">{tx(copy.formTypeHomestay)}</option>
+              <option value="both">{tx(copy.formTypeBoth)}</option>
+            </select>
+            <ChevronDown className="pointer-events-none absolute right-3 top-1/2 size-4 -translate-y-1/2 text-[var(--ink-soft)]" />
+          </div>
         </div>
       </div>
 
       <div className="space-y-2">
         <Label htmlFor="selection">{tx(copy.formSelection)}</Label>
-        <select
-          id="selection"
-          className={`${fieldClass} w-full`}
-          value={form.selection}
-          onChange={(e) => update("selection", e.target.value)}
-        >
-          <option value="">—</option>
-          {options.map((item) => (
-            <option key={item.value} value={item.value}>
-              {tx(item.label)}
-            </option>
-          ))}
-        </select>
+        <div className="relative">
+          <select
+            id="selection"
+            className={selectClass}
+            value={form.selection}
+            onChange={(e) => update("selection", e.target.value)}
+          >
+            <option value="">—</option>
+            {options.map((item) => (
+              <option key={item.value} value={item.value}>
+                {tx(item.label)}
+              </option>
+            ))}
+          </select>
+          <ChevronDown className="pointer-events-none absolute right-3 top-1/2 size-4 -translate-y-1/2 text-[var(--ink-soft)]" />
+        </div>
       </div>
 
       <div className="grid gap-4 sm:grid-cols-3">
@@ -224,7 +232,7 @@ export function BookingForm() {
         <Textarea
           id="message"
           rows={4}
-          className="rounded-xl border-[var(--ink-soft)]/20 bg-white px-3 py-2 text-[var(--ink)]"
+          className="shadow-none"
           placeholder={tx(copy.formMessagePlaceholder)}
           value={form.message}
           onChange={(e) => update("message", e.target.value)}

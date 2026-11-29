@@ -37,11 +37,11 @@ export function FadeIn({
     <div
       ref={ref}
       className={cn(
-        "translate-y-4 opacity-0 transition-[opacity,transform] duration-700 ease-out",
+        "translate-y-3 opacity-0 transition-[opacity,transform] duration-[450ms] ease-out motion-reduce:translate-y-0 motion-reduce:opacity-100 motion-reduce:transition-none",
         visible && "translate-y-0 opacity-100",
         className,
       )}
-      style={{ transitionDelay: `${delayMs}ms` }}
+      style={{ transitionDelay: visible ? `${delayMs}ms` : undefined }}
     >
       {children}
     </div>

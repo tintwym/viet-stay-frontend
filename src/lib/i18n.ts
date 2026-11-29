@@ -34,11 +34,6 @@ export const ui = {
   planGenerating: { en: "Planning…", my: "စီစဉ်နေသည်…" },
   planResult: { en: "Your itinerary", my: "သင့်အစီအစဉ်" },
   planEstimate: { en: "Estimated from", my: "ခန့်မှန်းကုန်ကျ" },
-  planSampleBadge: {
-    en: "Sample plan (no Gemini key)",
-    my: "နမူနာအစီအစဉ် (Gemini key မရှိ)",
-  },
-  planAiBadge: { en: "AI-generated", my: "AI ထုတ်ထားသည်" },
   planBookCta: { en: "Continue to booking inquiry", my: "ကြိုတင်မေးမြန်းသို့ ဆက်ရန်" },
   planViewTour: { en: "View tour", my: "ခရီးကြည့်ရန်" },
   planViewStay: { en: "View homestay", my: "နေအိမ်ကြည့်ရန်" },
@@ -137,10 +132,6 @@ export const ui = {
   formDateError: {
     en: "Check-out must be after check-in.",
     my: "ထွက်ရက်သည် ဝင်ရက်ထက် နောက်ကျရမည်။",
-  },
-  sampleData: {
-    en: "Sample data · no database yet",
-    my: "နမူနာဒေတာ · database မချိတ်ရသေး",
   },
   retry: { en: "Retry", my: "ပြန်ကြိုးစားရန်" },
   apiDownHint: {

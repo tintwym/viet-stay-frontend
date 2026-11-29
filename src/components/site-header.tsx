@@ -39,9 +39,9 @@ export function SiteHeader() {
   return (
     <header
       className={cn(
-        "fixed inset-x-0 top-0 z-40 transition-[background-color,box-shadow,backdrop-filter] duration-300",
+        "fixed inset-x-0 top-0 z-40 transition-[background-color,box-shadow] duration-200",
         solid
-          ? "border-b border-[var(--ink-soft)]/10 bg-[var(--mist)]/95 shadow-sm backdrop-blur-md"
+          ? "border-b border-[var(--ink-soft)]/10 bg-[var(--mist)]/97 shadow-sm supports-[backdrop-filter]:bg-[var(--mist)]/88 supports-[backdrop-filter]:backdrop-blur-sm"
           : "bg-transparent",
       )}
     >

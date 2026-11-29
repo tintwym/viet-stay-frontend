@@ -2,11 +2,7 @@
 
 import Image from "next/image";
 import Link from "next/link";
-import {
-  ErrorBlock,
-  LoadingBlock,
-  SampleDataNote,
-} from "@/components/loading-block";
+import { ErrorBlock, LoadingBlock } from "@/components/loading-block";
 import { FadeIn } from "@/components/fade-in";
 import { HomestayCard } from "@/components/homestay-card";
 import { TourCard } from "@/components/tour-card";
@@ -18,8 +14,6 @@ export default function HomePage() {
   const { copy, tx } = useLocale();
   const toursState = useApiData(fetchTours, []);
   const staysState = useApiData(fetchHomestays, []);
-  const showSample =
-    toursState.status === "success" || staysState.status === "success";
 
   return (
     <>
@@ -67,11 +61,6 @@ export default function HomePage() {
       </section>
 
       <section className="mx-auto max-w-6xl px-4 py-16 sm:px-6 sm:py-20">
-        {showSample ? (
-          <div className="mb-8">
-            <SampleDataNote />
-          </div>
-        ) : null}
         <FadeIn>
           <h2 className="font-[family-name:var(--font-display)] text-3xl text-[var(--ink)] sm:text-4xl">
             {tx(copy.howItWorks)}
@@ -83,7 +72,7 @@ export default function HomePage() {
             { title: copy.step2Title, body: copy.step2Body },
             { title: copy.step3Title, body: copy.step3Body },
           ].map((step, i) => (
-            <FadeIn key={step.title.en} delayMs={i * 100}>
+            <FadeIn key={step.title.en} delayMs={i * 60}>
               <p className="text-xs font-semibold tracking-[0.16em] text-[var(--jade)] uppercase">
                 0{i + 1}
               </p>
@@ -124,7 +113,7 @@ export default function HomePage() {
         {toursState.status === "success" ? (
           <div className="mt-8 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
             {toursState.data.map((tour, i) => (
-              <FadeIn key={tour.slug} delayMs={i * 80}>
+              <FadeIn key={tour.slug} delayMs={Math.min(i, 4) * 40}>
                 <TourCard tour={tour} />
               </FadeIn>
             ))}
@@ -158,7 +147,7 @@ export default function HomePage() {
         {staysState.status === "success" ? (
           <div className="mt-8 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
             {staysState.data.map((stay, i) => (
-              <FadeIn key={stay.slug} delayMs={i * 80}>
+              <FadeIn key={stay.slug} delayMs={Math.min(i, 4) * 40}>
                 <HomestayCard stay={stay} />
               </FadeIn>
             ))}

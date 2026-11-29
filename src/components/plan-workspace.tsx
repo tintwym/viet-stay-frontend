@@ -80,8 +80,7 @@ export function PlanWorkspace() {
     });
   }
 
-  const fieldClass =
-    "h-10 rounded-xl border-[var(--ink-soft)]/20 bg-white px-3 text-[var(--ink)]";
+  const fieldClass = "shadow-none";
 
   const bookingHref = plan
     ? `/booking?for=${
@@ -182,7 +181,7 @@ export function PlanWorkspace() {
           <Textarea
             id="plan-notes"
             rows={3}
-            className="rounded-xl border-[var(--ink-soft)]/20 bg-white px-3 py-2 text-[var(--ink)]"
+            className="shadow-none"
             placeholder={tx(copy.planNotesPlaceholder)}
             value={notes}
             onChange={(e) => setNotes(e.target.value)}
@@ -211,33 +210,18 @@ export function PlanWorkspace() {
           </p>
         ) : (
           <div className="space-y-6">
-            <div className="flex flex-wrap items-start justify-between gap-3">
-              <div>
-                <p className="text-xs font-semibold tracking-[0.14em] text-[var(--jade)] uppercase">
-                  {tx(copy.planResult)}
-                </p>
-                <h2 className="mt-1 font-[family-name:var(--font-display)] text-2xl text-[var(--ink)] sm:text-3xl">
-                  {tx(plan.summary)}
-                </h2>
-              </div>
-              <span
-                className={cn(
-                  "rounded-full px-3 py-1 text-xs font-medium",
-                  plan.source !== "sample"
-                    ? "bg-[var(--jade)]/12 text-[var(--jade-deep)]"
-                    : "bg-[var(--lantern)]/15 text-[var(--ink)]",
-                )}
-              >
-                {plan.source !== "sample"
-                  ? tx(copy.planAiBadge)
-                  : tx(copy.planSampleBadge)}
-              </span>
+            <div>
+              <p className="text-xs font-semibold tracking-[0.14em] text-[var(--jade)] uppercase">
+                {tx(copy.planResult)}
+              </p>
+              <h2 className="mt-1 font-[family-name:var(--font-display)] text-2xl text-[var(--ink)] sm:text-3xl">
+                {tx(plan.summary)}
+              </h2>
             </div>
 
             <p className="text-sm text-[var(--ink-soft)]">
               {tx(copy.planEstimate)} ${plan.estimatedUsd}
             </p>
-            <p className="text-xs text-[var(--ink-soft)]">{tx(plan.disclaimer)}</p>
 
             <ItineraryTimeline days={plan.days} />
 
