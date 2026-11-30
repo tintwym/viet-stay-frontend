@@ -20,7 +20,7 @@ export default function ToursPage() {
         image="/images/sapa.jpg"
         imageAlt="Rice terraces in Sa Pa, Vietnam"
       />
-      <section className="mx-auto max-w-6xl px-4 py-12 sm:px-6 sm:py-14">
+      <section className="mx-auto max-w-6xl px-4 py-12 md:px-6 md:py-14 xl:max-w-7xl">
         {state.status === "loading" ? <LoadingBlock /> : null}
         {state.status === "error" ? (
           <ErrorBlock onRetry={state.reload} />
@@ -29,7 +29,7 @@ export default function ToursPage() {
           <p className="text-[var(--ink-soft)]">{tx(copy.emptyTours)}</p>
         ) : null}
         {state.status === "success" && state.data.length > 0 ? (
-          <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+          <div className="grid gap-5 md:grid-cols-2 md:gap-6 xl:grid-cols-3">
             {state.data.map((tour, i) => (
               <FadeIn key={tour.slug} delayMs={Math.min(i, 4) * 40}>
                 <TourCard tour={tour} />

@@ -21,7 +21,9 @@ export function PageHero({
     <section
       className={cn(
         "relative overflow-hidden",
-        compact ? "min-h-[36vh] sm:min-h-[40vh]" : "min-h-[42vh] sm:min-h-[46vh]",
+        compact
+          ? "min-h-[34vh] md:min-h-[42vh] xl:min-h-[40vh]"
+          : "min-h-[40vh] md:min-h-[48vh] xl:min-h-[46vh]",
       )}
     >
       <Image
@@ -36,20 +38,20 @@ export function PageHero({
       <div className="absolute inset-0 bg-[radial-gradient(ellipse_80%_55%_at_50%_0%,transparent_35%,color-mix(in_oklab,var(--jade-deep)_28%,transparent)_100%)]" />
       <div
         className={cn(
-          "relative mx-auto flex max-w-6xl flex-col justify-end px-4 pt-28 sm:px-6",
+          "relative mx-auto flex max-w-6xl flex-col justify-end px-4 pt-28 md:px-6 xl:max-w-7xl",
           compact
-            ? "min-h-[36vh] pb-10 sm:min-h-[40vh] sm:pb-12"
-            : "min-h-[42vh] pb-12 sm:min-h-[46vh] sm:pb-14",
+            ? "min-h-[34vh] pb-9 md:min-h-[42vh] md:pb-12 xl:min-h-[40vh]"
+            : "min-h-[40vh] pb-11 md:min-h-[48vh] md:pb-14 xl:min-h-[46vh]",
         )}
       >
         <FadeIn>
-          <p className="mb-3 text-xs font-semibold tracking-[0.18em] text-[var(--lantern)] uppercase">
+          <p className="mb-2 text-xs font-semibold tracking-[0.18em] text-[var(--lantern)] uppercase md:mb-3">
             An Việt
           </p>
-          <h1 className="max-w-2xl font-[family-name:var(--font-display),family-name:var(--font-myanmar)] text-4xl leading-[1.1] text-white [text-shadow:0_1px_12px_rgba(12,40,34,0.35)] sm:text-5xl">
+          <h1 className="max-w-2xl font-[family-name:var(--font-display),family-name:var(--font-myanmar)] text-[2rem] leading-[1.15] text-white [text-shadow:0_1px_12px_rgba(12,40,34,0.35)] md:max-w-3xl md:text-5xl md:leading-[1.1] xl:text-[3.25rem]">
             {title}
           </h1>
-          <p className="mt-3 max-w-xl text-base text-white/95 [text-shadow:0_1px_8px_rgba(12,40,34,0.28)] sm:text-lg">
+          <p className="mt-2.5 max-w-md text-sm text-white/95 [text-shadow:0_1px_8px_rgba(12,40,34,0.28)] md:mt-3 md:max-w-xl md:text-lg">
             {support}
           </p>
         </FadeIn>

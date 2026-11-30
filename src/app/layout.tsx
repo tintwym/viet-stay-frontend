@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { Suspense } from "react";
 import { Fraunces, Manrope, Noto_Sans_Myanmar } from "next/font/google";
 import { LocaleProvider } from "@/components/locale-provider";
+import { MobileTabBar } from "@/components/mobile-tab-bar";
 import { SiteFooter } from "@/components/site-footer";
 import { SiteHeader } from "@/components/site-header";
 import "./globals.css";
@@ -51,6 +52,9 @@ export default function RootLayout({
           <main className="flex-1">{children}</main>
           <Suspense fallback={null}>
             <SiteFooter />
+          </Suspense>
+          <Suspense fallback={null}>
+            <MobileTabBar />
           </Suspense>
         </LocaleProvider>
       </body>

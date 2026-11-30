@@ -84,14 +84,15 @@ export function StaySearch({ initialStays }: { initialStays: Homestay[] }) {
   return (
     <div className="space-y-8">
       <form
-        className="rounded-[1.75rem] border border-[var(--ink-soft)]/10 bg-white p-4 shadow-[0_18px_50px_-28px_rgba(18,63,54,0.35)] sm:p-5"
+        className="rounded-[1.75rem] border border-[var(--ink-soft)]/10 bg-white p-3 shadow-[0_18px_50px_-28px_rgba(18,63,54,0.35)] md:p-5"
         onSubmit={(event) => {
           event.preventDefault();
           runSearch();
         }}
       >
-        <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-[minmax(0,1.2fr)_repeat(4,minmax(0,1fr))_auto]">
-          <div className="space-y-1.5 sm:col-span-2 lg:col-span-3 xl:col-span-1">
+        {/* Mobile: 2-col compact · Tablet: search + 4 filters · Desktop xl: single bar */}
+        <div className="grid grid-cols-2 gap-2.5 md:grid-cols-4 md:gap-3 xl:grid-cols-[minmax(0,1.35fr)_repeat(4,minmax(0,0.95fr))_auto]">
+          <div className="col-span-2 space-y-1.5 md:col-span-4 xl:col-span-1">
             <Label htmlFor="stay-q">{tx(copy.searchStay)}</Label>
             <Input
               id="stay-q"
@@ -147,7 +148,10 @@ export function StaySearch({ initialStays }: { initialStays: Homestay[] }) {
                 setNeighborhood(!value || value === "any" ? "" : value)
               }
             >
-              <SelectTrigger id="stay-neighborhood" className="shadow-none">
+              <SelectTrigger
+                id="stay-neighborhood"
+                className="h-11 shadow-none"
+              >
                 <SelectValue />
               </SelectTrigger>
               <SelectContent>
@@ -160,11 +164,11 @@ export function StaySearch({ initialStays }: { initialStays: Homestay[] }) {
               </SelectContent>
             </Select>
           </div>
-          <div className="flex items-end sm:col-span-2 lg:col-span-3 xl:col-span-1">
+          <div className="col-span-2 flex items-end md:col-span-4 md:justify-end xl:col-span-1 xl:justify-stretch">
             <Button
               type="submit"
               disabled={pending}
-              className="h-11 w-full rounded-full bg-[var(--jade)] px-5 text-white hover:bg-[var(--jade-deep)] xl:min-w-[7.5rem]"
+              className="h-11 w-full rounded-full bg-[var(--jade)] px-5 text-white hover:bg-[var(--jade-deep)] md:w-auto md:min-w-[10rem] xl:w-full xl:min-w-[7.5rem]"
             >
               {pending ? tx(copy.searching) : tx(copy.searchCta)}
             </Button>
@@ -224,7 +228,7 @@ export function StaySearch({ initialStays }: { initialStays: Homestay[] }) {
       {!error && stays.length > 0 ? (
         <div
           className={cn(
-            "grid gap-6 sm:grid-cols-2 lg:grid-cols-3",
+            "grid gap-5 md:grid-cols-2 md:gap-6 xl:grid-cols-3",
             pending && "opacity-60 transition-opacity",
           )}
           aria-busy={pending}

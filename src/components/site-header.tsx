@@ -26,6 +26,15 @@ export function SiteHeader() {
     setOpen(false);
   }, [pathname]);
 
+  useEffect(() => {
+    if (!open) return;
+    const prev = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    return () => {
+      document.body.style.overflow = prev;
+    };
+  }, [open]);
+
   const links = [
     { href: "/", label: tx(copy.navHome) },
     { href: "/tours", label: tx(copy.navTours) },
@@ -44,6 +53,16 @@ export function SiteHeader() {
     pathname.startsWith("/tours/");
   const solid = scrolled || open || !hasDarkHero;
 
+  function isActive(href: string) {
+    if (href === "/") return pathname === "/";
+    if (href === "/homestays") {
+      return (
+        pathname === "/homestays" || pathname.startsWith("/homestays/")
+      );
+    }
+    return pathname === href || pathname.startsWith(`${href}/`);
+  }
+
   return (
     <header
       className={cn(
@@ -53,11 +72,11 @@ export function SiteHeader() {
           : "bg-transparent",
       )}
     >
-      <div className="mx-auto flex max-w-6xl items-center justify-between gap-4 px-4 py-4 sm:px-6">
+      <div className="mx-auto flex max-w-6xl items-center justify-between gap-4 px-4 py-4 md:px-6 xl:max-w-7xl">
         <Link
           href="/"
           className={cn(
-            "font-[family-name:var(--font-display),family-name:var(--font-myanmar)] text-2xl tracking-tight sm:text-[1.7rem]",
+            "font-[family-name:var(--font-display),family-name:var(--font-myanmar)] text-2xl tracking-tight md:text-[1.7rem]",
             solid ? "text-[var(--jade-deep)]" : "text-white drop-shadow-sm",
           )}
         >
@@ -66,14 +85,7 @@ export function SiteHeader() {
 
         <nav className="hidden items-center gap-1 md:flex">
           {links.map((link) => {
-            const active =
-              link.href === "/"
-                ? pathname === "/"
-                : link.href === "/homestays"
-                  ? pathname === "/homestays" ||
-                    pathname.startsWith("/homestays/")
-                  : pathname === link.href ||
-                    pathname.startsWith(`${link.href}/`);
+            const active = isActive(link.href);
             return (
               <Link
                 key={link.href}
@@ -105,6 +117,7 @@ export function SiteHeader() {
             variant="ghost"
             size="icon"
             className={cn(
+              "size-11",
               solid
                 ? "text-[var(--jade-deep)] hover:bg-[var(--jade)]/10"
                 : "text-white drop-shadow-[0_1px_6px_rgba(12,40,34,0.45)] hover:bg-white/15 hover:text-white",
@@ -119,45 +132,46 @@ export function SiteHeader() {
       </div>
 
       {open ? (
-        <div
-          className={cn(
-            "mx-4 mb-3 rounded-2xl border p-3 shadow-lg md:hidden",
-            solid
-              ? "border-[var(--ink-soft)]/15 bg-white"
-              : "border-white/15 bg-[var(--jade-deep)]/95 backdrop-blur",
-          )}
-        >
-          <nav className="flex flex-col gap-1">
-            {links.map((link) => {
-              const active =
-                link.href === "/"
-                  ? pathname === "/"
-                  : link.href === "/homestays"
-                    ? pathname === "/homestays" ||
-                      pathname.startsWith("/homestays/")
-                    : pathname === link.href ||
-                      pathname.startsWith(`${link.href}/`);
-              return (
-                <Link
-                  key={link.href}
-                  href={link.href}
-                  onClick={() => setOpen(false)}
-                  className={cn(
-                    "rounded-xl px-3 py-2.5 text-sm",
-                    solid
-                      ? active
-                        ? "bg-[var(--jade)]/12 font-medium text-[var(--jade-deep)]"
-                        : "text-[var(--ink)] hover:bg-[var(--jade)]/10"
-                      : active
-                        ? "bg-white/15 font-medium text-white"
-                        : "text-white/90 hover:bg-white/10",
-                  )}
-                >
-                  {link.label}
-                </Link>
-              );
-            })}
-          </nav>
+        <div className="md:hidden">
+          <button
+            type="button"
+            aria-label="Close menu"
+            className="fixed inset-0 top-[4.5rem] z-40 bg-[var(--jade-deep)]/35 backdrop-blur-[2px]"
+            onClick={() => setOpen(false)}
+          />
+          <div
+            className={cn(
+              "relative z-50 border-t px-4 pb-[max(1rem,env(safe-area-inset-bottom))] pt-2 shadow-lg",
+              solid
+                ? "border-[var(--ink-soft)]/15 bg-[var(--mist)]"
+                : "border-white/10 bg-[var(--jade-deep)]",
+            )}
+          >
+            <nav className="flex flex-col gap-1 pb-3">
+              {links.map((link) => {
+                const active = isActive(link.href);
+                return (
+                  <Link
+                    key={link.href}
+                    href={link.href}
+                    onClick={() => setOpen(false)}
+                    className={cn(
+                      "rounded-xl px-4 py-3.5 text-base",
+                      solid
+                        ? active
+                          ? "bg-[var(--jade)]/12 font-medium text-[var(--jade-deep)]"
+                          : "text-[var(--ink)] hover:bg-[var(--jade)]/10"
+                        : active
+                          ? "bg-white/15 font-medium text-white"
+                          : "text-white/90 hover:bg-white/10",
+                    )}
+                  >
+                    {link.label}
+                  </Link>
+                );
+              })}
+            </nav>
+          </div>
         </div>
       ) : null}
     </header>

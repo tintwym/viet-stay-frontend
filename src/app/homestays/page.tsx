@@ -38,7 +38,7 @@ export default function HomestaysPage() {
         imageAlt="Sunlit beach shoreline near Da Nang"
         compact
       />
-      <section className="relative z-10 mx-auto -mt-6 max-w-6xl px-4 pb-16 sm:-mt-8 sm:px-6 sm:pb-20">
+      <section className="relative z-10 mx-auto -mt-6 max-w-6xl px-4 pb-16 md:-mt-10 md:px-6 md:pb-20 xl:max-w-7xl xl:-mt-12">
         {error ? (
           <ErrorBlock
             onRetry={() => {

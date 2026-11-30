@@ -37,21 +37,22 @@ export function HomestayDetail({ stay }: { stay: Homestay }) {
           </div>
         </div>
 
-        <div className="mt-6 grid gap-2 sm:grid-cols-4 sm:grid-rows-2 sm:gap-3">
-          <div className="relative aspect-[4/3] overflow-hidden rounded-2xl sm:col-span-2 sm:row-span-2 sm:aspect-auto sm:min-h-[22rem]">
+        {/* Mobile: hero + strip · Tablet+: masonry gallery */}
+        <div className="mt-6 grid gap-2 md:grid-cols-4 md:grid-rows-2 md:gap-3">
+          <div className="relative aspect-[4/3] overflow-hidden rounded-2xl md:col-span-2 md:row-span-2 md:aspect-auto md:min-h-[22rem] lg:min-h-[26rem]">
             <Image
               src={gallery[0]}
               alt={tx(stay.imageAlt)}
               fill
               priority
-              sizes="(max-width: 640px) 100vw, 50vw"
+              sizes="(max-width: 768px) 100vw, 50vw"
               className="object-cover"
             />
           </div>
           {gallery.slice(1, 5).map((photo, index) => (
             <div
               key={`${photo}-${index}`}
-              className="relative hidden aspect-[4/3] overflow-hidden rounded-2xl sm:block"
+              className="relative hidden aspect-[4/3] overflow-hidden rounded-2xl md:block"
             >
               <Image
                 src={photo}
@@ -64,7 +65,7 @@ export function HomestayDetail({ stay }: { stay: Homestay }) {
           ))}
         </div>
         {gallery.length > 1 ? (
-          <div className="-mx-4 mt-3 flex gap-2 overflow-x-auto px-4 pb-1 sm:hidden [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+          <div className="-mx-4 mt-3 flex gap-2 overflow-x-auto px-4 pb-1 md:hidden [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
             {gallery.slice(1).map((photo, index) => (
               <div
                 key={`mobile-${photo}-${index}`}
@@ -83,8 +84,9 @@ export function HomestayDetail({ stay }: { stay: Homestay }) {
         ) : null}
       </section>
 
-      <section className="mx-auto max-w-6xl px-4 py-12 sm:px-6 sm:py-16">
-        <div className="grid gap-10 lg:grid-cols-[1.35fr_0.85fr] lg:gap-12">
+      <section className="mx-auto max-w-6xl px-4 py-12 pb-28 md:px-6 md:py-16 md:pb-16">
+        {/* Tablet: stacked inquire card · Desktop: side sticky */}
+        <div className="grid gap-10 md:gap-12 lg:grid-cols-[1.35fr_0.85fr]">
           <div>
             <FadeIn>
               <p className="text-sm font-medium text-[var(--ink)]">
@@ -124,9 +126,9 @@ export function HomestayDetail({ stay }: { stay: Homestay }) {
             </FadeIn>
           </div>
 
-          <aside className="h-fit lg:sticky lg:top-24">
+          <aside className="hidden h-fit md:block lg:sticky lg:top-24">
             <FadeIn delayMs={80}>
-              <div className="rounded-[1.75rem] border border-[var(--ink-soft)]/10 bg-white p-6 shadow-[0_18px_50px_-28px_rgba(18,63,54,0.35)]">
+              <div className="rounded-[1.75rem] border border-[var(--ink-soft)]/10 bg-white p-6 shadow-[0_18px_50px_-28px_rgba(18,63,54,0.35)] md:mx-auto md:max-w-md lg:mx-0 lg:max-w-none">
                 <p className="font-[family-name:var(--font-display),family-name:var(--font-myanmar)] text-3xl text-[var(--ink)]">
                   <span className="text-[var(--lantern)]">
                     ${stay.priceFromUsd}
@@ -158,6 +160,28 @@ export function HomestayDetail({ stay }: { stay: Homestay }) {
           </aside>
         </div>
       </section>
+
+      <div className="fixed inset-x-0 bottom-0 z-30 border-t border-[var(--ink-soft)]/15 bg-white px-4 py-3 shadow-[0_-12px_40px_-20px_rgba(18,63,54,0.28)] md:hidden pb-[max(0.75rem,env(safe-area-inset-bottom))]">
+        <div className="mx-auto flex max-w-6xl items-center gap-3">
+          <div className="min-w-0 flex-1">
+            <p className="truncate text-sm font-semibold text-[var(--ink)]">
+              <span className="text-[var(--lantern)]">${stay.priceFromUsd}</span>
+              <span className="font-normal text-[var(--ink-soft)]">
+                {tx(copy.perNight)}
+              </span>
+            </p>
+            <p className="truncate text-xs text-[var(--ink-soft)]">
+              {tx(stay.neighborhood)} · {stay.maxGuests} {tx(copy.guests)}
+            </p>
+          </div>
+          <Link
+            href={`/booking?for=homestay:${stay.slug}`}
+            className="inline-flex h-11 shrink-0 items-center justify-center rounded-full bg-[var(--jade)] px-4 text-sm font-medium text-white transition hover:bg-[var(--jade-deep)] sm:px-5"
+          >
+            {tx(copy.bookThisStay)}
+          </Link>
+        </div>
+      </div>
     </>
   );
 }

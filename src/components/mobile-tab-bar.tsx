@@ -1,0 +1,78 @@
+"use client";
+
+import Link from "next/link";
+import { usePathname } from "next/navigation";
+import { BedDouble, Home, Map, Sparkles } from "lucide-react";
+import { useLocale } from "@/components/locale-provider";
+import { cn } from "@/lib/utils";
+
+const TABS = [
+  { href: "/", labelKey: "navHome" as const, icon: Home },
+  { href: "/tours", labelKey: "navTours" as const, icon: Map },
+  { href: "/homestays", labelKey: "navHomestays" as const, icon: BedDouble },
+  { href: "/plan", labelKey: "navPlan" as const, icon: Sparkles },
+];
+
+function shouldHideTabBar(pathname: string) {
+  // Stay detail has its own sticky inquire bar.
+  if (pathname.startsWith("/homestays/") && pathname !== "/homestays") {
+    return true;
+  }
+  return false;
+}
+
+function isTabActive(pathname: string, href: string) {
+  if (href === "/") return pathname === "/";
+  return pathname === href || pathname.startsWith(`${href}/`);
+}
+
+export function MobileTabBar() {
+  const pathname = usePathname();
+  const { copy, tx } = useLocale();
+
+  if (shouldHideTabBar(pathname)) return null;
+
+  return (
+    <>
+      <div
+        className="h-[calc(3.75rem+env(safe-area-inset-bottom))] shrink-0 md:hidden"
+        aria-hidden
+      />
+      <nav
+        className="fixed inset-x-0 bottom-0 z-40 border-t border-[var(--ink-soft)]/15 bg-white/95 backdrop-blur-md md:hidden pb-[env(safe-area-inset-bottom)]"
+        aria-label="Primary"
+      >
+        <ul className="mx-auto flex max-w-lg items-stretch justify-between px-1">
+          {TABS.map((tab) => {
+            const active = isTabActive(pathname, tab.href);
+            const Icon = tab.icon;
+            return (
+              <li key={tab.href} className="flex-1">
+                <Link
+                  href={tab.href}
+                  className={cn(
+                    "flex min-h-14 flex-col items-center justify-center gap-0.5 px-1 pt-1.5 text-[10px] font-medium leading-tight transition-colors",
+                    active
+                      ? "text-[var(--jade-deep)]"
+                      : "text-[var(--ink-soft)] hover:text-[var(--ink)]",
+                  )}
+                >
+                  <Icon
+                    className={cn(
+                      "size-5",
+                      active ? "stroke-[2.25px]" : "stroke-[1.75px]",
+                    )}
+                    aria-hidden
+                  />
+                  <span className="max-w-full truncate px-0.5">
+                    {tx(copy[tab.labelKey])}
+                  </span>
+                </Link>
+              </li>
+            );
+          })}
+        </ul>
+      </nav>
+    </>
+  );
+}
