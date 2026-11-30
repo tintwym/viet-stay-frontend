@@ -98,8 +98,8 @@ export function PlanWorkspace() {
         onSubmit={onSubmit}
         className="h-fit space-y-5 rounded-[1.75rem] border border-[var(--ink-soft)]/10 bg-white p-5 shadow-[0_18px_50px_-28px_rgba(18,63,54,0.35)] sm:p-6 lg:sticky lg:top-24"
       >
-        <div className="grid gap-4 sm:grid-cols-2">
-          <div className="space-y-2">
+        <div className="grid grid-cols-1 gap-3.5 md:grid-cols-2 md:gap-4">
+          <div className="flex min-w-0 flex-col gap-1.5">
             <Label htmlFor="plan-checkIn">{tx(copy.formCheckIn)}</Label>
             <Input
               id="plan-checkIn"
@@ -110,7 +110,7 @@ export function PlanWorkspace() {
               required
             />
           </div>
-          <div className="space-y-2">
+          <div className="flex min-w-0 flex-col gap-1.5">
             <Label htmlFor="plan-checkOut">{tx(copy.formCheckOut)}</Label>
             <Input
               id="plan-checkOut"
@@ -121,29 +121,28 @@ export function PlanWorkspace() {
               required
             />
           </div>
-        </div>
-
-        <div className="grid gap-4 sm:grid-cols-2">
-          <div className="space-y-2">
+          <div className="flex min-w-0 flex-col gap-1.5">
             <Label htmlFor="plan-guests">{tx(copy.formGuests)}</Label>
             <Input
               id="plan-guests"
               type="number"
               min={1}
               max={20}
+              inputMode="numeric"
               className={fieldClass}
               value={guests}
               onChange={(e) => setGuests(e.target.value)}
               required
             />
           </div>
-          <div className="space-y-2">
+          <div className="flex min-w-0 flex-col gap-1.5">
             <Label htmlFor="plan-budget">{tx(copy.planBudget)}</Label>
             <Input
               id="plan-budget"
               type="number"
               min={100}
               step={50}
+              inputMode="numeric"
               className={fieldClass}
               value={budgetUsd}
               onChange={(e) => setBudgetUsd(e.target.value)}
@@ -151,8 +150,10 @@ export function PlanWorkspace() {
           </div>
         </div>
 
-        <div className="space-y-2">
-          <p className="text-sm font-medium">{tx(copy.planInterests)}</p>
+        <div className="flex flex-col gap-1.5">
+          <p className="text-sm font-medium leading-snug text-[var(--ink)]">
+            {tx(copy.planInterests)}
+          </p>
           <div className="flex flex-wrap gap-2">
             {INTEREST_VALUES.map((value, index) => {
               const active = interests.includes(value);
@@ -176,7 +177,7 @@ export function PlanWorkspace() {
           </div>
         </div>
 
-        <div className="space-y-2">
+        <div className="flex flex-col gap-1.5">
           <Label htmlFor="plan-notes">{tx(copy.planNotes)}</Label>
           <Textarea
             id="plan-notes"

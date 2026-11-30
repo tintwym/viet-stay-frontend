@@ -84,15 +84,15 @@ export function StaySearch({ initialStays }: { initialStays: Homestay[] }) {
   return (
     <div className="space-y-8">
       <form
-        className="rounded-[1.75rem] border border-[var(--ink-soft)]/10 bg-white p-3 shadow-[0_18px_50px_-28px_rgba(18,63,54,0.35)] md:p-5"
+        className="rounded-[1.75rem] border border-[var(--ink-soft)]/10 bg-white p-4 shadow-[0_18px_50px_-28px_rgba(18,63,54,0.35)] md:p-5"
         onSubmit={(event) => {
           event.preventDefault();
           runSearch();
         }}
       >
-        {/* Mobile: 2-col compact · Tablet: search + 4 filters · Desktop xl: single bar */}
-        <div className="grid grid-cols-2 gap-2.5 md:grid-cols-4 md:gap-3 xl:grid-cols-[minmax(0,1.35fr)_repeat(4,minmax(0,0.95fr))_auto]">
-          <div className="col-span-2 space-y-1.5 md:col-span-4 xl:col-span-1">
+        {/* Mobile: stacked full-width · Tablet: 4 filters · Desktop xl: single bar */}
+        <div className="grid grid-cols-1 gap-3.5 md:grid-cols-4 md:items-end md:gap-3 xl:grid-cols-[minmax(0,1.35fr)_repeat(4,minmax(0,0.95fr))_auto]">
+          <div className="flex flex-col gap-1.5 md:col-span-4 xl:col-span-1">
             <Label htmlFor="stay-q">{tx(copy.searchStay)}</Label>
             <Input
               id="stay-q"
@@ -102,69 +102,72 @@ export function StaySearch({ initialStays }: { initialStays: Homestay[] }) {
               className="shadow-none"
             />
           </div>
-          <div className="space-y-1.5">
-            <Label htmlFor="stay-checkIn">{tx(copy.formCheckIn)}</Label>
-            <Input
-              id="stay-checkIn"
-              type="date"
-              value={checkIn}
-              onChange={(e) => {
-                setDateError(false);
-                setCheckIn(e.target.value);
-              }}
-              className="shadow-none"
-            />
-          </div>
-          <div className="space-y-1.5">
-            <Label htmlFor="stay-checkOut">{tx(copy.formCheckOut)}</Label>
-            <Input
-              id="stay-checkOut"
-              type="date"
-              value={checkOut}
-              onChange={(e) => {
-                setDateError(false);
-                setCheckOut(e.target.value);
-              }}
-              className="shadow-none"
-            />
-          </div>
-          <div className="space-y-1.5">
-            <Label htmlFor="stay-guests">{tx(copy.formGuests)}</Label>
-            <Input
-              id="stay-guests"
-              type="number"
-              min={1}
-              max={20}
-              value={guests}
-              onChange={(e) => setGuests(e.target.value)}
-              className="shadow-none"
-            />
-          </div>
-          <div className="space-y-1.5">
-            <Label htmlFor="stay-neighborhood">{tx(copy.neighborhood)}</Label>
-            <Select
-              value={neighborhood || "any"}
-              onValueChange={(value) =>
-                setNeighborhood(!value || value === "any" ? "" : value)
-              }
-            >
-              <SelectTrigger
-                id="stay-neighborhood"
-                className="h-11 shadow-none"
+          <div className="grid grid-cols-1 gap-3.5 md:contents">
+            <div className="flex min-w-0 flex-col gap-1.5">
+              <Label htmlFor="stay-checkIn">{tx(copy.formCheckIn)}</Label>
+              <Input
+                id="stay-checkIn"
+                type="date"
+                value={checkIn}
+                onChange={(e) => {
+                  setDateError(false);
+                  setCheckIn(e.target.value);
+                }}
+                className="shadow-none"
+              />
+            </div>
+            <div className="flex min-w-0 flex-col gap-1.5">
+              <Label htmlFor="stay-checkOut">{tx(copy.formCheckOut)}</Label>
+              <Input
+                id="stay-checkOut"
+                type="date"
+                value={checkOut}
+                onChange={(e) => {
+                  setDateError(false);
+                  setCheckOut(e.target.value);
+                }}
+                className="shadow-none"
+              />
+            </div>
+            <div className="flex min-w-0 flex-col gap-1.5">
+              <Label htmlFor="stay-guests">{tx(copy.formGuests)}</Label>
+              <Input
+                id="stay-guests"
+                type="number"
+                min={1}
+                max={20}
+                inputMode="numeric"
+                value={guests}
+                onChange={(e) => setGuests(e.target.value)}
+                className="shadow-none"
+              />
+            </div>
+            <div className="flex min-w-0 flex-col gap-1.5">
+              <Label htmlFor="stay-neighborhood">{tx(copy.neighborhood)}</Label>
+              <Select
+                value={neighborhood || "any"}
+                onValueChange={(value) =>
+                  setNeighborhood(!value || value === "any" ? "" : value)
+                }
               >
-                <SelectValue />
-              </SelectTrigger>
-              <SelectContent>
-                <SelectItem value="any">{tx(copy.anyNeighborhood)}</SelectItem>
-                {NEIGHBORHOODS.map((item) => (
-                  <SelectItem key={item.value} value={item.value}>
-                    {tx(item.label)}
-                  </SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
+                <SelectTrigger
+                  id="stay-neighborhood"
+                  className="shadow-none"
+                >
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="any">{tx(copy.anyNeighborhood)}</SelectItem>
+                  {NEIGHBORHOODS.map((item) => (
+                    <SelectItem key={item.value} value={item.value}>
+                      {tx(item.label)}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+            </div>
           </div>
-          <div className="col-span-2 flex items-end md:col-span-4 md:justify-end xl:col-span-1 xl:justify-stretch">
+          <div className="flex md:col-span-4 md:justify-end xl:col-span-1 xl:justify-stretch">
             <Button
               type="submit"
               disabled={pending}

@@ -40,13 +40,13 @@ function SelectTrigger({
       data-slot="select-trigger"
       data-size={size}
       className={cn(
-        "flex w-full min-w-0 items-center justify-between gap-2 rounded-xl border border-[var(--ink-soft)]/18 bg-white/92 px-3 text-left text-sm text-[var(--ink)] shadow-sm outline-none transition-[border-color,box-shadow,background-color] select-none",
+        "flex h-11 w-full min-w-0 items-center justify-between gap-2 overflow-hidden rounded-xl border border-[var(--ink-soft)]/18 bg-white/92 px-3 text-left text-base leading-normal text-[var(--ink)] shadow-sm outline-none transition-[border-color,box-shadow,background-color] select-none md:text-sm",
         "focus-visible:border-[var(--jade)]/45 focus-visible:bg-white focus-visible:ring-4 focus-visible:ring-[color:color-mix(in_oklab,var(--jade)_18%,transparent)]",
         "disabled:cursor-not-allowed disabled:bg-[var(--mist)] disabled:opacity-70",
         "aria-invalid:border-destructive aria-invalid:ring-4 aria-invalid:ring-destructive/20",
         "data-placeholder:text-[var(--ink-soft)]/75",
-        "data-[size=default]:h-11 data-[size=sm]:h-9",
-        "*:data-[slot=select-value]:line-clamp-1 *:data-[slot=select-value]:flex *:data-[slot=select-value]:items-center *:data-[slot=select-value]:gap-1.5",
+        "data-[size=sm]:h-9 data-[size=sm]:text-sm",
+        "*:data-[slot=select-value]:line-clamp-1 *:data-[slot=select-value]:flex *:data-[slot=select-value]:min-w-0 *:data-[slot=select-value]:items-center *:data-[slot=select-value]:gap-1.5",
         "[&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4",
         className,
       )}

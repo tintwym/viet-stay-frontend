@@ -119,8 +119,8 @@ export function BookingForm() {
 
   return (
     <form onSubmit={onSubmit} className="space-y-5">
-      <div className="grid gap-4 sm:grid-cols-2">
-        <div className="space-y-2">
+      <div className="grid gap-4 md:grid-cols-2">
+        <div className="flex flex-col gap-1.5">
           <Label htmlFor="name">{tx(copy.formName)}</Label>
           <Input
             id="name"
@@ -131,7 +131,7 @@ export function BookingForm() {
             autoComplete="name"
           />
         </div>
-        <div className="space-y-2">
+        <div className="flex flex-col gap-1.5">
           <Label htmlFor="email">{tx(copy.formEmail)}</Label>
           <Input
             id="email"
@@ -145,8 +145,8 @@ export function BookingForm() {
         </div>
       </div>
 
-      <div className="grid gap-4 sm:grid-cols-2">
-        <div className="space-y-2">
+      <div className="grid gap-4 md:grid-cols-2">
+        <div className="flex flex-col gap-1.5">
           <Label htmlFor="phone">{tx(copy.formPhone)}</Label>
           <Input
             id="phone"
@@ -157,7 +157,7 @@ export function BookingForm() {
             autoComplete="tel"
           />
         </div>
-        <div className="space-y-2">
+        <div className="flex flex-col gap-1.5">
           <Label htmlFor="interest">{tx(copy.formType)}</Label>
           <Select
             value={form.interest}
@@ -181,7 +181,7 @@ export function BookingForm() {
         </div>
       </div>
 
-      <div className="space-y-2">
+      <div className="flex flex-col gap-1.5">
         <Label htmlFor="selection">{tx(copy.formSelection)}</Label>
         <Select
           value={form.selection || null}
@@ -200,8 +200,8 @@ export function BookingForm() {
         </Select>
       </div>
 
-      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-        <div className="space-y-2">
+      <div className="grid grid-cols-1 gap-3.5 md:grid-cols-3 md:gap-4">
+        <div className="flex min-w-0 flex-col gap-1.5">
           <Label htmlFor="checkIn">{tx(copy.formCheckIn)}</Label>
           <Input
             id="checkIn"
@@ -211,7 +211,7 @@ export function BookingForm() {
             onChange={(e) => update("checkIn", e.target.value)}
           />
         </div>
-        <div className="space-y-2">
+        <div className="flex min-w-0 flex-col gap-1.5">
           <Label htmlFor="checkOut">{tx(copy.formCheckOut)}</Label>
           <Input
             id="checkOut"
@@ -221,13 +221,14 @@ export function BookingForm() {
             onChange={(e) => update("checkOut", e.target.value)}
           />
         </div>
-        <div className="space-y-2 sm:col-span-2 lg:col-span-1">
+        <div className="flex min-w-0 flex-col gap-1.5">
           <Label htmlFor="guests">{tx(copy.formGuests)}</Label>
           <Input
             id="guests"
             type="number"
             min={1}
             max={20}
+            inputMode="numeric"
             className={fieldClass}
             value={form.guests}
             onChange={(e) => update("guests", e.target.value)}
@@ -235,7 +236,7 @@ export function BookingForm() {
         </div>
       </div>
 
-      <div className="space-y-2">
+      <div className="flex flex-col gap-1.5">
         <Label htmlFor="message">{tx(copy.formMessage)}</Label>
         <Textarea
           id="message"
