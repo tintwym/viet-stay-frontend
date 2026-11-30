@@ -1,12 +1,18 @@
 "use client";
 
 import { useEffect, useMemo, useState, useTransition } from "react";
-import { ChevronDown } from "lucide-react";
 import { useSearchParams } from "next/navigation";
 import { useLocale } from "@/components/locale-provider";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
 import { Textarea } from "@/components/ui/textarea";
 import { fetchBookingTargets, submitBooking } from "@/lib/api";
 import type { BookingTarget } from "@/lib/types";
@@ -110,8 +116,6 @@ export function BookingForm() {
   }
 
   const fieldClass = "shadow-none";
-  const selectClass =
-    "h-11 w-full appearance-none rounded-xl border border-[var(--ink-soft)]/18 bg-white/92 px-3 pr-10 text-sm text-[var(--ink)] shadow-sm outline-none transition-[border-color,box-shadow,background-color] focus:border-[var(--jade)]/45 focus:bg-white focus:ring-4 focus:ring-[color:color-mix(in_oklab,var(--jade)_18%,transparent)]";
 
   return (
     <form onSubmit={onSubmit} className="space-y-5">
@@ -155,44 +159,45 @@ export function BookingForm() {
         </div>
         <div className="space-y-2">
           <Label htmlFor="interest">{tx(copy.formType)}</Label>
-          <div className="relative">
-            <select
-              id="interest"
-              className={selectClass}
-              value={form.interest}
-              onChange={(e) => {
-                const interest = e.target.value as FormState["interest"];
-                update("interest", interest);
-                update("selection", "");
-              }}
-            >
-              <option value="tour">{tx(copy.formTypeTour)}</option>
-              <option value="homestay">{tx(copy.formTypeHomestay)}</option>
-              <option value="both">{tx(copy.formTypeBoth)}</option>
-            </select>
-            <ChevronDown className="pointer-events-none absolute right-3 top-1/2 size-4 -translate-y-1/2 text-[var(--ink-soft)]" />
-          </div>
+          <Select
+            value={form.interest}
+            onValueChange={(value) => {
+              if (value == null) return;
+              update("interest", value as FormState["interest"]);
+              update("selection", "");
+            }}
+          >
+            <SelectTrigger id="interest" className={fieldClass}>
+              <SelectValue />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value="tour">{tx(copy.formTypeTour)}</SelectItem>
+              <SelectItem value="homestay">
+                {tx(copy.formTypeHomestay)}
+              </SelectItem>
+              <SelectItem value="both">{tx(copy.formTypeBoth)}</SelectItem>
+            </SelectContent>
+          </Select>
         </div>
       </div>
 
       <div className="space-y-2">
         <Label htmlFor="selection">{tx(copy.formSelection)}</Label>
-        <div className="relative">
-          <select
-            id="selection"
-            className={selectClass}
-            value={form.selection}
-            onChange={(e) => update("selection", e.target.value)}
-          >
-            <option value="">{tx(copy.formSelectionPlaceholder)}</option>
+        <Select
+          value={form.selection || null}
+          onValueChange={(value) => update("selection", value ?? "")}
+        >
+          <SelectTrigger id="selection" className={fieldClass}>
+            <SelectValue placeholder={tx(copy.formSelectionPlaceholder)} />
+          </SelectTrigger>
+          <SelectContent>
             {options.map((item) => (
-              <option key={item.value} value={item.value}>
+              <SelectItem key={item.value} value={item.value}>
                 {tx(item.label)}
-              </option>
+              </SelectItem>
             ))}
-          </select>
-          <ChevronDown className="pointer-events-none absolute right-3 top-1/2 size-4 -translate-y-1/2 text-[var(--ink-soft)]" />
-        </div>
+          </SelectContent>
+        </Select>
       </div>
 
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">

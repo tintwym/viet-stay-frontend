@@ -8,6 +8,13 @@ import { useLocale } from "@/components/locale-provider";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
 import { fetchHomestays } from "@/lib/api";
 import type { Homestay } from "@/lib/types";
 import { cn } from "@/lib/utils";
@@ -83,8 +90,8 @@ export function StaySearch({ initialStays }: { initialStays: Homestay[] }) {
           runSearch();
         }}
       >
-        <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4 xl:grid-cols-[minmax(0,1.35fr)_repeat(3,minmax(0,1fr))_auto]">
-          <div className="space-y-1.5 sm:col-span-2 lg:col-span-4 xl:col-span-1">
+        <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-[minmax(0,1.2fr)_repeat(4,minmax(0,1fr))_auto]">
+          <div className="space-y-1.5 sm:col-span-2 lg:col-span-3 xl:col-span-1">
             <Label htmlFor="stay-q">{tx(copy.searchStay)}</Label>
             <Input
               id="stay-q"
@@ -132,7 +139,28 @@ export function StaySearch({ initialStays }: { initialStays: Homestay[] }) {
               className="shadow-none"
             />
           </div>
-          <div className="flex items-end">
+          <div className="space-y-1.5">
+            <Label htmlFor="stay-neighborhood">{tx(copy.neighborhood)}</Label>
+            <Select
+              value={neighborhood || "any"}
+              onValueChange={(value) =>
+                setNeighborhood(!value || value === "any" ? "" : value)
+              }
+            >
+              <SelectTrigger id="stay-neighborhood" className="shadow-none">
+                <SelectValue />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="any">{tx(copy.anyNeighborhood)}</SelectItem>
+                {NEIGHBORHOODS.map((item) => (
+                  <SelectItem key={item.value} value={item.value}>
+                    {tx(item.label)}
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+          </div>
+          <div className="flex items-end sm:col-span-2 lg:col-span-3 xl:col-span-1">
             <Button
               type="submit"
               disabled={pending}
@@ -141,25 +169,6 @@ export function StaySearch({ initialStays }: { initialStays: Homestay[] }) {
               {pending ? tx(copy.searching) : tx(copy.searchCta)}
             </Button>
           </div>
-        </div>
-
-        <div className="mt-4 flex flex-wrap gap-2">
-          <label className="sr-only" htmlFor="stay-neighborhood">
-            {tx(copy.neighborhood)}
-          </label>
-          <select
-            id="stay-neighborhood"
-            value={neighborhood}
-            onChange={(e) => setNeighborhood(e.target.value)}
-            className="h-10 max-w-full rounded-full border border-[var(--ink-soft)]/18 bg-white px-3 text-sm text-[var(--ink)] outline-none focus:border-[var(--jade)]/45"
-          >
-            <option value="">{tx(copy.anyNeighborhood)}</option>
-            {NEIGHBORHOODS.map((item) => (
-              <option key={item.value} value={item.value}>
-                {tx(item.label)}
-              </option>
-            ))}
-          </select>
         </div>
 
         {dateError ? (
