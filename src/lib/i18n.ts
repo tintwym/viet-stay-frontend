@@ -307,6 +307,75 @@ export const ui = {
     en: "Follow one timeline — transfers, meals, and free hours included.",
     my: "အချိန်ဇယား တစ်ခုတည်းကို လိုက်ပါ — ယာဉ်၊ အစားစာနဲ့ အားလပ်ချိန်များ ပါဝင်ပါတယ်။",
   },
+
+  cityDaNang: { en: "Da Nang", my: "ဒါနန်း" },
+  planDay: { en: "Day", my: "နေ့" },
+
+  datesUnavailable: {
+    en: "Those dates are already booked for this stay. Please pick other dates.",
+    my: "ဤရက်များတွင် ဤတည်းခိုရာ ယူထားပြီးပါပြီ။ အခြားရက် ရွေးပါ။",
+  },
+  tooManyRequests: {
+    en: "Too many attempts. Please wait a few minutes and try again.",
+    my: "အကြိမ်များလွန်းပါတယ်။ မိနစ်အနည်းငယ် စောင့်ပြီး ပြန်ကြိုးစားပါ။",
+  },
+
+  availabilityTitle: { en: "Availability", my: "ရရှိနိုင်သည့်ရက်များ" },
+  availabilityHint: {
+    en: "Tap your check-in day, then your check-out day.",
+    my: "ဝင်ရက်ကို အရင်နှိပ်ပြီး ထွက်ရက်ကို နှိပ်ပါ။",
+  },
+  availabilityPickOut: {
+    en: "Now tap your check-out day.",
+    my: "ယခု ထွက်ရက်ကို နှိပ်ပါ။",
+  },
+  availabilityBooked: { en: "Booked", my: "ယူထားပြီး" },
+  availabilityFree: { en: "Available", my: "ရနိုင်" },
+  availabilitySelected: { en: "Your dates", my: "သင့်ရက်များ" },
+  clearDates: { en: "Clear dates", my: "ရက်ဖျက်ရန်" },
+  prevMonth: { en: "Previous month", my: "ယခင်လ" },
+  nextMonth: { en: "Next month", my: "နောက်လ" },
+
+  reviewsTitle: { en: "Guest reviews", my: "ဧည့်သည် သုံးသပ်ချက်များ" },
+  reviewsShowing: { en: "Showing", my: "ပြသထားသည်" },
+  reviewsOf: { en: "of", my: "/" },
+  reviewsLabel: { en: "reviews", my: "သုံးသပ်ချက်" },
+
+  save: { en: "Save", my: "သိမ်းရန်" },
+  saved: { en: "Saved", my: "သိမ်းထားပြီး" },
+  navSaved: { en: "Saved", my: "သိမ်းထား" },
+  savedTitle: { en: "Saved", my: "သိမ်းထားသည်များ" },
+  savedSupport: {
+    en: "Stays and tours you tapped ♡ on — kept on this device.",
+    my: "♡ နှိပ်ထားသော တည်းခိုရာနှင့် ခရီးစဉ်များ — ဤစက်ထဲတွင် သိမ်းထားသည်။",
+  },
+  savedEmpty: {
+    en: "Nothing saved yet. Tap ♡ on a stay or tour to keep it here.",
+    my: "မသိမ်းရသေးပါ။ တည်းခိုရာ သို့မဟုတ် ခရီးစဉ်ပေါ်ရှိ ♡ ကို နှိပ်ပါ။",
+  },
+  savedStays: { en: "Stays", my: "တည်းခိုရာများ" },
+  savedTours: { en: "Tours", my: "ခရီးစဉ်များ" },
+
+  viewList: { en: "List", my: "စာရင်း" },
+  viewMap: { en: "Map", my: "မြေပုံ" },
+  showMap: { en: "Show map", my: "မြေပုံပြရန်" },
+  showList: { en: "Show list", my: "စာရင်းပြရန်" },
+  mapLoading: { en: "Loading map…", my: "မြေပုံ ဖွင့်နေသည်…" },
+
+  tourRegion: { en: "Region", my: "ဒေသ" },
+  tourAllRegions: { en: "All regions", my: "ဒေသအားလုံး" },
+  tourLength: { en: "Length", my: "ကြာချိန်" },
+  tourAnyLength: { en: "Any length", my: "ကြာချိန်မရွေး" },
+  tourShort: { en: "Up to 3 days", my: "၃ ရက်အထိ" },
+  tourMedium: { en: "4–5 days", my: "၄–၅ ရက်" },
+  tourLong: { en: "6+ days", my: "၆ ရက်နှင့်အထက်" },
+  tourSort: { en: "Sort", my: "စီရန်" },
+  tourSortPopular: { en: "Recommended", my: "အကြံပြု" },
+  tourSortPriceLow: { en: "Price: low to high", my: "ဈေး: နည်း→များ" },
+  tourSortPriceHigh: { en: "Price: high to low", my: "ဈေး: များ→နည်း" },
+  tourSortShortest: { en: "Shortest first", my: "ရက်တို အရင်" },
+  toursFound: { en: "tours", my: "ခရီးစဉ်" },
+  resetFilters: { en: "Reset filters", my: "စစ်ထုတ်မှု ပြန်ချရန်" },
 } as const;
 
 export type UiKey = keyof typeof ui;

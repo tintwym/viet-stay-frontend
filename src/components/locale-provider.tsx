@@ -26,28 +26,22 @@ type LocaleContextValue = {
 
 const LocaleContext = createContext<LocaleContextValue | null>(null);
 
-function persistLocale(locale: Locale) {
-  window.localStorage.setItem(LOCALE_COOKIE, locale);
-  document.cookie = `${LOCALE_COOKIE}=${locale};path=/;max-age=31536000;samesite=lax`;
-  document.documentElement.lang = locale === "my" ? "my" : "en";
-}
-
-export function LocaleProvider({ children }: { children: ReactNode }) {
-  // Always start with "en" so SSR HTML and the first client render match.
-  const [locale, setLocaleState] = useState<Locale>("en");
-
-  useEffect(() => {
-    const saved = window.localStorage.getItem(LOCALE_COOKIE);
-    const next = saved === "en" || saved === "my" ? saved : "en";
-    setLocaleState(next);
-    persistLocale(next);
-  }, []);
+export function LocaleProvider({
+  initialLocale,
+  children,
+}: {
+  initialLocale: Locale;
+  children: ReactNode;
+}) {
+  // The server reads the same cookie, so SSR HTML already matches this locale.
+  const [locale, setLocaleState] = useState<Locale>(initialLocale);
 
   useEffect(() => {
-    persistLocale(locale);
+    document.documentElement.lang = locale;
   }, [locale]);
 
   const setLocale = useCallback((next: Locale) => {
+    document.cookie = `${LOCALE_COOKIE}=${next};path=/;max-age=31536000;samesite=lax`;
     setLocaleState(next);
   }, []);
 

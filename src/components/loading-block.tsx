@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useLocale } from "@/components/locale-provider";
 import { Button } from "@/components/ui/button";
 
@@ -46,6 +47,35 @@ export function ErrorBlock({
           {tx(copy.retry)}
         </Button>
       ) : null}
+    </div>
+  );
+}
+
+export function NotFoundBlock({
+  backHref,
+  backLabel,
+}: {
+  backHref: string;
+  backLabel: string;
+}) {
+  const { copy, tx } = useLocale();
+  return (
+    <div className="mx-auto mt-8 max-w-md rounded-3xl border border-[var(--ink-soft)]/10 bg-white/85 px-6 py-10 text-center shadow-sm">
+      <p className="text-xs font-semibold tracking-[0.2em] text-[var(--jade)] uppercase">
+        404
+      </p>
+      <h1 className="mt-2 font-[family-name:var(--font-display),family-name:var(--font-myanmar)] text-2xl text-[var(--ink)]">
+        {tx(copy.notFound)}
+      </h1>
+      <p className="mt-2 text-sm text-[var(--ink-soft)]">
+        {tx(copy.notFoundBody)}
+      </p>
+      <Link
+        href={backHref}
+        className="mt-5 inline-flex h-10 items-center rounded-full bg-[var(--jade)] px-5 text-sm font-medium text-white hover:bg-[var(--jade-deep)]"
+      >
+        ← {backLabel}
+      </Link>
     </div>
   );
 }

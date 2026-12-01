@@ -3,22 +3,32 @@
 import { useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
-import { useSearchParams } from "next/navigation";
-import { Images, Star } from "lucide-react";
+import { usePathname, useRouter, useSearchParams } from "next/navigation";
+import { AlertCircle, Images, Star } from "lucide-react";
+import { AvailabilityCalendar } from "@/components/availability-calendar";
 import { FadeIn } from "@/components/fade-in";
 import { useLocale } from "@/components/locale-provider";
 import { PhotoGalleryDialog } from "@/components/photo-gallery-dialog";
-import { formatDateRange, isISODate, nightsBetween } from "@/lib/dates";
+import { SaveButton } from "@/components/save-button";
+import { StayReviews } from "@/components/stay-reviews";
+import { useApiData } from "@/hooks/use-api-data";
+import { fetchHomestayAvailability, fetchHomestayReviews } from "@/lib/api";
+import { formatDateRange, isISODate, nightsBetween, rangesOverlap } from "@/lib/dates";
 import { propertyTypeLabel } from "@/lib/i18n";
 import type { Homestay } from "@/lib/types";
 import { cn } from "@/lib/utils";
 
 export function HomestayDetail({ stay }: { stay: Homestay }) {
   const { locale, copy, tx } = useLocale();
+  const router = useRouter();
+  const pathname = usePathname();
   const searchParams = useSearchParams();
   const gallery = stay.photos?.length ? stay.photos : [stay.image];
   const [galleryOpen, setGalleryOpen] = useState(false);
   const [galleryIndex, setGalleryIndex] = useState(0);
+  const availability = useApiData(() => fetchHomestayAvailability(stay.slug), [stay.slug]);
+  const reviews = useApiData(() => fetchHomestayReviews(stay.slug), [stay.slug]);
+  const booked = availability.status === "success" ? availability.data.booked : [];
 
   const paramIn = searchParams.get("checkIn");
   const paramOut = searchParams.get("checkOut");
@@ -27,6 +37,21 @@ export function HomestayDetail({ stay }: { stay: Homestay }) {
   const nights = nightsBetween(checkIn, checkOut);
   const hasDates = nights > 0;
   const guests = Math.max(1, Number(searchParams.get("guests")) || 0);
+  const datesTaken =
+    hasDates && booked.some((range) => rangesOverlap(range, { start: checkIn, end: checkOut }));
+
+  function selectDates(next: { checkIn: string; checkOut: string }) {
+    const params = new URLSearchParams(searchParams.toString());
+    if (next.checkIn && next.checkOut) {
+      params.set("checkIn", next.checkIn);
+      params.set("checkOut", next.checkOut);
+    } else {
+      params.delete("checkIn");
+      params.delete("checkOut");
+    }
+    const query = params.toString();
+    router.replace(query ? `${pathname}?${query}` : pathname, { scroll: false });
+  }
 
   const bookingParams = new URLSearchParams({ for: `homestay:${stay.slug}` });
   if (hasDates) {
@@ -76,6 +101,11 @@ export function HomestayDetail({ stay }: { stay: Homestay }) {
               {propertyTypeLabel(stay.propertyType, locale)}
             </p>
           </div>
+          <SaveButton
+            itemKey={`homestay:${stay.slug}`}
+            label={tx(stay.title)}
+            variant="inline"
+          />
         </div>
 
         {/* Mobile: hero + strip · Tablet+: masonry gallery */}
@@ -206,6 +236,39 @@ export function HomestayDetail({ stay }: { stay: Homestay }) {
                 {tx(stay.hostNotes)}
               </p>
             </FadeIn>
+
+            <section
+              id="availability"
+              className="mt-12 scroll-mt-24 border-t border-[var(--ink-soft)]/10 pt-10"
+              aria-labelledby="availability-title"
+            >
+              <h2
+                id="availability-title"
+                className="font-[family-name:var(--font-display),family-name:var(--font-myanmar)] text-3xl text-[var(--ink)]"
+              >
+                {tx(copy.availabilityTitle)}
+              </h2>
+              {hasDates ? (
+                <p className="mt-1 text-sm font-medium text-[var(--ink)]">
+                  {formatDateRange(checkIn, checkOut, locale)} · {nights}{" "}
+                  {nights === 1 ? tx(copy.night) : tx(copy.nights)}
+                </p>
+              ) : null}
+              <div className="mt-5">
+                <AvailabilityCalendar
+                  booked={booked}
+                  checkIn={checkIn}
+                  checkOut={checkOut}
+                  onChange={selectDates}
+                />
+              </div>
+            </section>
+
+            <StayReviews
+              rating={stay.rating}
+              reviewCount={stay.reviewCount}
+              reviews={reviews.status === "success" ? reviews.data : null}
+            />
           </div>
 
           <aside className="hidden h-fit md:block lg:sticky lg:top-24">
@@ -235,19 +298,36 @@ export function HomestayDetail({ stay }: { stay: Homestay }) {
                       </p>
                     </>
                   ) : (
-                    <p>{tx(copy.addDatesHint)}</p>
+                    <a href="#availability" className="block underline-offset-4 hover:underline">
+                      {tx(copy.addDatesHint)}
+                    </a>
                   )}
+                  {datesTaken ? (
+                    <p role="alert" className="flex gap-2 text-red-700">
+                      <AlertCircle className="mt-0.5 size-4 shrink-0" aria-hidden />
+                      {tx(copy.datesUnavailable)}
+                    </p>
+                  ) : null}
                   <p>
                     {tx(stay.neighborhood)}, {tx(stay.city)} · {stay.maxGuests}{" "}
                     {tx(copy.guests)}
                   </p>
                 </div>
-                <Link
-                  href={bookingHref}
-                  className="mt-6 inline-flex h-11 w-full items-center justify-center rounded-full bg-[var(--jade)] text-sm font-medium text-white transition hover:bg-[var(--jade-deep)]"
-                >
-                  {tx(copy.bookThisStay)}
-                </Link>
+                {datesTaken ? (
+                  <a
+                    href="#availability"
+                    className="mt-6 inline-flex h-11 w-full items-center justify-center rounded-full border border-[var(--ink-soft)]/25 bg-white text-sm font-medium text-[var(--ink)] transition hover:bg-[var(--mist)]"
+                  >
+                    {tx(copy.availabilityTitle)}
+                  </a>
+                ) : (
+                  <Link
+                    href={bookingHref}
+                    className="mt-6 inline-flex h-11 w-full items-center justify-center rounded-full bg-[var(--jade)] text-sm font-medium text-white transition hover:bg-[var(--jade-deep)]"
+                  >
+                    {tx(copy.bookThisStay)}
+                  </Link>
+                )}
                 <p className="mt-3 text-center text-xs text-[var(--ink-soft)]">
                   {tx(copy.inquiryOnlyHint)}
                 </p>
@@ -279,18 +359,38 @@ export function HomestayDetail({ stay }: { stay: Homestay }) {
                 </>
               )}
             </p>
-            <p className="truncate text-xs text-[var(--ink-soft)]">
-              {hasDates
-                ? formatDateRange(checkIn, checkOut, locale)
-                : tx(copy.inquiryBadge)}
-            </p>
+            {datesTaken ? (
+              <p className="truncate text-xs font-medium text-red-700">
+                {tx(copy.availabilityBooked)} · {formatDateRange(checkIn, checkOut, locale)}
+              </p>
+            ) : hasDates ? (
+              <p className="truncate text-xs text-[var(--ink-soft)]">
+                {formatDateRange(checkIn, checkOut, locale)}
+              </p>
+            ) : (
+              <a
+                href="#availability"
+                className="block truncate text-xs font-medium text-[var(--jade-deep)] underline underline-offset-2"
+              >
+                {tx(copy.availabilityTitle)} · {tx(copy.inquiryBadge)}
+              </a>
+            )}
           </div>
-          <Link
-            href={bookingHref}
-            className="inline-flex h-11 shrink-0 items-center justify-center rounded-full bg-[var(--jade)] px-4 text-sm font-medium text-white transition hover:bg-[var(--jade-deep)] sm:px-5"
-          >
-            {tx(copy.bookThisStay)}
-          </Link>
+          {datesTaken ? (
+            <a
+              href="#availability"
+              className="inline-flex h-11 shrink-0 items-center justify-center rounded-full border border-[var(--ink-soft)]/25 bg-white px-4 text-sm font-medium text-[var(--ink)] sm:px-5"
+            >
+              {tx(copy.availabilityTitle)}
+            </a>
+          ) : (
+            <Link
+              href={bookingHref}
+              className="inline-flex h-11 shrink-0 items-center justify-center rounded-full bg-[var(--jade)] px-4 text-sm font-medium text-white transition hover:bg-[var(--jade-deep)] sm:px-5"
+            >
+              {tx(copy.bookThisStay)}
+            </Link>
+          )}
         </div>
       </div>
     </>

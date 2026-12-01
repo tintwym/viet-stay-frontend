@@ -1,7 +1,8 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
 import { Fraunces, Manrope, Noto_Sans_Myanmar } from "next/font/google";
-import { LocaleProvider } from "@/components/locale-provider";
+import { LocaleRoot } from "@/components/locale-root";
+import { SITE_NAME, SITE_URL } from "@/lib/site";
 import { MobileTabBar } from "@/components/mobile-tab-bar";
 import { SiteFooter } from "@/components/site-footer";
 import { SiteHeader } from "@/components/site-header";
@@ -24,13 +25,27 @@ const myanmar = Noto_Sans_Myanmar({
   weight: ["400", "500", "600", "700"],
 });
 
+const siteDescription =
+  "Clear Vietnam itineraries and handpicked Da Nang stays. Bilingual EN / မြန်မာ.";
+
 export const metadata: Metadata = {
+  metadataBase: new URL(SITE_URL),
   title: {
     default: "An Việt — Vietnam tours & homestays",
     template: "%s · An Việt",
   },
-  description:
-    "Clear Vietnam itineraries and handpicked Da Nang stays. Bilingual EN / မြန်မာ.",
+  description: siteDescription,
+  openGraph: {
+    type: "website",
+    siteName: SITE_NAME,
+    title: "An Việt — Vietnam tours & homestays",
+    description: siteDescription,
+    url: "/",
+    locale: "en_US",
+    alternateLocale: ["my_MM"],
+    images: [{ url: "/images/ha-long.jpg", alt: "Limestone islets rising from Ha Long Bay mist" }],
+  },
+  twitter: { card: "summary_large_image" },
 };
 
 export default function RootLayout({
@@ -45,18 +60,20 @@ export default function RootLayout({
       <body
         className="flex min-h-full flex-col font-[family-name:var(--font-body),family-name:var(--font-myanmar),sans-serif]"
       >
-        <LocaleProvider>
-          <Suspense fallback={null}>
-            <SiteHeader />
-          </Suspense>
-          <main className="flex-1">{children}</main>
-          <Suspense fallback={null}>
-            <SiteFooter />
-          </Suspense>
-          <Suspense fallback={null}>
-            <MobileTabBar />
-          </Suspense>
-        </LocaleProvider>
+        <Suspense fallback={null}>
+          <LocaleRoot>
+            <Suspense fallback={null}>
+              <SiteHeader />
+            </Suspense>
+            <main className="flex-1">{children}</main>
+            <Suspense fallback={null}>
+              <SiteFooter />
+            </Suspense>
+            <Suspense fallback={null}>
+              <MobileTabBar />
+            </Suspense>
+          </LocaleRoot>
+        </Suspense>
       </body>
     </html>
   );

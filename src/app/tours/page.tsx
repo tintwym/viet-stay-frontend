@@ -1,9 +1,8 @@
 "use client";
 
 import { ErrorBlock, LoadingBlock } from "@/components/loading-block";
-import { FadeIn } from "@/components/fade-in";
 import { PageHero } from "@/components/page-hero";
-import { TourCard } from "@/components/tour-card";
+import { TourBrowser } from "@/components/tour-browser";
 import { useLocale } from "@/components/locale-provider";
 import { useApiData } from "@/hooks/use-api-data";
 import { fetchTours } from "@/lib/api";
@@ -29,13 +28,7 @@ export default function ToursPage() {
           <p className="text-[var(--ink-soft)]">{tx(copy.emptyTours)}</p>
         ) : null}
         {state.status === "success" && state.data.length > 0 ? (
-          <div className="grid gap-5 md:grid-cols-2 md:gap-6 xl:grid-cols-3">
-            {state.data.map((tour, i) => (
-              <FadeIn key={tour.slug} delayMs={Math.min(i, 4) * 40}>
-                <TourCard tour={tour} />
-              </FadeIn>
-            ))}
-          </div>
+          <TourBrowser tours={state.data} />
         ) : null}
       </section>
     </>

@@ -26,6 +26,14 @@ export function addDaysISO(value: string, days: number) {
   return toISODate(date);
 }
 
+/** Night ranges [start, end) overlap; a check-out day can be the next guest's check-in. */
+export function rangesOverlap(
+  a: { start: string; end: string },
+  b: { start: string; end: string },
+) {
+  return a.start < b.end && b.start < a.end;
+}
+
 export function nightsBetween(checkIn: string, checkOut: string) {
   const start = parseISODate(checkIn);
   const end = parseISODate(checkOut);

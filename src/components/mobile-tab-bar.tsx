@@ -2,14 +2,16 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { BedDouble, Home, Map, Sparkles } from "lucide-react";
+import { BedDouble, Heart, Home, Map, Sparkles } from "lucide-react";
 import { useLocale } from "@/components/locale-provider";
+import { useSaved } from "@/lib/saved";
 import { cn } from "@/lib/utils";
 
 const TABS = [
   { href: "/", labelKey: "navHome" as const, icon: Home },
   { href: "/tours", labelKey: "navTours" as const, icon: Map },
   { href: "/homestays", labelKey: "navHomestays" as const, icon: BedDouble },
+  { href: "/saved", labelKey: "navSaved" as const, icon: Heart },
   { href: "/plan", labelKey: "navPlan" as const, icon: Sparkles },
 ];
 
@@ -29,6 +31,7 @@ function isTabActive(pathname: string, href: string) {
 export function MobileTabBar() {
   const pathname = usePathname();
   const { copy, tx } = useLocale();
+  const { saved } = useSaved();
 
   if (shouldHideTabBar(pathname)) return null;
 
@@ -57,13 +60,20 @@ export function MobileTabBar() {
                       : "text-[var(--ink-soft)] hover:text-[var(--ink)]",
                   )}
                 >
-                  <Icon
-                    className={cn(
-                      "size-5",
-                      active ? "stroke-[2.25px]" : "stroke-[1.75px]",
-                    )}
-                    aria-hidden
-                  />
+                  <span className="relative">
+                    <Icon
+                      className={cn(
+                        "size-5",
+                        active ? "stroke-[2.25px]" : "stroke-[1.75px]",
+                      )}
+                      aria-hidden
+                    />
+                    {tab.href === "/saved" && saved.length ? (
+                      <span className="absolute -top-1 -right-2 flex h-4 min-w-4 items-center justify-center rounded-full bg-[#e0475b] px-1 text-[10px] font-semibold text-white tabular-nums">
+                        {saved.length}
+                      </span>
+                    ) : null}
+                  </span>
                   <span className="max-w-full truncate px-0.5">
                     {tx(copy[tab.labelKey])}
                   </span>

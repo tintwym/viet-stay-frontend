@@ -1,7 +1,12 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useState, useTransition } from "react";
+import {
+  useEffect,
+  useState,
+  useSyncExternalStore,
+  useTransition,
+} from "react";
 import { Check, Loader2 } from "lucide-react";
 import { DateRangeFields } from "@/components/date-range-fields";
 import { ItineraryTimeline } from "@/components/itinerary-timeline";
@@ -82,6 +87,10 @@ function PlanLoading() {
   );
 }
 
+function noopSubscribe() {
+  return () => {};
+}
+
 const INTEREST_KEYS = [
   "planInterestNature",
   "planInterestFood",
@@ -97,12 +106,15 @@ export function PlanWorkspace() {
   const [pending, startTransition] = useTransition();
   const [checkIn, setCheckIn] = useState("");
   const [checkOut, setCheckOut] = useState("");
+  const today = useSyncExternalStore(noopSubscribe, todayISO, () => "");
+  const [seeded, setSeeded] = useState(false);
 
-  useEffect(() => {
-    const start = addDaysISO(todayISO(), 14);
+  if (today && !seeded) {
+    const start = addDaysISO(today, 14);
+    setSeeded(true);
     setCheckIn(start);
     setCheckOut(addDaysISO(start, 5));
-  }, []);
+  }
   const [guests, setGuests] = useState(2);
   const [budgetUsd, setBudgetUsd] = useState("900");
   const [notes, setNotes] = useState("");
@@ -292,7 +304,7 @@ export function PlanWorkspace() {
                     key={`links-${day.day}`}
                     className="flex flex-wrap items-center gap-2 text-sm"
                   >
-                    <span className="text-[var(--ink-soft)]">Day {day.day}:</span>
+                    <span className="text-[var(--ink-soft)]">{tx(copy.planDay)} {day.day}:</span>
                     {day.suggestedTourSlug ? (
                       <Link
                         href={`/tours/${day.suggestedTourSlug}`}

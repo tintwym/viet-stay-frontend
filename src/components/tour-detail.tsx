@@ -5,6 +5,7 @@ import Link from "next/link";
 import { FadeIn } from "@/components/fade-in";
 import { ItineraryTimeline } from "@/components/itinerary-timeline";
 import { useLocale } from "@/components/locale-provider";
+import { SaveButton } from "@/components/save-button";
 import type { Tour } from "@/lib/types";
 
 export function TourDetail({ tour }: { tour: Tour }) {
@@ -35,6 +36,12 @@ export function TourDetail({ tour }: { tour: Tour }) {
           <h1 className="mt-2 max-w-3xl font-[family-name:var(--font-display),family-name:var(--font-myanmar)] text-4xl text-white sm:text-5xl">
             {tx(tour.title)}
           </h1>
+          <SaveButton
+            itemKey={`tour:${tour.slug}`}
+            label={tx(tour.title)}
+            variant="inline"
+            className="mt-4 border-white/30 bg-white/15 text-white backdrop-blur hover:bg-white/25"
+          />
         </div>
       </section>
 

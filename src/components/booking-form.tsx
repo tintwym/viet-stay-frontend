@@ -18,9 +18,20 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { Textarea } from "@/components/ui/textarea";
-import { fetchBookingTargets, submitBooking } from "@/lib/api";
+import { useApiData } from "@/hooks/use-api-data";
+import {
+  ApiError,
+  fetchBookingTargets,
+  fetchHomestayAvailability,
+  submitBooking,
+} from "@/lib/api";
 import { CONTACT } from "@/lib/contact";
-import { formatDateRange, isISODate, nightsBetween } from "@/lib/dates";
+import {
+  formatDateRange,
+  isISODate,
+  nightsBetween,
+  rangesOverlap,
+} from "@/lib/dates";
 import type { BookingTarget } from "@/lib/types";
 
 type FormState = {
@@ -44,6 +55,7 @@ export function BookingForm() {
     "idle" | "success" | "error" | "date-error" | "api-error"
   >("idle");
   const [apiError, setApiError] = useState("");
+  const [website, setWebsite] = useState("");
   const [targets, setTargets] = useState<BookingTarget[]>([]);
   const [form, setForm] = useState<FormState>(() => {
     const paramIn = searchParams.get("checkIn");
@@ -84,6 +96,22 @@ export function BookingForm() {
 
   const selectedLabel = targets.find((item) => item.value === form.selection)?.label;
   const isStay = form.interest === "homestay";
+  const staySlug = form.selection.startsWith("homestay:")
+    ? form.selection.slice("homestay:".length)
+    : "";
+  const availability = useApiData(
+    () =>
+      staySlug
+        ? fetchHomestayAvailability(staySlug)
+        : Promise.resolve({ slug: "", booked: [] }),
+    [staySlug],
+  );
+  const datesTaken =
+    availability.status === "success" &&
+    nightsBetween(form.checkIn, form.checkOut) > 0 &&
+    availability.data.booked.some((range) =>
+      rangesOverlap(range, { start: form.checkIn, end: form.checkOut }),
+    );
 
   function update<K extends keyof FormState>(key: K, value: FormState[K]) {
     setStatus("idle");
@@ -108,6 +136,12 @@ export function BookingForm() {
       return;
     }
 
+    if (datesTaken) {
+      setStatus("api-error");
+      setApiError(tx(copy.datesUnavailable));
+      return;
+    }
+
     startTransition(async () => {
       try {
         await submitBooking({
@@ -120,12 +154,23 @@ export function BookingForm() {
           checkOut: form.checkOut,
           guests: form.guests,
           message: form.message.trim() || undefined,
+          website: website || undefined,
         });
         setStatus("success");
         window.scrollTo({ top: 0, behavior: "smooth" });
-      } catch {
-        setApiError(tx(copy.formApiError));
+      } catch (error) {
+        const code = error instanceof ApiError ? error.status : 0;
+        setApiError(
+          tx(
+            code === 409
+              ? copy.datesUnavailable
+              : code === 429
+                ? copy.tooManyRequests
+                : copy.formApiError,
+          ),
+        );
         setStatus("api-error");
+        if (code === 409) availability.reload();
       }
     });
   }
@@ -339,6 +384,30 @@ export function BookingForm() {
           />
         </div>
       </div>
+      {datesTaken ? (
+        <p role="alert" className="-mt-2 text-sm text-red-700">
+          {tx(copy.datesUnavailable)}{" "}
+          <Link
+            href={`/homestays/${staySlug}#availability`}
+            className="font-medium underline underline-offset-4"
+          >
+            {tx(copy.availabilityTitle)}
+          </Link>
+        </p>
+      ) : null}
+
+      <div className="absolute -left-[9999px] h-px w-px overflow-hidden" aria-hidden>
+        <label htmlFor="website">Website</label>
+        <input
+          id="website"
+          name="website"
+          type="text"
+          tabIndex={-1}
+          autoComplete="off"
+          value={website}
+          onChange={(e) => setWebsite(e.target.value)}
+        />
+      </div>
 
       <div className="flex flex-col gap-1.5">
         <Label htmlFor="message">{tx(copy.formMessage)}</Label>
@@ -374,7 +443,7 @@ export function BookingForm() {
         </p>
         <Button
           type="submit"
-          disabled={pending}
+          disabled={pending || datesTaken}
           className="order-1 h-11 w-full rounded-full bg-[var(--jade)] px-6 text-white shadow-sm transition hover:bg-[var(--jade-deep)] md:order-2 md:w-auto"
         >
           {pending ? tx(copy.formSending) : tx(copy.formSubmit)}

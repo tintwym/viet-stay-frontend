@@ -62,6 +62,20 @@ export type HomestaySearchParams = {
   neighborhood?: string;
   tag?: string;
   q?: string;
+  checkIn?: string;
+  checkOut?: string;
+};
+
+export type DateRange = { start: string; end: string };
+
+export type Availability = { slug: string; booked: DateRange[] };
+
+export type Review = {
+  name: string;
+  country: string;
+  date: string;
+  rating: number;
+  text: LocalizedString;
 };
 
 export type BookingTarget = {
@@ -80,6 +94,7 @@ export type BookingPayload = {
   checkOut: string;
   guests: number;
   message?: string;
+  website?: string;
 };
 
 export type TripPlanRequest = {

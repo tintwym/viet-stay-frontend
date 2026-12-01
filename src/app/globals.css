@@ -167,3 +167,38 @@
 .animate-hero-rise-delay-2 {
   animation: hero-rise 0.55s cubic-bezier(0.22, 1, 0.36, 1) 0.16s both;
 }
+
+/* Leaflet price pins (rendered as raw HTML inside the map) */
+.stay-pin-wrap {
+  background: none;
+  border: 0;
+}
+
+.stay-pin {
+  display: flex;
+  height: 30px;
+  align-items: center;
+  justify-content: center;
+  border-radius: 999px;
+  border: 1px solid color-mix(in oklab, var(--ink-soft) 18%, transparent);
+  background: #fff;
+  color: var(--ink);
+  font: 600 13px/1 var(--font-body), sans-serif;
+  box-shadow: 0 6px 18px -8px rgba(18, 63, 54, 0.55);
+  transition: transform 0.15s ease, background-color 0.15s ease;
+}
+
+.stay-pin:hover {
+  transform: scale(1.06);
+}
+
+.stay-pin--active {
+  background: var(--jade-deep);
+  border-color: var(--jade-deep);
+  color: #fff;
+  transform: scale(1.1);
+}
+
+.leaflet-container {
+  font-family: var(--font-body), sans-serif;
+}

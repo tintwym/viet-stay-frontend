@@ -1,5 +1,7 @@
 import type {
+  Availability,
   BookingPayload,
+  Review,
   BookingTarget,
   Homestay,
   HomestaySearchParams,
@@ -11,6 +13,16 @@ import type {
 const API_URL =
   process.env.NEXT_PUBLIC_API_URL?.replace(/\/$/, "") ??
   "http://localhost:4851";
+
+export class ApiError extends Error {
+  constructor(
+    message: string,
+    readonly status: number,
+  ) {
+    super(message);
+    this.name = "ApiError";
+  }
+}
 
 async function request<T>(path: string, init?: RequestInit): Promise<T> {
   const response = await fetch(`${API_URL}${path}`, {
@@ -24,7 +36,14 @@ async function request<T>(path: string, init?: RequestInit): Promise<T> {
 
   if (!response.ok) {
     const body = await response.text();
-    throw new Error(body || `Request failed (${response.status})`);
+    let message = body || `Request failed (${response.status})`;
+    try {
+      const parsed = JSON.parse(body) as { error?: string };
+      if (parsed.error) message = parsed.error;
+    } catch {
+      /* keep raw text */
+    }
+    throw new ApiError(message, response.status);
   }
 
   return response.json() as Promise<T>;
@@ -50,12 +69,24 @@ export function fetchHomestays(params: HomestaySearchParams = {}) {
   if (params.neighborhood) query.set("neighborhood", params.neighborhood);
   if (params.tag) query.set("tag", params.tag);
   if (params.q) query.set("q", params.q);
+  if (params.checkIn && params.checkOut) {
+    query.set("checkIn", params.checkIn);
+    query.set("checkOut", params.checkOut);
+  }
   const suffix = query.toString() ? `?${query.toString()}` : "";
   return request<Homestay[]>(`/api/homestays${suffix}`);
 }
 
 export function fetchHomestay(slug: string) {
   return request<Homestay>(`/api/homestays/${slug}`);
+}
+
+export function fetchHomestayAvailability(slug: string) {
+  return request<Availability>(`/api/homestays/${slug}/availability`);
+}
+
+export function fetchHomestayReviews(slug: string) {
+  return request<Review[]>(`/api/homestays/${slug}/reviews`);
 }
 
 export function fetchBookingTargets() {

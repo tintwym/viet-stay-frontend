@@ -1,8 +1,9 @@
 "use client";
 
 import { useMemo, useState, useTransition } from "react";
+import dynamic from "next/dynamic";
 import { Dialog } from "@base-ui/react/dialog";
-import { Search, SlidersHorizontal, X } from "lucide-react";
+import { LayoutGrid, Map as MapIcon, Search, SlidersHorizontal, X } from "lucide-react";
 import { DateRangeFields } from "@/components/date-range-fields";
 import { ErrorBlock, LoadingBlock } from "@/components/loading-block";
 import { FadeIn } from "@/components/fade-in";
@@ -23,6 +24,16 @@ import { fetchHomestays } from "@/lib/api";
 import { formatDateRange, nightsBetween } from "@/lib/dates";
 import type { Homestay } from "@/lib/types";
 import { cn } from "@/lib/utils";
+
+const StaysMap = dynamic(
+  () => import("@/components/stays-map").then((mod) => mod.StaysMap),
+  {
+    ssr: false,
+    loading: () => (
+      <div className="h-[62svh] min-h-[22rem] animate-pulse rounded-[1.75rem] bg-[var(--jade)]/5 md:h-[34rem]" />
+    ),
+  },
+);
 
 export const FILTER_TAGS = [
   { value: "", labelKey: "filterAll" as const },
@@ -56,6 +67,7 @@ export function StaySearch({ initialStays }: { initialStays: Homestay[] }) {
   const [q, setQ] = useState("");
   const [hasSearched, setHasSearched] = useState(false);
   const [sheetOpen, setSheetOpen] = useState(false);
+  const [view, setView] = useState<"list" | "map">("list");
 
   const nights = nightsBetween(checkIn, checkOut);
   const hasDates = nights > 0;
@@ -94,6 +106,8 @@ export function StaySearch({ initialStays }: { initialStays: Homestay[] }) {
           neighborhood: neighborhood || undefined,
           tag: nextTag || undefined,
           q: q.trim() || undefined,
+          checkIn: hasDates ? checkIn : undefined,
+          checkOut: hasDates ? checkOut : undefined,
         });
         setStays(data);
       } catch {
@@ -303,17 +317,47 @@ export function StaySearch({ initialStays }: { initialStays: Homestay[] }) {
         </div>
       </div>
 
-      <div className="flex flex-wrap items-end justify-between gap-x-4 gap-y-2">
+      <div className="flex flex-wrap items-end justify-between gap-x-4 gap-y-3">
         <div>
           <p className="text-xs font-semibold tracking-[0.16em] text-[var(--lantern)] uppercase">
-            Da Nang
+            {tx(copy.cityDaNang)}
           </p>
           <p className="mt-1 text-sm text-[var(--ink-soft)]">{resultLabel}</p>
         </div>
-        <p className="inline-flex items-center gap-1.5 rounded-full bg-[var(--jade)]/10 px-3 py-1 text-xs font-medium text-[var(--jade-deep)]">
-          <span className="size-1.5 rounded-full bg-[var(--jade)]" aria-hidden />
-          {tx(copy.inquiryBadge)}
-        </p>
+        <div className="flex flex-wrap items-center gap-2">
+          <p className="hidden items-center gap-1.5 rounded-full bg-[var(--jade)]/10 px-3 py-1 text-xs font-medium text-[var(--jade-deep)] sm:inline-flex">
+            <span className="size-1.5 rounded-full bg-[var(--jade)]" aria-hidden />
+            {tx(copy.inquiryBadge)}
+          </p>
+          <div
+            role="group"
+            aria-label={`${tx(copy.viewList)} / ${tx(copy.viewMap)}`}
+            className="inline-flex rounded-full border border-[var(--ink-soft)]/15 bg-white p-1"
+          >
+            {(
+              [
+                { key: "list", label: copy.viewList, Icon: LayoutGrid },
+                { key: "map", label: copy.viewMap, Icon: MapIcon },
+              ] as const
+            ).map(({ key, label, Icon }) => (
+              <button
+                key={key}
+                type="button"
+                aria-pressed={view === key}
+                onClick={() => setView(key)}
+                className={cn(
+                  "inline-flex h-8 items-center gap-1.5 rounded-full px-3 text-xs font-medium transition-colors",
+                  view === key
+                    ? "bg-[var(--jade-deep)] text-white"
+                    : "text-[var(--ink-soft)] hover:text-[var(--ink)]",
+                )}
+              >
+                <Icon className="size-3.5" aria-hidden />
+                {tx(label)}
+              </button>
+            ))}
+          </div>
+        </div>
       </div>
 
       {error ? <ErrorBlock onRetry={() => runSearch()} /> : null}
@@ -326,7 +370,13 @@ export function StaySearch({ initialStays }: { initialStays: Homestay[] }) {
         </p>
       ) : null}
 
-      {!error && stays.length > 0 ? (
+      {!error && stays.length > 0 && view === "map" ? (
+        <div className={cn(pending && "opacity-60 transition-opacity")} aria-busy={pending}>
+          <StaysMap stays={stays} query={stayQuery} nights={nights} />
+        </div>
+      ) : null}
+
+      {!error && stays.length > 0 && view === "list" ? (
         <div
           className={cn(
             "grid gap-6 md:grid-cols-2 xl:grid-cols-3",

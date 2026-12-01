@@ -1,19 +1,30 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
+import { ApiError } from "@/lib/api";
 
 type State<T> =
-  | { status: "loading"; data: null; error: null }
-  | { status: "error"; data: null; error: string }
-  | { status: "success"; data: T; error: null };
+  | { status: "loading"; data: null; error: null; notFound: false }
+  | { status: "error"; data: null; error: string; notFound: boolean }
+  | { status: "success"; data: T; error: null; notFound: false };
+
+const LOADING = {
+  status: "loading",
+  data: null,
+  error: null,
+  notFound: false,
+} as const;
 
 export function useApiData<T>(loader: () => Promise<T>, deps: unknown[] = []) {
-  const [state, setState] = useState<State<T>>({
-    status: "loading",
-    data: null,
-    error: null,
-  });
+  const [state, setState] = useState<State<T>>(LOADING);
   const [tick, setTick] = useState(0);
+  const key = JSON.stringify([...deps, tick]);
+  const [loadedKey, setLoadedKey] = useState(key);
+
+  if (loadedKey !== key) {
+    setLoadedKey(key);
+    setState(LOADING);
+  }
 
   const reload = useCallback(() => {
     setTick((value) => value + 1);
@@ -21,12 +32,11 @@ export function useApiData<T>(loader: () => Promise<T>, deps: unknown[] = []) {
 
   useEffect(() => {
     let active = true;
-    setState({ status: "loading", data: null, error: null });
 
     loader()
       .then((data) => {
         if (!active) return;
-        setState({ status: "success", data, error: null });
+        setState({ status: "success", data, error: null, notFound: false });
       })
       .catch((error: unknown) => {
         if (!active) return;
@@ -34,6 +44,7 @@ export function useApiData<T>(loader: () => Promise<T>, deps: unknown[] = []) {
           status: "error",
           data: null,
           error: error instanceof Error ? error.message : "Request failed",
+          notFound: error instanceof ApiError && error.status === 404,
         });
       });
 
@@ -41,7 +52,7 @@ export function useApiData<T>(loader: () => Promise<T>, deps: unknown[] = []) {
       active = false;
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [...deps, tick]);
+  }, [key]);
 
   return { ...state, reload };
 }

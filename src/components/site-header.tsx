@@ -3,12 +3,15 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
+import { Heart } from "lucide-react";
 import { LanguageToggle } from "@/components/language-toggle";
 import { useLocale } from "@/components/locale-provider";
+import { useSaved } from "@/lib/saved";
 import { cn } from "@/lib/utils";
 
 export function SiteHeader() {
   const { copy, tx } = useLocale();
+  const { saved } = useSaved();
   const pathname = usePathname();
   const [scrolled, setScrolled] = useState(false);
 
@@ -45,6 +48,33 @@ export function SiteHeader() {
       );
     }
     return pathname === href || pathname.startsWith(`${href}/`);
+  }
+
+  function renderSavedLink() {
+    const active = isActive("/saved");
+    return (
+      <Link
+        href="/saved"
+        aria-label={`${tx(copy.navSaved)}${saved.length ? ` (${saved.length})` : ""}`}
+        className={cn(
+          "relative ml-1 flex size-9 items-center justify-center rounded-full transition-colors",
+          solid
+            ? active
+              ? "bg-[var(--jade)]/15 text-[var(--jade-deep)]"
+              : "text-[var(--ink-soft)] hover:bg-[var(--jade)]/10 hover:text-[var(--jade-deep)]"
+            : active
+              ? "bg-white/20 text-white"
+              : "text-white/85 hover:bg-white/10 hover:text-white",
+        )}
+      >
+        <Heart className="size-[1.1rem]" aria-hidden />
+        {saved.length ? (
+          <span className="absolute -top-0.5 -right-0.5 flex h-4 min-w-4 items-center justify-center rounded-full bg-[#e0475b] px-1 text-[10px] font-semibold text-white tabular-nums">
+            {saved.length}
+          </span>
+        ) : null}
+      </Link>
+    );
   }
 
   return (
@@ -90,9 +120,10 @@ export function SiteHeader() {
               </Link>
             );
           })}
+          {renderSavedLink()}
           <LanguageToggle
             tone={solid ? "light" : "hero"}
-            className="ml-2"
+            className="ml-1"
           />
         </nav>
 
