@@ -6,14 +6,19 @@ const API_URL =
 
 async function getJson<T>(path: string): Promise<T | null> {
   try {
-    const response = await fetch(`${API_URL}${path}`);
+    // Keep prerender/build short: Vercel cannot wait on a cold Render wake
+    // (and localhost has nothing listening during CI).
+    const response = await fetch(`${API_URL}${path}`, {
+      signal: AbortSignal.timeout(4000),
+      next: { revalidate: 3600 },
+    });
     return response.ok ? ((await response.json()) as T) : null;
   } catch {
     return null;
   }
 }
 
-/** Cached server-side reads for metadata and the sitemap; the UI still fetches live on the client. */
+/** Cached server-side reads for metadata; the UI still fetches live on the client. */
 export async function getCatalogTour(slug: string) {
   "use cache";
   cacheLife("hours");
@@ -26,9 +31,11 @@ export async function getCatalogHomestay(slug: string) {
   return getJson<Homestay>(`/api/homestays/${encodeURIComponent(slug)}`);
 }
 
+/**
+ * Sitemap uses this during `next build`. Avoid `"use cache"` here — a slow or
+ * unreachable API otherwise fails the whole Vercel deploy with a prerender timeout.
+ */
 export async function getCatalogSlugs() {
-  "use cache";
-  cacheLife("hours");
   const [tours, stays] = await Promise.all([
     getJson<Tour[]>("/api/tours"),
     getJson<Homestay[]>("/api/homestays"),
