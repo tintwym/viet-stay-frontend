@@ -4,14 +4,37 @@ import Image from "next/image";
 import Link from "next/link";
 import { Star } from "lucide-react";
 import { useLocale } from "@/components/locale-provider";
+import type { UiKey } from "@/lib/i18n";
 import type { Homestay } from "@/lib/types";
 
-export function HomestayCard({ stay }: { stay: Homestay }) {
+const TAG_LABELS: Record<string, UiKey> = {
+  beach: "filterBeach",
+  "city-center": "filterCityCenter",
+  "near-airport": "filterAirport",
+  family: "filterFamily",
+  wifi: "filterWifi",
+  ac: "filterAc",
+};
+
+export function HomestayCard({
+  stay,
+  query,
+  nights = 0,
+}: {
+  stay: Homestay;
+  /** Search params (dates, guests) carried to the detail page. */
+  query?: string;
+  nights?: number;
+}) {
   const { copy, tx } = useLocale();
+  const tags = stay.tags
+    .map((tag) => TAG_LABELS[tag])
+    .filter((key): key is UiKey => !!key)
+    .slice(0, 2);
 
   return (
     <Link
-      href={`/homestays/${stay.slug}`}
+      href={`/homestays/${stay.slug}${query ? `?${query}` : ""}`}
       className="group block overflow-hidden rounded-2xl outline-none transition-transform duration-200 hover:-translate-y-0.5 focus-visible:ring-2 focus-visible:ring-[var(--jade)] motion-reduce:transition-none motion-reduce:hover:translate-y-0"
     >
       <div className="relative aspect-[4/3] overflow-hidden rounded-2xl">
@@ -19,13 +42,25 @@ export function HomestayCard({ stay }: { stay: Homestay }) {
           src={stay.image}
           alt={tx(stay.imageAlt)}
           fill
-          sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
+          sizes="(max-width: 768px) 100vw, (max-width: 1280px) 50vw, 33vw"
           className="object-cover transition-transform duration-[400ms] group-hover:scale-[1.03] motion-reduce:transition-none motion-reduce:group-hover:scale-100"
         />
+        {tags.length > 0 ? (
+          <div className="absolute top-3 left-3 flex flex-wrap gap-1.5">
+            {tags.map((key) => (
+              <span
+                key={key}
+                className="rounded-full bg-white/92 px-2.5 py-1 text-xs font-medium text-[var(--jade-deep)] shadow-sm backdrop-blur-sm"
+              >
+                {tx(copy[key] as { en: string; my: string })}
+              </span>
+            ))}
+          </div>
+        ) : null}
       </div>
-      <div className="mt-3 space-y-1 px-0.5">
+      <div className="mt-3 px-0.5">
         <div className="flex items-start justify-between gap-3">
-          <div>
+          <div className="min-w-0">
             <p className="text-xs tracking-wide text-[var(--ink-soft)] uppercase">
               {tx(stay.neighborhood)} · {tx(stay.city)}
             </p>
@@ -33,24 +68,29 @@ export function HomestayCard({ stay }: { stay: Homestay }) {
               {tx(stay.title)}
             </h3>
           </div>
-          <p className="inline-flex shrink-0 items-center gap-1 text-sm font-medium text-[var(--ink)]">
-            <Star className="size-3.5 fill-[var(--lantern)] text-[var(--lantern)]" />
-            {stay.rating.toFixed(2)}
+          <p className="inline-flex shrink-0 items-center gap-1 text-sm text-[var(--ink)]">
+            <Star className="size-3.5 fill-[var(--lantern)] text-[var(--lantern)]" aria-hidden />
+            <span className="font-medium">{stay.rating.toFixed(2)}</span>
+            <span className="text-[var(--ink-soft)]">({stay.reviewCount})</span>
           </p>
         </div>
-        <p className="text-sm text-[var(--ink-soft)]">
+        <p className="mt-1 text-sm text-[var(--ink-soft)]">
           {stay.bedrooms} {tx(copy.bedrooms)} · {stay.beds} {tx(copy.beds)} ·{" "}
           {stay.maxGuests} {tx(copy.guests)}
         </p>
-        <p className="pt-1 text-sm text-[var(--ink)]">
-          <span className="font-semibold text-[var(--lantern)]">
-            ${stay.priceFromUsd}
+        <p className="mt-2 flex flex-wrap items-baseline gap-x-2 text-[var(--ink)]">
+          <span>
+            <span className="text-lg font-semibold">${stay.priceFromUsd}</span>
+            <span className="text-sm text-[var(--ink-soft)]"> {tx(copy.perNight)}</span>
           </span>
-          <span className="text-[var(--ink-soft)]">{tx(copy.perNight)}</span>
-          <span className="text-[var(--ink-soft)]">
-            {" "}
-            · {stay.reviewCount} {tx(copy.reviews)}
-          </span>
+          {nights > 0 ? (
+            <span className="text-sm text-[var(--ink-soft)]">
+              · {tx(copy.estTotal)}{" "}
+              <span className="font-medium text-[var(--ink)]">
+                ${stay.priceFromUsd * nights}
+              </span>
+            </span>
+          ) : null}
         </p>
       </div>
     </Link>

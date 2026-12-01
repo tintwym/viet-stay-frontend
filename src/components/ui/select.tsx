@@ -44,7 +44,7 @@ function SelectTrigger({
         "focus-visible:border-[var(--jade)]/45 focus-visible:bg-white focus-visible:ring-4 focus-visible:ring-[color:color-mix(in_oklab,var(--jade)_18%,transparent)]",
         "disabled:cursor-not-allowed disabled:bg-[var(--mist)] disabled:opacity-70",
         "aria-invalid:border-destructive aria-invalid:ring-4 aria-invalid:ring-destructive/20",
-        "data-placeholder:text-[var(--ink-soft)]/75",
+        "data-placeholder:text-[var(--ink-soft)]",
         "data-[size=sm]:h-9 data-[size=sm]:text-sm",
         "*:data-[slot=select-value]:line-clamp-1 *:data-[slot=select-value]:flex *:data-[slot=select-value]:min-w-0 *:data-[slot=select-value]:items-center *:data-[slot=select-value]:gap-1.5",
         "[&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4",

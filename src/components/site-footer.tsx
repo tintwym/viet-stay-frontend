@@ -3,14 +3,7 @@
 import Link from "next/link";
 import { Mail, MapPin, MessageCircle, Phone, Clock } from "lucide-react";
 import { useLocale } from "@/components/locale-provider";
-
-const CONTACT = {
-  email: "hello@anviet.travel",
-  phoneDisplay: "+84 905 112 334",
-  phoneTel: "+84905112334",
-  whatsapp: "84905112334",
-  telegram: "anviettravel",
-} as const;
+import { CONTACT } from "@/lib/contact";
 
 export function SiteFooter() {
   const { copy, tx } = useLocale();

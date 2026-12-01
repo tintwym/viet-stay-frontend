@@ -1,9 +1,13 @@
 "use client";
 
 import { useEffect, useMemo, useState, useTransition } from "react";
+import Link from "next/link";
 import { useSearchParams } from "next/navigation";
+import { CheckCircle2, MessageCircle, Phone } from "lucide-react";
+import { DateRangeFields } from "@/components/date-range-fields";
 import { useLocale } from "@/components/locale-provider";
 import { Button } from "@/components/ui/button";
+import { GuestStepper } from "@/components/ui/guest-stepper";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import {
@@ -15,6 +19,8 @@ import {
 } from "@/components/ui/select";
 import { Textarea } from "@/components/ui/textarea";
 import { fetchBookingTargets, submitBooking } from "@/lib/api";
+import { CONTACT } from "@/lib/contact";
+import { formatDateRange, isISODate, nightsBetween } from "@/lib/dates";
 import type { BookingTarget } from "@/lib/types";
 
 type FormState = {
@@ -25,12 +31,12 @@ type FormState = {
   selection: string;
   checkIn: string;
   checkOut: string;
-  guests: string;
+  guests: number;
   message: string;
 };
 
 export function BookingForm() {
-  const { copy, tx } = useLocale();
+  const { locale, copy, tx } = useLocale();
   const searchParams = useSearchParams();
   const preset = searchParams.get("for") ?? "";
   const [pending, startTransition] = useTransition();
@@ -39,21 +45,26 @@ export function BookingForm() {
   >("idle");
   const [apiError, setApiError] = useState("");
   const [targets, setTargets] = useState<BookingTarget[]>([]);
-  const [form, setForm] = useState<FormState>(() => ({
-    name: "",
-    email: "",
-    phone: "",
-    interest: preset.startsWith("homestay:")
-      ? "homestay"
-      : preset.startsWith("tour:")
-        ? "tour"
-        : "both",
-    selection: preset,
-    checkIn: "",
-    checkOut: "",
-    guests: "2",
-    message: "",
-  }));
+  const [form, setForm] = useState<FormState>(() => {
+    const paramIn = searchParams.get("checkIn");
+    const paramOut = searchParams.get("checkOut");
+    const paramGuests = Number(searchParams.get("guests"));
+    return {
+      name: "",
+      email: "",
+      phone: "",
+      interest: preset.startsWith("homestay:")
+        ? "homestay"
+        : preset.startsWith("tour:")
+          ? "tour"
+          : "both",
+      selection: preset,
+      checkIn: isISODate(paramIn) ? paramIn : "",
+      checkOut: isISODate(paramOut) ? paramOut : "",
+      guests: paramGuests >= 1 ? Math.min(20, paramGuests) : 2,
+      message: "",
+    };
+  });
 
   useEffect(() => {
     fetchBookingTargets()
@@ -70,6 +81,9 @@ export function BookingForm() {
     }
     return targets;
   }, [form.interest, targets]);
+
+  const selectedLabel = targets.find((item) => item.value === form.selection)?.label;
+  const isStay = form.interest === "homestay";
 
   function update<K extends keyof FormState>(key: K, value: FormState[K]) {
     setStatus("idle");
@@ -89,7 +103,7 @@ export function BookingForm() {
       return;
     }
 
-    if (Date.parse(form.checkOut) <= Date.parse(form.checkIn)) {
+    if (nightsBetween(form.checkIn, form.checkOut) <= 0) {
       setStatus("date-error");
       return;
     }
@@ -104,21 +118,114 @@ export function BookingForm() {
           selection: form.selection || undefined,
           checkIn: form.checkIn,
           checkOut: form.checkOut,
-          guests: Number(form.guests),
+          guests: form.guests,
           message: form.message.trim() || undefined,
         });
         setStatus("success");
-      } catch (error) {
+        window.scrollTo({ top: 0, behavior: "smooth" });
+      } catch {
         setApiError(tx(copy.formApiError));
         setStatus("api-error");
       }
     });
   }
 
+  if (status === "success") {
+    const nights = nightsBetween(form.checkIn, form.checkOut);
+    return (
+      <div className="space-y-6" role="status">
+        <div className="text-center">
+          <CheckCircle2
+            className="mx-auto size-12 text-[var(--jade)]"
+            strokeWidth={1.5}
+            aria-hidden
+          />
+          <h2 className="mt-3 font-[family-name:var(--font-display),family-name:var(--font-myanmar)] text-2xl text-[var(--ink)] md:text-3xl">
+            {tx(copy.successTitle)}
+          </h2>
+          <p className="mt-2 text-sm text-[var(--ink-soft)]">
+            {tx(copy.successReply)}{" "}
+            <span className="font-medium break-all text-[var(--ink)]">{form.email}</span>
+          </p>
+        </div>
+
+        <dl className="divide-y divide-[var(--ink-soft)]/10 rounded-2xl border border-[var(--ink-soft)]/12 bg-[var(--mist)]/60 px-4 text-sm">
+          <div className="py-3">
+            <dt className="text-xs font-semibold tracking-[0.14em] text-[var(--lantern)] uppercase">
+              {tx(copy.successSummary)}
+            </dt>
+          </div>
+          {selectedLabel ? (
+            <div className="flex justify-between gap-4 py-3">
+              <dt className="text-[var(--ink-soft)]">{tx(copy.summaryFor)}</dt>
+              <dd className="text-right font-medium text-[var(--ink)]">{tx(selectedLabel)}</dd>
+            </div>
+          ) : null}
+          <div className="flex justify-between gap-4 py-3">
+            <dt className="text-[var(--ink-soft)]">{tx(copy.summaryDates)}</dt>
+            <dd className="text-right font-medium text-[var(--ink)]">
+              {formatDateRange(form.checkIn, form.checkOut, locale)} · {nights}{" "}
+              {nights === 1 ? tx(copy.night) : tx(copy.nights)}
+            </dd>
+          </div>
+          <div className="flex justify-between gap-4 py-3">
+            <dt className="text-[var(--ink-soft)]">{tx(copy.summaryGuests)}</dt>
+            <dd className="text-right font-medium text-[var(--ink)]">
+              {form.guests} {tx(form.guests === 1 ? copy.guestOne : copy.guestMany)}
+            </dd>
+          </div>
+        </dl>
+
+        <div>
+          <p className="text-sm font-medium text-[var(--ink)]">{tx(copy.successFaster)}</p>
+          <div className="mt-3 grid grid-cols-2 gap-3">
+            <a
+              href={`https://wa.me/${CONTACT.whatsapp}`}
+              target="_blank"
+              rel="noreferrer"
+              className="inline-flex h-11 items-center justify-center gap-2 rounded-full border border-[var(--ink-soft)]/20 text-sm font-medium text-[var(--ink)] transition hover:border-[var(--jade)]/40 hover:bg-[var(--jade)]/5"
+            >
+              <Phone className="size-4 text-[var(--jade)]" aria-hidden />
+              WhatsApp
+            </a>
+            <a
+              href={`https://t.me/${CONTACT.telegram}`}
+              target="_blank"
+              rel="noreferrer"
+              className="inline-flex h-11 items-center justify-center gap-2 rounded-full border border-[var(--ink-soft)]/20 text-sm font-medium text-[var(--ink)] transition hover:border-[var(--jade)]/40 hover:bg-[var(--jade)]/5"
+            >
+              <MessageCircle className="size-4 text-[var(--jade)]" aria-hidden />
+              Telegram
+            </a>
+          </div>
+        </div>
+
+        <div className="flex flex-col gap-3 border-t border-[var(--ink-soft)]/10 pt-5 md:flex-row md:items-center md:justify-between">
+          <Link
+            href="/homestays"
+            className="inline-flex h-11 items-center justify-center rounded-full bg-[var(--jade)] px-6 text-sm font-medium text-white transition hover:bg-[var(--jade-deep)]"
+          >
+            {tx(copy.successBrowse)}
+          </Link>
+          <button
+            type="button"
+            onClick={() => {
+              setStatus("idle");
+              setForm((prev) => ({ ...prev, selection: "", message: "" }));
+            }}
+            className="h-11 text-sm font-medium text-[var(--jade-deep)] underline underline-offset-4"
+          >
+            {tx(copy.successAnother)}
+          </button>
+        </div>
+      </div>
+    );
+  }
+
   const fieldClass = "shadow-none";
 
   return (
-    <form onSubmit={onSubmit} className="space-y-5">
+    <form onSubmit={onSubmit} className="space-y-5" noValidate>
       <div className="grid gap-4 md:grid-cols-2">
         <div className="flex flex-col gap-1.5">
           <Label htmlFor="name">{tx(copy.formName)}</Label>
@@ -129,6 +236,7 @@ export function BookingForm() {
             value={form.name}
             onChange={(e) => update("name", e.target.value)}
             autoComplete="name"
+            aria-invalid={status === "error" && !form.name.trim() ? true : undefined}
           />
         </div>
         <div className="flex flex-col gap-1.5">
@@ -136,11 +244,13 @@ export function BookingForm() {
           <Input
             id="email"
             type="email"
+            inputMode="email"
             className={fieldClass}
             placeholder={tx(copy.formEmailPlaceholder)}
             value={form.email}
             onChange={(e) => update("email", e.target.value)}
             autoComplete="email"
+            aria-invalid={status === "error" && !form.email.trim() ? true : undefined}
           />
         </div>
       </div>
@@ -150,6 +260,8 @@ export function BookingForm() {
           <Label htmlFor="phone">{tx(copy.formPhone)}</Label>
           <Input
             id="phone"
+            type="tel"
+            inputMode="tel"
             className={fieldClass}
             placeholder={tx(copy.formPhonePlaceholder)}
             value={form.phone}
@@ -160,6 +272,11 @@ export function BookingForm() {
         <div className="flex flex-col gap-1.5">
           <Label htmlFor="interest">{tx(copy.formType)}</Label>
           <Select
+            items={[
+              { value: "tour", label: tx(copy.formTypeTour) },
+              { value: "homestay", label: tx(copy.formTypeHomestay) },
+              { value: "both", label: tx(copy.formTypeBoth) },
+            ]}
             value={form.interest}
             onValueChange={(value) => {
               if (value == null) return;
@@ -184,6 +301,7 @@ export function BookingForm() {
       <div className="flex flex-col gap-1.5">
         <Label htmlFor="selection">{tx(copy.formSelection)}</Label>
         <Select
+          items={targets.map((item) => ({ value: item.value, label: tx(item.label) }))}
           value={form.selection || null}
           onValueChange={(value) => update("selection", value ?? "")}
         >
@@ -200,38 +318,24 @@ export function BookingForm() {
         </Select>
       </div>
 
-      <div className="grid grid-cols-1 gap-3.5 md:grid-cols-3 md:gap-4">
-        <div className="flex min-w-0 flex-col gap-1.5">
-          <Label htmlFor="checkIn">{tx(copy.formCheckIn)}</Label>
-          <Input
-            id="checkIn"
-            type="date"
-            className={fieldClass}
-            value={form.checkIn}
-            onChange={(e) => update("checkIn", e.target.value)}
-          />
-        </div>
-        <div className="flex min-w-0 flex-col gap-1.5">
-          <Label htmlFor="checkOut">{tx(copy.formCheckOut)}</Label>
-          <Input
-            id="checkOut"
-            type="date"
-            className={fieldClass}
-            value={form.checkOut}
-            onChange={(e) => update("checkOut", e.target.value)}
-          />
-        </div>
-        <div className="flex min-w-0 flex-col gap-1.5">
+      <div className="grid grid-cols-2 gap-3 md:grid-cols-3 md:gap-4">
+        <DateRangeFields
+          idPrefix="booking"
+          checkIn={form.checkIn}
+          checkOut={form.checkOut}
+          startLabel={isStay ? copy.formCheckIn : copy.tripStart}
+          endLabel={isStay ? copy.formCheckOut : copy.tripEnd}
+          onChange={(next) => {
+            setStatus("idle");
+            setForm((prev) => ({ ...prev, ...next }));
+          }}
+        />
+        <div className="col-span-2 flex min-w-0 flex-col gap-1.5 md:col-span-1">
           <Label htmlFor="guests">{tx(copy.formGuests)}</Label>
-          <Input
+          <GuestStepper
             id="guests"
-            type="number"
-            min={1}
-            max={20}
-            inputMode="numeric"
-            className={fieldClass}
             value={form.guests}
-            onChange={(e) => update("guests", e.target.value)}
+            onChange={(value) => update("guests", value)}
           />
         </div>
       </div>
@@ -263,22 +367,19 @@ export function BookingForm() {
           {apiError}
         </p>
       ) : null}
-      {status === "success" ? (
-        <p
-          className="rounded-xl bg-[var(--jade)]/10 px-4 py-3 text-sm text-[var(--jade-deep)]"
-          role="status"
-        >
-          {tx(copy.formSuccess)}
-        </p>
-      ) : null}
 
-      <Button
-        type="submit"
-        disabled={pending}
-        className="h-11 w-full rounded-full bg-[var(--jade)] px-6 text-white shadow-sm transition hover:bg-[var(--jade-deep)] sm:w-auto"
-      >
-        {pending ? tx(copy.formSending) : tx(copy.formSubmit)}
-      </Button>
+      <div className="flex flex-col gap-3 md:flex-row md:items-center md:justify-between">
+        <p className="order-2 text-center text-xs text-[var(--ink-soft)] md:order-1 md:text-left">
+          {tx(copy.inquiryBadge)}
+        </p>
+        <Button
+          type="submit"
+          disabled={pending}
+          className="order-1 h-11 w-full rounded-full bg-[var(--jade)] px-6 text-white shadow-sm transition hover:bg-[var(--jade-deep)] md:order-2 md:w-auto"
+        >
+          {pending ? tx(copy.formSending) : tx(copy.formSubmit)}
+        </Button>
+      </div>
     </form>
   );
 }

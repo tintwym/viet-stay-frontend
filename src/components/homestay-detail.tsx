@@ -1,16 +1,57 @@
 "use client";
 
+import { useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
-import { Star } from "lucide-react";
+import { useSearchParams } from "next/navigation";
+import { Images, Star } from "lucide-react";
 import { FadeIn } from "@/components/fade-in";
 import { useLocale } from "@/components/locale-provider";
+import { PhotoGalleryDialog } from "@/components/photo-gallery-dialog";
+import { formatDateRange, isISODate, nightsBetween } from "@/lib/dates";
 import { propertyTypeLabel } from "@/lib/i18n";
 import type { Homestay } from "@/lib/types";
+import { cn } from "@/lib/utils";
 
 export function HomestayDetail({ stay }: { stay: Homestay }) {
   const { locale, copy, tx } = useLocale();
+  const searchParams = useSearchParams();
   const gallery = stay.photos?.length ? stay.photos : [stay.image];
+  const [galleryOpen, setGalleryOpen] = useState(false);
+  const [galleryIndex, setGalleryIndex] = useState(0);
+
+  const paramIn = searchParams.get("checkIn");
+  const paramOut = searchParams.get("checkOut");
+  const checkIn = isISODate(paramIn) ? paramIn : "";
+  const checkOut = isISODate(paramOut) ? paramOut : "";
+  const nights = nightsBetween(checkIn, checkOut);
+  const hasDates = nights > 0;
+  const guests = Math.max(1, Number(searchParams.get("guests")) || 0);
+
+  const bookingParams = new URLSearchParams({ for: `homestay:${stay.slug}` });
+  if (hasDates) {
+    bookingParams.set("checkIn", checkIn);
+    bookingParams.set("checkOut", checkOut);
+  }
+  if (searchParams.get("guests")) bookingParams.set("guests", String(guests));
+  const bookingHref = `/booking?${bookingParams.toString()}`;
+
+  function openGallery(index: number) {
+    setGalleryIndex(index);
+    setGalleryOpen(true);
+  }
+
+  const nightsLabel = `${nights} ${nights === 1 ? tx(copy.night) : tx(copy.nights)}`;
+
+  const shown = gallery.slice(0, 5);
+  const gridLayout =
+    shown.length >= 4
+      ? "md:grid-cols-4 md:grid-rows-2"
+      : shown.length === 3
+        ? "md:grid-cols-3 md:grid-rows-2"
+        : shown.length === 2
+          ? "md:grid-cols-2"
+          : "";
 
   return (
     <>
@@ -38,37 +79,71 @@ export function HomestayDetail({ stay }: { stay: Homestay }) {
         </div>
 
         {/* Mobile: hero + strip · Tablet+: masonry gallery */}
-        <div className="mt-6 grid gap-2 md:grid-cols-4 md:grid-rows-2 md:gap-3">
-          <div className="relative aspect-[4/3] overflow-hidden rounded-2xl md:col-span-2 md:row-span-2 md:aspect-auto md:min-h-[22rem] lg:min-h-[26rem]">
+        <div
+          className={cn(
+            "relative mt-6 grid gap-2 md:h-[24rem] md:gap-3 lg:h-[28rem]",
+            gridLayout,
+          )}
+        >
+          <button
+            type="button"
+            onClick={() => openGallery(0)}
+            className={cn(
+              "relative aspect-[4/3] overflow-hidden rounded-2xl outline-none focus-visible:ring-4 focus-visible:ring-[var(--jade)]/30 md:aspect-auto",
+              shown.length >= 3 && "md:col-span-2 md:row-span-2",
+            )}
+          >
             <Image
               src={gallery[0]}
               alt={tx(stay.imageAlt)}
               fill
               priority
               sizes="(max-width: 768px) 100vw, 50vw"
-              className="object-cover"
+              className="object-cover transition duration-300 hover:brightness-95"
             />
-          </div>
-          {gallery.slice(1, 5).map((photo, index) => (
-            <div
+            {gallery.length > 1 ? (
+              <span className="absolute right-3 bottom-3 rounded-full bg-black/60 px-2.5 py-1 text-xs font-medium text-white tabular-nums md:hidden">
+                1 / {gallery.length}
+              </span>
+            ) : null}
+          </button>
+          {shown.slice(1).map((photo, index) => (
+            <button
+              type="button"
               key={`${photo}-${index}`}
-              className="relative hidden aspect-[4/3] overflow-hidden rounded-2xl md:block"
+              onClick={() => openGallery(index + 1)}
+              className={cn(
+                "relative hidden overflow-hidden rounded-2xl outline-none focus-visible:ring-4 focus-visible:ring-[var(--jade)]/30 md:block",
+                shown.length === 4 && index === 2 && "md:col-span-2",
+              )}
             >
               <Image
                 src={photo}
                 alt={tx(stay.imageAlt)}
                 fill
                 sizes="25vw"
-                className="object-cover"
+                className="object-cover transition duration-300 hover:brightness-95"
               />
-            </div>
+            </button>
           ))}
+          {gallery.length > 1 ? (
+            <button
+              type="button"
+              onClick={() => openGallery(0)}
+              className="absolute right-4 bottom-4 hidden items-center gap-2 rounded-full border border-[var(--ink)]/10 bg-white px-4 py-2 text-sm font-medium text-[var(--ink)] shadow-md transition hover:bg-[var(--mist)] md:inline-flex"
+            >
+              <Images className="size-4" aria-hidden />
+              {tx(copy.showAllPhotos)}
+            </button>
+          ) : null}
         </div>
         {gallery.length > 1 ? (
           <div className="-mx-4 mt-3 flex gap-2 overflow-x-auto px-4 pb-1 md:hidden [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
             {gallery.slice(1).map((photo, index) => (
-              <div
+              <button
+                type="button"
                 key={`mobile-${photo}-${index}`}
+                onClick={() => openGallery(index + 1)}
                 className="relative h-28 w-40 shrink-0 overflow-hidden rounded-xl"
               >
                 <Image
@@ -78,10 +153,17 @@ export function HomestayDetail({ stay }: { stay: Homestay }) {
                   sizes="160px"
                   className="object-cover"
                 />
-              </div>
+              </button>
             ))}
           </div>
         ) : null}
+        <PhotoGalleryDialog
+          photos={gallery}
+          alt={tx(stay.imageAlt)}
+          open={galleryOpen}
+          startIndex={galleryIndex}
+          onOpenChange={setGalleryOpen}
+        />
       </section>
 
       <section className="mx-auto max-w-6xl px-4 py-12 pb-28 md:px-6 md:py-16 md:pb-16">
@@ -137,24 +219,38 @@ export function HomestayDetail({ stay }: { stay: Homestay }) {
                     {tx(copy.perNight)}
                   </span>
                 </p>
-                <p className="mt-2 text-sm text-[var(--ink-soft)]">
-                  {tx(copy.inquiryOnlyHint)}
-                </p>
                 <div className="mt-5 space-y-2 rounded-2xl border border-[var(--ink-soft)]/12 bg-[var(--mist)]/70 p-4 text-sm text-[var(--ink-soft)]">
+                  {hasDates ? (
+                    <>
+                      <p className="font-medium text-[var(--ink)]">
+                        {formatDateRange(checkIn, checkOut, locale)} · {nightsLabel}
+                      </p>
+                      <p className="flex items-baseline justify-between gap-3">
+                        <span>
+                          ${stay.priceFromUsd} × {nightsLabel}
+                        </span>
+                        <span className="font-semibold text-[var(--ink)]">
+                          {tx(copy.estTotal)} ${stay.priceFromUsd * nights}
+                        </span>
+                      </p>
+                    </>
+                  ) : (
+                    <p>{tx(copy.addDatesHint)}</p>
+                  )}
                   <p>
-                    {stay.maxGuests} {tx(copy.guests)} · {stay.bedrooms}{" "}
-                    {tx(copy.bedrooms)}
-                  </p>
-                  <p>
-                    {tx(stay.neighborhood)}, {tx(stay.city)}
+                    {tx(stay.neighborhood)}, {tx(stay.city)} · {stay.maxGuests}{" "}
+                    {tx(copy.guests)}
                   </p>
                 </div>
                 <Link
-                  href={`/booking?for=homestay:${stay.slug}`}
+                  href={bookingHref}
                   className="mt-6 inline-flex h-11 w-full items-center justify-center rounded-full bg-[var(--jade)] text-sm font-medium text-white transition hover:bg-[var(--jade-deep)]"
                 >
                   {tx(copy.bookThisStay)}
                 </Link>
+                <p className="mt-3 text-center text-xs text-[var(--ink-soft)]">
+                  {tx(copy.inquiryOnlyHint)}
+                </p>
               </div>
             </FadeIn>
           </aside>
@@ -165,17 +261,32 @@ export function HomestayDetail({ stay }: { stay: Homestay }) {
         <div className="mx-auto flex max-w-6xl items-center gap-3">
           <div className="min-w-0 flex-1">
             <p className="truncate text-sm font-semibold text-[var(--ink)]">
-              <span className="text-[var(--lantern)]">${stay.priceFromUsd}</span>
-              <span className="font-normal text-[var(--ink-soft)]">
-                {tx(copy.perNight)}
-              </span>
+              {hasDates ? (
+                <>
+                  ${stay.priceFromUsd * nights}
+                  <span className="font-normal text-[var(--ink-soft)]">
+                    {" "}
+                    · {nightsLabel}
+                  </span>
+                </>
+              ) : (
+                <>
+                  ${stay.priceFromUsd}
+                  <span className="font-normal text-[var(--ink-soft)]">
+                    {" "}
+                    {tx(copy.perNight)}
+                  </span>
+                </>
+              )}
             </p>
             <p className="truncate text-xs text-[var(--ink-soft)]">
-              {tx(stay.neighborhood)} · {stay.maxGuests} {tx(copy.guests)}
+              {hasDates
+                ? formatDateRange(checkIn, checkOut, locale)
+                : tx(copy.inquiryBadge)}
             </p>
           </div>
           <Link
-            href={`/booking?for=homestay:${stay.slug}`}
+            href={bookingHref}
             className="inline-flex h-11 shrink-0 items-center justify-center rounded-full bg-[var(--jade)] px-4 text-sm font-medium text-white transition hover:bg-[var(--jade-deep)] sm:px-5"
           >
             {tx(copy.bookThisStay)}
