@@ -23,9 +23,12 @@ import {
   ApiError,
   fetchBookingTargets,
   fetchHomestayAvailability,
+  fetchMyRedemptions,
   submitBooking,
 } from "@/lib/api";
+import { useGuestSession } from "@/lib/auth";
 import { CONTACT } from "@/lib/contact";
+import type { Redemption } from "@/lib/types";
 import {
   formatDateRange,
   isISODate,
@@ -48,6 +51,7 @@ type FormState = {
 
 export function BookingForm() {
   const { locale, copy, tx } = useLocale();
+  const { user } = useGuestSession();
   const searchParams = useSearchParams();
   const preset = searchParams.get("for") ?? "";
   const [pending, startTransition] = useTransition();
@@ -57,6 +61,8 @@ export function BookingForm() {
   const [apiError, setApiError] = useState("");
   const [website, setWebsite] = useState("");
   const [targets, setTargets] = useState<BookingTarget[]>([]);
+  const [redemptions, setRedemptions] = useState<Redemption[]>([]);
+  const [redemptionId, setRedemptionId] = useState("");
   const [form, setForm] = useState<FormState>(() => {
     const paramIn = searchParams.get("checkIn");
     const paramOut = searchParams.get("checkOut");
@@ -83,6 +89,24 @@ export function BookingForm() {
       .then(setTargets)
       .catch(() => setTargets([]));
   }, []);
+
+  useEffect(() => {
+    if (!user) {
+      setRedemptions([]);
+      setRedemptionId("");
+      return;
+    }
+    setForm((prev) => ({
+      ...prev,
+      name: prev.name || user.name,
+      email: prev.email || user.email,
+    }));
+    fetchMyRedemptions()
+      .then((items) =>
+        setRedemptions(items.filter((item) => item.status === "approved" || item.status === "pending")),
+      )
+      .catch(() => setRedemptions([]));
+  }, [user]);
 
   const options = useMemo(() => {
     if (form.interest === "tour") {
@@ -155,6 +179,7 @@ export function BookingForm() {
           guests: form.guests,
           message: form.message.trim() || undefined,
           website: website || undefined,
+          redemptionId: redemptionId || undefined,
         });
         setStatus("success");
         window.scrollTo({ top: 0, behavior: "smooth" });
@@ -408,6 +433,50 @@ export function BookingForm() {
           onChange={(e) => setWebsite(e.target.value)}
         />
       </div>
+
+      {user ? (
+        <div className="flex flex-col gap-1.5">
+          <Label htmlFor="redemption">{tx(copy.bookingUsePoints)}</Label>
+          <Select
+            items={[
+              { value: "none", label: tx(copy.bookingNoRedeem) },
+              ...redemptions.map((item) => ({
+                value: item.id,
+                label: `${item.points} pts · ~$${item.discountUsd ?? "?"} · ${item.status}`,
+              })),
+            ]}
+            value={redemptionId || "none"}
+            onValueChange={(value) =>
+              setRedemptionId(!value || value === "none" ? "" : value)
+            }
+          >
+            <SelectTrigger id="redemption" className={fieldClass}>
+              <SelectValue placeholder={tx(copy.bookingNoRedeem)} />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value="none">{tx(copy.bookingNoRedeem)}</SelectItem>
+              {redemptions.map((item) => (
+                <SelectItem key={item.id} value={item.id}>
+                  {item.points} pts · ~${item.discountUsd ?? "?"} · {item.status}
+                </SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
+          <p className="text-xs text-[var(--ink-soft)]">
+            {user.pointsBalance} {tx(copy.accountPoints)} ·{" "}
+            <Link href="/account" className="text-[var(--jade-deep)] underline-offset-2 hover:underline">
+              {tx(copy.navAccount)}
+            </Link>
+          </p>
+        </div>
+      ) : (
+        <p className="text-sm text-[var(--ink-soft)]">
+          <Link href="/auth" className="font-medium text-[var(--jade-deep)] underline-offset-2 hover:underline">
+            {tx(copy.navSignIn)}
+          </Link>{" "}
+          {tx(copy.authSupport)}
+        </p>
+      )}
 
       <div className="flex flex-col gap-1.5">
         <Label htmlFor="message">{tx(copy.formMessage)}</Label>

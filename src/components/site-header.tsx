@@ -3,16 +3,19 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
-import { Heart } from "lucide-react";
+import { Heart, UserRound } from "lucide-react";
+import { BrandMark } from "@/components/brand-mark";
 import { useHeaderSurface } from "@/components/header-surface";
 import { LanguageToggle } from "@/components/language-toggle";
 import { useLocale } from "@/components/locale-provider";
+import { useGuestSession } from "@/lib/auth";
 import { useSaved } from "@/lib/saved";
 import { cn } from "@/lib/utils";
 
 export function SiteHeader() {
   const { copy, tx } = useLocale();
   const { saved } = useSaved();
+  const { user } = useGuestSession();
   const { darkHero: pageDarkHero } = useHeaderSurface();
   const pathname = usePathname();
   const [scrolled, setScrolled] = useState(false);
@@ -40,7 +43,9 @@ export function SiteHeader() {
     pathname === "/tours" ||
     pathname === "/homestays" ||
     pathname === "/booking" ||
-    pathname === "/plan";
+    pathname === "/plan" ||
+    pathname === "/auth" ||
+    pathname === "/account";
   const solid = scrolled || !hasDarkHero;
 
   function isActive(href: string) {
@@ -93,11 +98,17 @@ export function SiteHeader() {
         <Link
           href="/"
           className={cn(
-            "font-[family-name:var(--font-display),family-name:var(--font-myanmar)] text-2xl tracking-tight md:text-[1.7rem]",
+            "inline-flex items-center gap-2 font-[family-name:var(--font-display),family-name:var(--font-myanmar)] text-2xl tracking-tight md:text-[1.7rem]",
             solid ? "text-[var(--jade-deep)]" : "text-white drop-shadow-sm",
           )}
         >
-          {copy.brandMark}
+          <BrandMark
+            size={34}
+            tone={solid ? "color" : "onDark"}
+            priority
+            className={cn(!solid && "drop-shadow-sm")}
+          />
+          <span>{copy.brandMark}</span>
         </Link>
 
         {/* Desktop / tablet: full nav · Mobile: bottom tabs handle primary links */}
@@ -124,13 +135,39 @@ export function SiteHeader() {
             );
           })}
           {renderSavedLink()}
+          <Link
+            href={user ? "/account" : "/auth"}
+            aria-label={tx(user ? copy.navAccount : copy.navSignIn)}
+            className={cn(
+              "relative ml-1 flex size-9 items-center justify-center rounded-full transition-colors",
+              solid
+                ? isActive("/account") || isActive("/auth")
+                  ? "bg-[var(--jade)]/15 text-[var(--jade-deep)]"
+                  : "text-[var(--ink-soft)] hover:bg-[var(--jade)]/10 hover:text-[var(--jade-deep)]"
+                : isActive("/account") || isActive("/auth")
+                  ? "bg-white/20 text-white"
+                  : "text-white/85 hover:bg-white/10 hover:text-white",
+            )}
+          >
+            <UserRound className="size-[1.1rem]" aria-hidden />
+          </Link>
           <LanguageToggle
             tone={solid ? "light" : "hero"}
             className="ml-1"
           />
         </nav>
 
-        <div className="md:hidden">
+        <div className="flex items-center gap-1 md:hidden">
+          <Link
+            href={user ? "/account" : "/auth"}
+            aria-label={tx(user ? copy.navAccount : copy.navSignIn)}
+            className={cn(
+              "flex size-9 items-center justify-center rounded-full",
+              solid ? "text-[var(--jade-deep)]" : "text-white",
+            )}
+          >
+            <UserRound className="size-[1.1rem]" aria-hidden />
+          </Link>
           <LanguageToggle tone={solid ? "light" : "hero"} />
         </div>
       </div>

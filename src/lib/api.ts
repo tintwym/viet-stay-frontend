@@ -1,6 +1,10 @@
 import type {
   Availability,
   BookingPayload,
+  GuestBooking,
+  GuestProfile,
+  PointLedgerEntry,
+  Redemption,
   Review,
   BookingTarget,
   Homestay,
@@ -14,6 +18,10 @@ const API_URL =
   process.env.NEXT_PUBLIC_API_URL?.replace(/\/$/, "") ??
   "http://localhost:4851";
 
+const GUEST_TOKEN_KEY = "anviet-guest-token";
+
+export type { GuestProfile };
+
 export class ApiError extends Error {
   constructor(
     message: string,
@@ -24,11 +32,18 @@ export class ApiError extends Error {
   }
 }
 
+function guestAuthHeader(): Record<string, string> {
+  if (typeof window === "undefined") return {};
+  const token = window.localStorage.getItem(GUEST_TOKEN_KEY);
+  return token ? { Authorization: `Bearer ${token}` } : {};
+}
+
 async function request<T>(path: string, init?: RequestInit): Promise<T> {
   const response = await fetch(`${API_URL}${path}`, {
     ...init,
     headers: {
       "Content-Type": "application/json",
+      ...guestAuthHeader(),
       ...(init?.headers ?? {}),
     },
     cache: "no-store",
@@ -109,5 +124,61 @@ export function requestTripPlan(payload: TripPlanRequest) {
     body: JSON.stringify(payload),
     // Backend may retry a slow Gemini call; keep the UI waiting longer than that.
     signal: AbortSignal.timeout(90_000),
+  });
+}
+
+export function guestRegister(payload: {
+  name: string;
+  email: string;
+  password: string;
+}) {
+  return request<{ ok: true; token: string; user: GuestProfile }>(
+    "/api/auth/register",
+    { method: "POST", body: JSON.stringify(payload) },
+  );
+}
+
+export function guestLogin(payload: { email: string; password: string }) {
+  return request<{ ok: true; token: string; user: GuestProfile }>(
+    "/api/auth/login",
+    { method: "POST", body: JSON.stringify(payload) },
+  );
+}
+
+export function guestLogout() {
+  return request<{ ok: true }>("/api/auth/logout", { method: "POST", body: "{}" });
+}
+
+export function fetchMe() {
+  return request<GuestProfile>("/api/auth/me");
+}
+
+export function fetchMyBookings() {
+  return request<GuestBooking[]>("/api/me/bookings");
+}
+
+export function fetchMyLedger() {
+  return request<PointLedgerEntry[]>("/api/me/ledger");
+}
+
+export function fetchMyRedemptions() {
+  return request<Redemption[]>("/api/me/redemptions");
+}
+
+export function requestRedeem(points: number, note?: string) {
+  return request<Redemption>("/api/me/redeem", {
+    method: "POST",
+    body: JSON.stringify({ points, note }),
+  });
+}
+
+export function fetchSavedRemote() {
+  return request<{ kind: string; slug: string }[]>("/api/me/saved");
+}
+
+export function putSavedRemote(items: { kind: string; slug: string }[]) {
+  return request<{ kind: string; slug: string }[]>("/api/me/saved", {
+    method: "PUT",
+    body: JSON.stringify({ items }),
   });
 }

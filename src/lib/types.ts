@@ -95,6 +95,57 @@ export type BookingPayload = {
   guests: number;
   message?: string;
   website?: string;
+  redemptionId?: string;
+};
+
+export type GuestProfile = {
+  id: string;
+  name: string;
+  email: string;
+  emailVerified: boolean;
+  pointsBalance: number;
+  createdAt: string;
+};
+
+export type PointLedgerEntry = {
+  id: string;
+  userId: string;
+  delta: number;
+  reason: string;
+  bookingId: string | null;
+  createdAt: string;
+};
+
+export type Redemption = {
+  id: string;
+  userId: string;
+  points: number;
+  discountUsd: number | null;
+  status: "pending" | "approved" | "rejected" | "applied";
+  note: string | null;
+  bookingId: string | null;
+  createdAt: string;
+  updatedAt: string;
+};
+
+export type GuestBooking = {
+  id: string;
+  name: string;
+  email: string;
+  phone: string | null;
+  interest: string;
+  selection: string | null;
+  checkIn: string;
+  checkOut: string;
+  guests: number;
+  message: string | null;
+  createdAt: string;
+  status: string | null;
+  updatedAt: string | null;
+  userId: string | null;
+  pointsAwarded: number | null;
+  redemptionId: string | null;
+  discountUsd: number | null;
 };
 
 export type TripPlanRequest = {

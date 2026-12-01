@@ -60,7 +60,11 @@ export function useSaved() {
     if (next.length !== current.length) write(next);
   }, []);
 
+  const replaceAll = useCallback((next: SavedKey[]) => {
+    write(next);
+  }, []);
+
   const isSaved = useCallback((key: SavedKey) => saved.includes(key), [saved]);
 
-  return { saved, toggle, prune, isSaved };
+  return { saved, toggle, prune, replaceAll, isSaved };
 }

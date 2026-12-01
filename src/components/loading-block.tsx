@@ -6,19 +6,28 @@ import { Button } from "@/components/ui/button";
 
 export function LoadingBlock() {
   return (
-    <div
-      className="mt-8 grid gap-5 sm:grid-cols-2 lg:grid-cols-3"
-      aria-hidden
-    >
-      {Array.from({ length: 3 }).map((_, index) => (
-        <div
-          key={index}
-          className="overflow-hidden rounded-2xl border border-[var(--ink-soft)]/8 bg-white/80"
-        >
-          <div className="aspect-[4/3] animate-pulse bg-[var(--jade)]/10" />
-        </div>
-      ))}
-      <span className="sr-only">Loading…</span>
+    <div className="mt-8" role="status" aria-live="polite">
+      <div className="mb-6 flex flex-col items-center justify-center gap-3 py-6">
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img
+          src="/brand/mark.png"
+          alt=""
+          width={48}
+          height={48}
+          className="animate-brand-pulse object-contain opacity-90"
+        />
+        <p className="text-sm text-[var(--ink-soft)]">Loading…</p>
+      </div>
+      <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3" aria-hidden>
+        {Array.from({ length: 3 }).map((_, index) => (
+          <div
+            key={index}
+            className="overflow-hidden rounded-2xl border border-[var(--ink-soft)]/8 bg-white/80"
+          >
+            <div className="aspect-[4/3] animate-pulse bg-[var(--jade)]/10" />
+          </div>
+        ))}
+      </div>
     </div>
   );
 }

@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
 import { Fraunces, Manrope, Noto_Sans_Myanmar } from "next/font/google";
+import { BrandSplash } from "@/components/brand-splash";
 import { LocaleRoot } from "@/components/locale-root";
 import { SITE_NAME, SITE_URL } from "@/lib/site";
 import { MobileTabBar } from "@/components/mobile-tab-bar";
@@ -35,6 +36,13 @@ export const metadata: Metadata = {
     template: "%s · An Việt",
   },
   description: siteDescription,
+  icons: {
+    icon: [
+      { url: "/favicon.ico" },
+      { url: "/brand/app-icon.png", type: "image/png", sizes: "512x512" },
+    ],
+    apple: [{ url: "/apple-icon.png", sizes: "180x180" }],
+  },
   openGraph: {
     type: "website",
     siteName: SITE_NAME,
@@ -43,7 +51,10 @@ export const metadata: Metadata = {
     url: "/",
     locale: "en_US",
     alternateLocale: ["my_MM"],
-    images: [{ url: "/images/ha-long.jpg", alt: "Limestone islets rising from Ha Long Bay mist" }],
+    images: [
+      { url: "/brand/splash.png", alt: "An Việt" },
+      { url: "/images/ha-long.jpg", alt: "Limestone islets rising from Ha Long Bay mist" },
+    ],
   },
   twitter: { card: "summary_large_image" },
 };
@@ -60,6 +71,7 @@ export default function RootLayout({
       <body
         className="flex min-h-full flex-col font-[family-name:var(--font-body),family-name:var(--font-myanmar),sans-serif]"
       >
+        <BrandSplash />
         <Suspense fallback={null}>
           <LocaleRoot>
             <Suspense fallback={null}>

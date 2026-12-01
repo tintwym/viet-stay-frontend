@@ -1,0 +1,64 @@
+"use client";
+
+import Image from "next/image";
+import { useEffect, useState } from "react";
+import { cn } from "@/lib/utils";
+
+const SPLASH_KEY = "anviet-splash-seen";
+
+export function BrandSplash() {
+  const [visible, setVisible] = useState(true);
+  const [leaving, setLeaving] = useState(false);
+
+  useEffect(() => {
+    const seen = sessionStorage.getItem(SPLASH_KEY);
+    const minMs = seen ? 450 : 900;
+
+    const finish = () => {
+      setLeaving(true);
+      window.setTimeout(() => {
+        setVisible(false);
+        sessionStorage.setItem(SPLASH_KEY, "1");
+      }, 320);
+    };
+
+    const timer = window.setTimeout(() => {
+      if (document.readyState === "complete") finish();
+      else window.addEventListener("load", finish, { once: true });
+    }, minMs);
+
+    const max = window.setTimeout(finish, 2000);
+
+    return () => {
+      window.clearTimeout(timer);
+      window.clearTimeout(max);
+    };
+  }, []);
+
+  if (!visible) return null;
+
+  return (
+    <div
+      className={cn(
+        "fixed inset-0 z-[100] flex flex-col items-center justify-center bg-[var(--jade-deep)] transition-opacity duration-300",
+        leaving ? "pointer-events-none opacity-0" : "opacity-100",
+      )}
+      role="status"
+      aria-live="polite"
+      aria-label="Loading An Việt"
+    >
+      <Image
+        src="/brand/mark-on-dark.png"
+        alt=""
+        width={96}
+        height={96}
+        priority
+        className="animate-brand-pulse object-contain"
+      />
+      <p className="mt-5 font-[family-name:var(--font-display)] text-3xl tracking-tight text-[var(--mist)]">
+        An Việt
+      </p>
+      <p className="mt-2 text-sm text-white/55">Discover Vietnam. Stay like home.</p>
+    </div>
+  );
+}
