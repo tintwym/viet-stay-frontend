@@ -1,9 +1,21 @@
+function normalizeOrigin(value: string) {
+  const trimmed = value.trim().replace(/\/$/, "");
+  if (!trimmed) return "";
+  if (/^https?:\/\//i.test(trimmed)) return trimmed;
+  return `https://${trimmed}`;
+}
+
 function resolveSiteUrl() {
-  const explicit = process.env.NEXT_PUBLIC_SITE_URL?.trim();
-  if (explicit) return explicit.replace(/\/$/, "");
-  // Vercel injects this on every deploy when NEXT_PUBLIC_SITE_URL is unset.
-  const vercel = process.env.VERCEL_URL?.trim();
-  if (vercel) return `https://${vercel.replace(/^https?:\/\//, "").replace(/\/$/, "")}`;
+  const explicit = process.env.NEXT_PUBLIC_SITE_URL;
+  if (explicit?.trim()) return normalizeOrigin(explicit);
+
+  // Prefer the stable production host over the per-deploy preview URL.
+  const production = process.env.VERCEL_PROJECT_PRODUCTION_URL;
+  if (production?.trim()) return normalizeOrigin(production);
+
+  const vercel = process.env.VERCEL_URL;
+  if (vercel?.trim()) return normalizeOrigin(vercel);
+
   return "http://localhost:3847";
 }
 
