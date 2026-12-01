@@ -31,11 +31,13 @@ export function StaysMap({
   const leafletRef = useRef<typeof import("leaflet") | null>(null);
   const [ready, setReady] = useState(false);
   const [selected, setSelected] = useState<string | null>(null);
-  const [lastStays, setLastStays] = useState(stays);
-
-  if (lastStays !== stays) {
-    setLastStays(stays);
-    if (selected && !stays.some((stay) => stay.slug === selected)) setSelected(null);
+  const [staysKey, setStaysKey] = useState(() => stays.map((s) => s.slug).join(","));
+  const nextStaysKey = stays.map((s) => s.slug).join(",");
+  if (nextStaysKey !== staysKey) {
+    setStaysKey(nextStaysKey);
+    if (selected && !stays.some((stay) => stay.slug === selected)) {
+      setSelected(null);
+    }
   }
 
   useEffect(() => {

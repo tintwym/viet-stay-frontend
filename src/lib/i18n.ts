@@ -36,6 +36,14 @@ export const ui = {
   planGenerating: { en: "Planning…", my: "စီစဉ်နေပါသည်…" },
   planResult: { en: "Your itinerary", my: "သင့်အစီအစဉ်" },
   planEstimate: { en: "Estimated from", my: "ခန့်မှန်းကုန်ကျ" },
+  planSourceGemini: {
+    en: "Drafted with Gemini",
+    my: "Gemini ဖြင့် ရေးဆွဲထားသည်",
+  },
+  planSourceSample: {
+    en: "Sample itinerary (AI briefly unavailable)",
+    my: "နမူနာ အစီအစဉ် (AI ခဏ မရသေးပါ)",
+  },
   planBookCta: {
     en: "Continue to booking inquiry",
     my: "ကြိုတင်မေးမြန်းသို့ ဆက်ရန်",
@@ -340,6 +348,10 @@ export const ui = {
   reviewsShowing: { en: "Showing", my: "ပြသထားသည်" },
   reviewsOf: { en: "of", my: "/" },
   reviewsLabel: { en: "reviews", my: "သုံးသပ်ချက်" },
+  reviewsSampleNote: {
+    en: "Featured sample reviews while we collect more guest feedback.",
+    my: "ဧည့်သည် သုံးသပ်ချက်များ ပိုစုဆောင်းနေစဉ် ပြသထားသော နမူနာများ ဖြစ်သည်။",
+  },
 
   save: { en: "Save", my: "သိမ်းရန်" },
   saved: { en: "Saved", my: "သိမ်းထားပြီး" },

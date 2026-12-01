@@ -3,6 +3,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import { FadeIn } from "@/components/fade-in";
+import { useDarkHeroHeader } from "@/components/header-surface";
 import { ItineraryTimeline } from "@/components/itinerary-timeline";
 import { useLocale } from "@/components/locale-provider";
 import { SaveButton } from "@/components/save-button";
@@ -10,6 +11,7 @@ import type { Tour } from "@/lib/types";
 
 export function TourDetail({ tour }: { tour: Tour }) {
   const { copy, tx } = useLocale();
+  useDarkHeroHeader();
 
   return (
     <>

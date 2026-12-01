@@ -1,5 +1,6 @@
 import type { ReactNode } from "react";
 import { cookies } from "next/headers";
+import { HeaderSurfaceProvider } from "@/components/header-surface";
 import { LocaleProvider } from "@/components/locale-provider";
 import { LOCALE_COOKIE, type Locale } from "@/lib/i18n";
 
@@ -8,5 +9,9 @@ export async function LocaleRoot({ children }: { children: ReactNode }) {
   const locale: Locale =
     cookieStore.get(LOCALE_COOKIE)?.value === "my" ? "my" : "en";
 
-  return <LocaleProvider initialLocale={locale}>{children}</LocaleProvider>;
+  return (
+    <LocaleProvider initialLocale={locale}>
+      <HeaderSurfaceProvider>{children}</HeaderSurfaceProvider>
+    </LocaleProvider>
+  );
 }

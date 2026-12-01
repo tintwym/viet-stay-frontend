@@ -3,6 +3,7 @@
 import Link from "next/link";
 import {
   useEffect,
+  useMemo,
   useState,
   useSyncExternalStore,
   useTransition,
@@ -104,17 +105,16 @@ const INTEREST_VALUES = ["nature", "food", "heritage", "beach", "family"] as con
 export function PlanWorkspace() {
   const { locale, copy, tx } = useLocale();
   const [pending, startTransition] = useTransition();
+  const today = useSyncExternalStore(noopSubscribe, todayISO, () => "");
+  const defaults = useMemo(() => {
+    if (!today) return { checkIn: "", checkOut: "" };
+    const start = addDaysISO(today, 14);
+    return { checkIn: start, checkOut: addDaysISO(start, 5) };
+  }, [today]);
   const [checkIn, setCheckIn] = useState("");
   const [checkOut, setCheckOut] = useState("");
-  const today = useSyncExternalStore(noopSubscribe, todayISO, () => "");
-  const [seeded, setSeeded] = useState(false);
-
-  if (today && !seeded) {
-    const start = addDaysISO(today, 14);
-    setSeeded(true);
-    setCheckIn(start);
-    setCheckOut(addDaysISO(start, 5));
-  }
+  const tripIn = checkIn || defaults.checkIn;
+  const tripOut = checkOut || defaults.checkOut;
   const [guests, setGuests] = useState(2);
   const [budgetUsd, setBudgetUsd] = useState("900");
   const [notes, setNotes] = useState("");
@@ -134,7 +134,7 @@ export function PlanWorkspace() {
     event.preventDefault();
     setError(null);
 
-    if (nightsBetween(checkIn, checkOut) <= 0) {
+    if (nightsBetween(tripIn, tripOut) <= 0) {
       setError(tx(copy.formDateError));
       return;
     }
@@ -143,8 +143,8 @@ export function PlanWorkspace() {
       try {
         const result = await requestTripPlan({
           locale,
-          checkIn,
-          checkOut,
+          checkIn: tripIn,
+          checkOut: tripOut,
           guests,
           budgetUsd: budgetUsd ? Number(budgetUsd) : undefined,
           interests,
@@ -179,8 +179,8 @@ export function PlanWorkspace() {
         <div className="grid grid-cols-2 gap-3 md:gap-4">
           <DateRangeFields
             idPrefix="plan"
-            checkIn={checkIn}
-            checkOut={checkOut}
+            checkIn={tripIn}
+            checkOut={tripOut}
             startLabel={copy.tripStart}
             endLabel={copy.tripEnd}
             required
@@ -290,6 +290,10 @@ export function PlanWorkspace() {
 
             <p className="text-sm text-[var(--ink-soft)]">
               {tx(copy.planEstimate)} ${plan.estimatedUsd}
+              <span className="mx-2 text-[var(--ink-soft)]/40">·</span>
+              {plan.source === "gemini"
+                ? tx(copy.planSourceGemini)
+                : tx(copy.planSourceSample)}
             </p>
 
             <ItineraryTimeline days={plan.days} />

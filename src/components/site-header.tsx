@@ -4,6 +4,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
 import { Heart } from "lucide-react";
+import { useHeaderSurface } from "@/components/header-surface";
 import { LanguageToggle } from "@/components/language-toggle";
 import { useLocale } from "@/components/locale-provider";
 import { useSaved } from "@/lib/saved";
@@ -12,6 +13,7 @@ import { cn } from "@/lib/utils";
 export function SiteHeader() {
   const { copy, tx } = useLocale();
   const { saved } = useSaved();
+  const { darkHero: pageDarkHero } = useHeaderSurface();
   const pathname = usePathname();
   const [scrolled, setScrolled] = useState(false);
 
@@ -30,14 +32,15 @@ export function SiteHeader() {
     { href: "/booking", label: tx(copy.navBooking) },
   ];
 
-  // Stay detail and other light-top pages need a solid header from first paint.
+  // Listing/marketing pages with PageHero, plus tour detail (opts in via context).
+  // Tour 404 stays solid — it has no dark hero image.
   const hasDarkHero =
+    pageDarkHero ||
     pathname === "/" ||
     pathname === "/tours" ||
     pathname === "/homestays" ||
     pathname === "/booking" ||
-    pathname === "/plan" ||
-    pathname.startsWith("/tours/");
+    pathname === "/plan";
   const solid = scrolled || !hasDarkHero;
 
   function isActive(href: string) {

@@ -107,5 +107,7 @@ export function requestTripPlan(payload: TripPlanRequest) {
   return request<TripPlan>("/api/ai/trip-plan", {
     method: "POST",
     body: JSON.stringify(payload),
+    // Backend may retry a slow Gemini call; keep the UI waiting longer than that.
+    signal: AbortSignal.timeout(90_000),
   });
 }

@@ -44,6 +44,7 @@ export function StayReviews({
           {reviewCount} {tx(copy.reviews)}
         </span>
       </h2>
+      <p className="mt-2 text-sm text-[var(--ink-soft)]">{tx(copy.reviewsSampleNote)}</p>
 
       {reviews === null ? (
         <div className="mt-6 grid gap-4 md:grid-cols-2" aria-hidden>
