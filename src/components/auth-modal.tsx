@@ -24,12 +24,22 @@ import { cn } from "@/lib/utils";
 
 type AuthMode = "login" | "register";
 
+type FieldKey = "name" | "email" | "phone" | "password" | "confirmPassword" | "terms";
+
+type FieldErrors = Partial<Record<FieldKey, string>>;
+
 type AuthModalContextValue = {
   open: boolean;
   mode: AuthMode;
   openAuth: (mode?: AuthMode) => void;
   closeAuth: () => void;
 };
+
+const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
+function phoneDigits(value: string) {
+  return value.replace(/[^\d]/g, "");
+}
 
 const AuthModalContext = createContext<AuthModalContextValue | null>(null);
 
@@ -92,12 +102,14 @@ function AuthModal({
   const [acceptedTerms, setAcceptedTerms] = useState(false);
   const [showPassword, setShowPassword] = useState(false);
   const [showConfirm, setShowConfirm] = useState(false);
-  const [error, setError] = useState<string | null>(null);
+  const [fieldErrors, setFieldErrors] = useState<FieldErrors>({});
+  const [formError, setFormError] = useState<string | null>(null);
   const [pending, startTransition] = useTransition();
 
   useEffect(() => {
     if (!open) return;
-    setError(null);
+    setFieldErrors({});
+    setFormError(null);
     setShowPassword(false);
     setShowConfirm(false);
   }, [open, mode]);
@@ -115,23 +127,65 @@ function AuthModal({
     setPassword("");
     setConfirmPassword("");
     setAcceptedTerms(false);
-    setError(null);
+    setFieldErrors({});
+    setFormError(null);
+  }
+
+  function clearFieldError(key: FieldKey) {
+    setFieldErrors((prev) => {
+      if (!prev[key]) return prev;
+      const next = { ...prev };
+      delete next[key];
+      return next;
+    });
+  }
+
+  function mapApiError(message: string) {
+    const lower = message.toLowerCase();
+    if (lower.includes("invalid email or password") || lower.includes("invalid credentials")) {
+      return tx(copy.authErrInvalidCredentials);
+    }
+    if (lower.includes("already registered") || lower.includes("email exists")) {
+      return tx(copy.authErrEmailTaken);
+    }
+    return message.trim() || tx(copy.authErrGeneric);
+  }
+
+  function validate(): FieldErrors {
+    const next: FieldErrors = {};
+    const trimmedEmail = email.trim();
+    const trimmedName = name.trim();
+    const trimmedPhone = phone.trim();
+
+    if (mode === "register") {
+      if (!trimmedName) next.name = tx(copy.authErrNameRequired);
+    }
+
+    if (!trimmedEmail) next.email = tx(copy.authErrEmailRequired);
+    else if (!EMAIL_RE.test(trimmedEmail)) next.email = tx(copy.authErrEmailInvalid);
+
+    if (mode === "register" && trimmedPhone && phoneDigits(trimmedPhone).length < 8) {
+      next.phone = tx(copy.authErrPhoneInvalid);
+    }
+
+    if (!password) next.password = tx(copy.authErrPasswordRequired);
+    else if (password.length < 8) next.password = tx(copy.authErrPasswordShort);
+
+    if (mode === "register") {
+      if (!confirmPassword) next.confirmPassword = tx(copy.authErrConfirmRequired);
+      else if (password !== confirmPassword) next.confirmPassword = tx(copy.authPasswordMismatch);
+      if (!acceptedTerms) next.terms = tx(copy.authTermsRequired);
+    }
+
+    return next;
   }
 
   function onSubmit(event: FormEvent) {
     event.preventDefault();
-    setError(null);
-
-    if (mode === "register") {
-      if (password !== confirmPassword) {
-        setError(tx(copy.authPasswordMismatch));
-        return;
-      }
-      if (!acceptedTerms) {
-        setError(tx(copy.authTermsRequired));
-        return;
-      }
-    }
+    setFormError(null);
+    const nextErrors = validate();
+    setFieldErrors(nextErrors);
+    if (Object.keys(nextErrors).length > 0) return;
 
     startTransition(async () => {
       try {
@@ -144,7 +198,19 @@ function AuthModal({
         onOpenChange(false);
         router.push("/account");
       } catch (err) {
-        setError(err instanceof Error ? err.message : "Auth failed");
+        const message = err instanceof Error ? err.message : tx(copy.authErrGeneric);
+        const mapped = mapApiError(message);
+        if (/already registered|email exists/i.test(message)) {
+          setFieldErrors({ email: mapped });
+        } else if (/invalid email or password|invalid credentials/i.test(message)) {
+          setFieldErrors({
+            email: mapped,
+            password: mapped,
+          });
+          setFormError(mapped);
+        } else {
+          setFormError(mapped);
+        }
       }
     });
   }
@@ -203,7 +269,8 @@ function AuthModal({
                   )}
                   onClick={() => {
                     onModeChange(tab);
-                    setError(null);
+                    setFieldErrors({});
+                    setFormError(null);
                   }}
                 >
                   {tx(tab === "login" ? copy.authSignIn : copy.authRegister)}
@@ -213,6 +280,7 @@ function AuthModal({
           </div>
 
           <form
+            noValidate
             onSubmit={onSubmit}
             className="flex min-h-0 flex-1 flex-col overflow-y-auto px-5 py-5"
           >
@@ -223,9 +291,12 @@ function AuthModal({
                     id="auth-name"
                     label={tx(copy.authName)}
                     value={name}
-                    onChange={setName}
+                    onChange={(value) => {
+                      setName(value);
+                      clearFieldError("name");
+                    }}
                     autoComplete="name"
-                    required
+                    error={fieldErrors.name}
                   />
                   <Field
                     id="auth-phone"
@@ -233,8 +304,12 @@ function AuthModal({
                     hint={tx(copy.authPhoneHint)}
                     type="tel"
                     value={phone}
-                    onChange={setPhone}
+                    onChange={(value) => {
+                      setPhone(value);
+                      clearFieldError("phone");
+                    }}
                     autoComplete="tel"
+                    error={fieldErrors.phone}
                   />
                 </>
               ) : null}
@@ -244,9 +319,13 @@ function AuthModal({
                 label={tx(copy.authEmail)}
                 type="email"
                 value={email}
-                onChange={setEmail}
+                onChange={(value) => {
+                  setEmail(value);
+                  clearFieldError("email");
+                  setFormError(null);
+                }}
                 autoComplete="email"
-                required
+                error={fieldErrors.email}
               />
 
               <PasswordField
@@ -254,14 +333,17 @@ function AuthModal({
                 label={tx(copy.authPassword)}
                 hint={mode === "register" ? tx(copy.authPasswordHint) : undefined}
                 value={password}
-                onChange={setPassword}
+                onChange={(value) => {
+                  setPassword(value);
+                  clearFieldError("password");
+                  setFormError(null);
+                }}
                 autoComplete={mode === "login" ? "current-password" : "new-password"}
                 show={showPassword}
                 onToggleShow={() => setShowPassword((v) => !v)}
                 showLabel={tx(copy.authShowPassword)}
                 hideLabel={tx(copy.authHidePassword)}
-                required
-                minLength={8}
+                error={fieldErrors.password}
               />
 
               {mode === "register" ? (
@@ -270,30 +352,43 @@ function AuthModal({
                     id="auth-confirm"
                     label={tx(copy.authConfirmPassword)}
                     value={confirmPassword}
-                    onChange={setConfirmPassword}
+                    onChange={(value) => {
+                      setConfirmPassword(value);
+                      clearFieldError("confirmPassword");
+                    }}
                     autoComplete="new-password"
                     show={showConfirm}
                     onToggleShow={() => setShowConfirm((v) => !v)}
                     showLabel={tx(copy.authShowPassword)}
                     hideLabel={tx(copy.authHidePassword)}
-                    required
-                    minLength={8}
+                    error={fieldErrors.confirmPassword}
                   />
-                  <label className="flex items-start gap-2.5 text-sm text-[var(--ink-soft)]">
-                    <input
-                      type="checkbox"
-                      checked={acceptedTerms}
-                      onChange={(event) => setAcceptedTerms(event.target.checked)}
-                      className="mt-1 size-4 rounded border-[var(--ink-soft)]/30 text-[var(--jade-deep)] accent-[var(--jade-deep)]"
-                    />
-                    <span>{tx(copy.authTerms)}</span>
-                  </label>
+                  <div>
+                    <label className="flex items-start gap-2.5 text-sm text-[var(--ink-soft)]">
+                      <input
+                        type="checkbox"
+                        checked={acceptedTerms}
+                        onChange={(event) => {
+                          setAcceptedTerms(event.target.checked);
+                          clearFieldError("terms");
+                        }}
+                        aria-invalid={Boolean(fieldErrors.terms)}
+                        className="mt-1 size-4 rounded border-[var(--ink-soft)]/30 text-[var(--jade-deep)] accent-[var(--jade-deep)]"
+                      />
+                      <span>{tx(copy.authTerms)}</span>
+                    </label>
+                    {fieldErrors.terms ? (
+                      <p className="mt-1.5 text-xs text-red-700" role="alert">
+                        {fieldErrors.terms}
+                      </p>
+                    ) : null}
+                  </div>
                 </>
               ) : null}
 
-              {error ? (
+              {formError ? (
                 <p className="rounded-xl bg-red-50 px-3 py-2 text-sm text-red-700" role="alert">
-                  {error}
+                  {formError}
                 </p>
               ) : null}
             </div>
@@ -333,7 +428,7 @@ function Field({
   value,
   onChange,
   autoComplete,
-  required,
+  error,
 }: {
   id: string;
   label: string;
@@ -342,7 +437,7 @@ function Field({
   value: string;
   onChange: (value: string) => void;
   autoComplete?: string;
-  required?: boolean;
+  error?: string;
 }) {
   return (
     <div>
@@ -354,9 +449,15 @@ function Field({
         value={value}
         onChange={(event) => onChange(event.target.value)}
         autoComplete={autoComplete}
-        required={required}
-        className="mt-1.5"
+        aria-invalid={Boolean(error)}
+        aria-describedby={error ? `${id}-error` : undefined}
+        className={cn("mt-1.5", error && "border-red-300 focus-visible:ring-red-200")}
       />
+      {error ? (
+        <p id={`${id}-error`} className="mt-1.5 text-xs text-red-700" role="alert">
+          {error}
+        </p>
+      ) : null}
     </div>
   );
 }
@@ -372,8 +473,7 @@ function PasswordField({
   onToggleShow,
   showLabel,
   hideLabel,
-  required,
-  minLength,
+  error,
 }: {
   id: string;
   label: string;
@@ -385,8 +485,7 @@ function PasswordField({
   onToggleShow: () => void;
   showLabel: string;
   hideLabel: string;
-  required?: boolean;
-  minLength?: number;
+  error?: string;
 }) {
   return (
     <div>
@@ -399,9 +498,9 @@ function PasswordField({
           value={value}
           onChange={(event) => onChange(event.target.value)}
           autoComplete={autoComplete}
-          required={required}
-          minLength={minLength}
-          className="pr-11"
+          aria-invalid={Boolean(error)}
+          aria-describedby={error ? `${id}-error` : undefined}
+          className={cn("pr-11", error && "border-red-300 focus-visible:ring-red-200")}
         />
         <button
           type="button"
@@ -412,6 +511,11 @@ function PasswordField({
           {show ? <EyeOff className="size-4" aria-hidden /> : <Eye className="size-4" aria-hidden />}
         </button>
       </div>
+      {error ? (
+        <p id={`${id}-error`} className="mt-1.5 text-xs text-red-700" role="alert">
+          {error}
+        </p>
+      ) : null}
     </div>
   );
 }

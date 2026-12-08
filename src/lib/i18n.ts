@@ -412,6 +412,46 @@ export const ui = {
     en: "Please accept the terms to create an account.",
     my: "အကောင့်ဖွင့်ရန် စည်းကမ်းများကို လက်ခံပေးပါ။",
   },
+  authErrNameRequired: {
+    en: "Please enter your full name.",
+    my: "အမည်အပြည့် ဖြည့်ပေးပါ။",
+  },
+  authErrEmailRequired: {
+    en: "Please enter your email.",
+    my: "အီးမေးလ် ဖြည့်ပေးပါ။",
+  },
+  authErrEmailInvalid: {
+    en: "Enter a valid email address.",
+    my: "မှန်ကန်သော အီးမေးလ် လိပ်စာ ထည့်ပေးပါ။",
+  },
+  authErrPhoneInvalid: {
+    en: "Enter a valid phone number (at least 8 digits).",
+    my: "မှန်ကန်သော ဖုန်းနံပါတ် ထည့်ပေးပါ (အနည်းဆုံး ဂဏန်း ၈ လုံး)။",
+  },
+  authErrPasswordRequired: {
+    en: "Please enter your password.",
+    my: "စကားဝှက် ဖြည့်ပေးပါ။",
+  },
+  authErrPasswordShort: {
+    en: "Password must be at least 8 characters.",
+    my: "စကားဝှက်သည် အနည်းဆုံး စာလုံး ၈ လုံး ရှိရပါမယ်။",
+  },
+  authErrConfirmRequired: {
+    en: "Please confirm your password.",
+    my: "စကားဝှက်ကို ထပ်မံ အတည်ပြုပေးပါ။",
+  },
+  authErrInvalidCredentials: {
+    en: "Incorrect email or password.",
+    my: "အီးမေးလ် သို့မဟုတ် စကားဝှက် မှားနေပါတယ်။",
+  },
+  authErrEmailTaken: {
+    en: "That email is already registered. Try signing in.",
+    my: "ဒီအီးမေးလ်နဲ့ အကောင့်ရှိပြီးသားပါ။ ဝင်ရန် စမ်းကြည့်ပါ။",
+  },
+  authErrGeneric: {
+    en: "Something went wrong. Please try again.",
+    my: "တစ်ခုခု မှားသွားပါတယ်။ ပြန်စမ်းကြည့်ပါ။",
+  },
   authShowPassword: { en: "Show password", my: "စကားဝှက် ပြရန်" },
   authHidePassword: { en: "Hide password", my: "စကားဝှက် ဖျောက်ရန်" },
   authClose: { en: "Close", my: "ပိတ်ရန်" },
