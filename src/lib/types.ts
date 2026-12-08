@@ -102,6 +102,7 @@ export type GuestProfile = {
   id: string;
   name: string;
   email: string;
+  phone?: string | null;
   emailVerified: boolean;
   pointsBalance: number;
   createdAt: string;

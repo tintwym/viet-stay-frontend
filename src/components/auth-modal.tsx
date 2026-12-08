@@ -1,0 +1,417 @@
+"use client";
+
+import {
+  createContext,
+  FormEvent,
+  useCallback,
+  useContext,
+  useEffect,
+  useMemo,
+  useState,
+  useTransition,
+  type ReactNode,
+} from "react";
+import { useRouter } from "next/navigation";
+import { Dialog } from "@base-ui/react/dialog";
+import { Eye, EyeOff, Loader2, X } from "lucide-react";
+import { BrandMark } from "@/components/brand-mark";
+import { useLocale } from "@/components/locale-provider";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { useGuestSession } from "@/lib/auth";
+import { cn } from "@/lib/utils";
+
+type AuthMode = "login" | "register";
+
+type AuthModalContextValue = {
+  open: boolean;
+  mode: AuthMode;
+  openAuth: (mode?: AuthMode) => void;
+  closeAuth: () => void;
+};
+
+const AuthModalContext = createContext<AuthModalContextValue | null>(null);
+
+export function AuthModalProvider({ children }: { children: ReactNode }) {
+  const [open, setOpen] = useState(false);
+  const [mode, setMode] = useState<AuthMode>("login");
+
+  const openAuth = useCallback((next: AuthMode = "login") => {
+    setMode(next);
+    setOpen(true);
+  }, []);
+
+  const closeAuth = useCallback(() => setOpen(false), []);
+
+  const value = useMemo(
+    () => ({ open, mode, openAuth, closeAuth }),
+    [open, mode, openAuth, closeAuth],
+  );
+
+  return (
+    <AuthModalContext.Provider value={value}>
+      {children}
+      <AuthModal
+        open={open}
+        mode={mode}
+        onModeChange={setMode}
+        onOpenChange={setOpen}
+      />
+    </AuthModalContext.Provider>
+  );
+}
+
+export function useAuthModal() {
+  const ctx = useContext(AuthModalContext);
+  if (!ctx) {
+    throw new Error("useAuthModal must be used within AuthModalProvider");
+  }
+  return ctx;
+}
+
+function AuthModal({
+  open,
+  mode,
+  onModeChange,
+  onOpenChange,
+}: {
+  open: boolean;
+  mode: AuthMode;
+  onModeChange: (mode: AuthMode) => void;
+  onOpenChange: (open: boolean) => void;
+}) {
+  const { copy, tx } = useLocale();
+  const router = useRouter();
+  const { user, login, register } = useGuestSession();
+  const [name, setName] = useState("");
+  const [email, setEmail] = useState("");
+  const [phone, setPhone] = useState("");
+  const [password, setPassword] = useState("");
+  const [confirmPassword, setConfirmPassword] = useState("");
+  const [acceptedTerms, setAcceptedTerms] = useState(false);
+  const [showPassword, setShowPassword] = useState(false);
+  const [showConfirm, setShowConfirm] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const [pending, startTransition] = useTransition();
+
+  useEffect(() => {
+    if (!open) return;
+    setError(null);
+    setShowPassword(false);
+    setShowConfirm(false);
+  }, [open, mode]);
+
+  useEffect(() => {
+    if (open && user) {
+      onOpenChange(false);
+    }
+  }, [open, user, onOpenChange]);
+
+  function resetForm() {
+    setName("");
+    setEmail("");
+    setPhone("");
+    setPassword("");
+    setConfirmPassword("");
+    setAcceptedTerms(false);
+    setError(null);
+  }
+
+  function onSubmit(event: FormEvent) {
+    event.preventDefault();
+    setError(null);
+
+    if (mode === "register") {
+      if (password !== confirmPassword) {
+        setError(tx(copy.authPasswordMismatch));
+        return;
+      }
+      if (!acceptedTerms) {
+        setError(tx(copy.authTermsRequired));
+        return;
+      }
+    }
+
+    startTransition(async () => {
+      try {
+        if (mode === "register") {
+          await register(name.trim(), email.trim(), password, phone.trim() || undefined);
+        } else {
+          await login(email.trim(), password);
+        }
+        resetForm();
+        onOpenChange(false);
+        router.push("/account");
+      } catch (err) {
+        setError(err instanceof Error ? err.message : "Auth failed");
+      }
+    });
+  }
+
+  return (
+    <Dialog.Root
+      open={open}
+      onOpenChange={(next) => {
+        onOpenChange(next);
+        if (!next) resetForm();
+      }}
+    >
+      <Dialog.Portal>
+        <Dialog.Backdrop className="fixed inset-0 z-[60] bg-[var(--jade-deep)]/45 backdrop-blur-[2px] transition-opacity duration-200 data-[ending-style]:opacity-0 data-[starting-style]:opacity-0" />
+        <Dialog.Popup
+          className={cn(
+            "fixed top-1/2 left-1/2 z-[61] flex max-h-[min(92svh,720px)] w-[min(100%-1.5rem,26rem)] -translate-x-1/2 -translate-y-1/2 flex-col overflow-hidden rounded-[1.75rem] border border-[var(--ink-soft)]/10 bg-white shadow-[0_28px_80px_-36px_rgba(18,63,54,0.55)] outline-none",
+            "transition-all duration-200 data-[ending-style]:scale-[0.97] data-[ending-style]:opacity-0 data-[starting-style]:scale-[0.97] data-[starting-style]:opacity-0",
+          )}
+        >
+          <div className="relative border-b border-[var(--ink-soft)]/10 bg-[color-mix(in_oklab,var(--mist)_55%,white)] px-5 pt-5 pb-4">
+            <Dialog.Close
+              className="absolute top-3.5 right-3.5 flex size-9 items-center justify-center rounded-full text-[var(--ink-soft)] transition-colors hover:bg-black/5 hover:text-[var(--ink)]"
+              aria-label={tx(copy.authClose)}
+            >
+              <X className="size-4" aria-hidden />
+            </Dialog.Close>
+            <div className="flex items-center gap-3 pr-8">
+              <BrandMark size={44} />
+              <div>
+                <Dialog.Title className="font-[family-name:var(--font-display),serif] text-2xl text-[var(--jade-deep)]">
+                  {tx(mode === "login" ? copy.authTitle : copy.authRegisterTitle)}
+                </Dialog.Title>
+                <Dialog.Description className="mt-0.5 text-sm text-[var(--ink-soft)]">
+                  {tx(mode === "login" ? copy.authSupport : copy.authRegisterSupport)}
+                </Dialog.Description>
+              </div>
+            </div>
+
+            <div
+              className="mt-4 grid grid-cols-2 rounded-full bg-white/80 p-1 ring-1 ring-[var(--ink-soft)]/10"
+              role="tablist"
+              aria-label={tx(copy.authTabsLabel)}
+            >
+              {(["login", "register"] as const).map((tab) => (
+                <button
+                  key={tab}
+                  type="button"
+                  role="tab"
+                  aria-selected={mode === tab}
+                  className={cn(
+                    "rounded-full px-3 py-2 text-sm font-medium transition-colors",
+                    mode === tab
+                      ? "bg-[var(--jade-deep)] text-white shadow-sm"
+                      : "text-[var(--ink-soft)] hover:text-[var(--ink)]",
+                  )}
+                  onClick={() => {
+                    onModeChange(tab);
+                    setError(null);
+                  }}
+                >
+                  {tx(tab === "login" ? copy.authSignIn : copy.authRegister)}
+                </button>
+              ))}
+            </div>
+          </div>
+
+          <form
+            onSubmit={onSubmit}
+            className="flex min-h-0 flex-1 flex-col overflow-y-auto px-5 py-5"
+          >
+            <div className="space-y-3.5">
+              {mode === "register" ? (
+                <>
+                  <Field
+                    id="auth-name"
+                    label={tx(copy.authName)}
+                    value={name}
+                    onChange={setName}
+                    autoComplete="name"
+                    required
+                  />
+                  <Field
+                    id="auth-phone"
+                    label={tx(copy.authPhone)}
+                    hint={tx(copy.authPhoneHint)}
+                    type="tel"
+                    value={phone}
+                    onChange={setPhone}
+                    autoComplete="tel"
+                  />
+                </>
+              ) : null}
+
+              <Field
+                id="auth-email"
+                label={tx(copy.authEmail)}
+                type="email"
+                value={email}
+                onChange={setEmail}
+                autoComplete="email"
+                required
+              />
+
+              <PasswordField
+                id="auth-password"
+                label={tx(copy.authPassword)}
+                hint={mode === "register" ? tx(copy.authPasswordHint) : undefined}
+                value={password}
+                onChange={setPassword}
+                autoComplete={mode === "login" ? "current-password" : "new-password"}
+                show={showPassword}
+                onToggleShow={() => setShowPassword((v) => !v)}
+                showLabel={tx(copy.authShowPassword)}
+                hideLabel={tx(copy.authHidePassword)}
+                required
+                minLength={8}
+              />
+
+              {mode === "register" ? (
+                <>
+                  <PasswordField
+                    id="auth-confirm"
+                    label={tx(copy.authConfirmPassword)}
+                    value={confirmPassword}
+                    onChange={setConfirmPassword}
+                    autoComplete="new-password"
+                    show={showConfirm}
+                    onToggleShow={() => setShowConfirm((v) => !v)}
+                    showLabel={tx(copy.authShowPassword)}
+                    hideLabel={tx(copy.authHidePassword)}
+                    required
+                    minLength={8}
+                  />
+                  <label className="flex items-start gap-2.5 text-sm text-[var(--ink-soft)]">
+                    <input
+                      type="checkbox"
+                      checked={acceptedTerms}
+                      onChange={(event) => setAcceptedTerms(event.target.checked)}
+                      className="mt-1 size-4 rounded border-[var(--ink-soft)]/30 text-[var(--jade-deep)] accent-[var(--jade-deep)]"
+                    />
+                    <span>{tx(copy.authTerms)}</span>
+                  </label>
+                </>
+              ) : null}
+
+              {error ? (
+                <p className="rounded-xl bg-red-50 px-3 py-2 text-sm text-red-700" role="alert">
+                  {error}
+                </p>
+              ) : null}
+            </div>
+
+            <div className="mt-6 space-y-3">
+              <Button type="submit" className="w-full" disabled={pending}>
+                {pending ? <Loader2 className="size-4 animate-spin" aria-hidden /> : null}
+                {tx(mode === "login" ? copy.authSignIn : copy.authRegister)}
+              </Button>
+              <p className="text-center text-sm text-[var(--ink-soft)]">
+                {tx(mode === "login" ? copy.authNeedAccount : copy.authHaveAccount)}{" "}
+                <button
+                  type="button"
+                  className="font-medium text-[var(--jade-deep)] underline-offset-2 hover:underline"
+                  onClick={() =>
+                    onModeChange(mode === "login" ? "register" : "login")
+                  }
+                >
+                  {tx(
+                    mode === "login" ? copy.authSwitchRegister : copy.authSwitchSignIn,
+                  )}
+                </button>
+              </p>
+            </div>
+          </form>
+        </Dialog.Popup>
+      </Dialog.Portal>
+    </Dialog.Root>
+  );
+}
+
+function Field({
+  id,
+  label,
+  hint,
+  type = "text",
+  value,
+  onChange,
+  autoComplete,
+  required,
+}: {
+  id: string;
+  label: string;
+  hint?: string;
+  type?: string;
+  value: string;
+  onChange: (value: string) => void;
+  autoComplete?: string;
+  required?: boolean;
+}) {
+  return (
+    <div>
+      <Label htmlFor={id}>{label}</Label>
+      {hint ? <p className="mt-0.5 text-xs text-[var(--ink-soft)]">{hint}</p> : null}
+      <Input
+        id={id}
+        type={type}
+        value={value}
+        onChange={(event) => onChange(event.target.value)}
+        autoComplete={autoComplete}
+        required={required}
+        className="mt-1.5"
+      />
+    </div>
+  );
+}
+
+function PasswordField({
+  id,
+  label,
+  hint,
+  value,
+  onChange,
+  autoComplete,
+  show,
+  onToggleShow,
+  showLabel,
+  hideLabel,
+  required,
+  minLength,
+}: {
+  id: string;
+  label: string;
+  hint?: string;
+  value: string;
+  onChange: (value: string) => void;
+  autoComplete?: string;
+  show: boolean;
+  onToggleShow: () => void;
+  showLabel: string;
+  hideLabel: string;
+  required?: boolean;
+  minLength?: number;
+}) {
+  return (
+    <div>
+      <Label htmlFor={id}>{label}</Label>
+      {hint ? <p className="mt-0.5 text-xs text-[var(--ink-soft)]">{hint}</p> : null}
+      <div className="relative mt-1.5">
+        <Input
+          id={id}
+          type={show ? "text" : "password"}
+          value={value}
+          onChange={(event) => onChange(event.target.value)}
+          autoComplete={autoComplete}
+          required={required}
+          minLength={minLength}
+          className="pr-11"
+        />
+        <button
+          type="button"
+          className="absolute top-1/2 right-2.5 flex size-8 -translate-y-1/2 items-center justify-center rounded-full text-[var(--ink-soft)] hover:bg-black/5 hover:text-[var(--ink)]"
+          onClick={onToggleShow}
+          aria-label={show ? hideLabel : showLabel}
+        >
+          {show ? <EyeOff className="size-4" aria-hidden /> : <Eye className="size-4" aria-hidden />}
+        </button>
+      </div>
+    </div>
+  );
+}

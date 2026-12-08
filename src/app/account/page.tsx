@@ -1,7 +1,7 @@
 "use client";
 
-import Link from "next/link";
 import { FormEvent, useEffect, useState, useTransition } from "react";
+import { useAuthModal } from "@/components/auth-modal";
 import { FadeIn } from "@/components/fade-in";
 import { PageHero } from "@/components/page-hero";
 import { useLocale } from "@/components/locale-provider";
@@ -22,6 +22,7 @@ import type { GuestBooking, PointLedgerEntry, Redemption } from "@/lib/types";
 export default function AccountPage() {
   const { copy, tx } = useLocale();
   const { user, loading, logout, refresh } = useGuestSession();
+  const { openAuth } = useAuthModal();
   const { saved } = useSaved();
   const [bookings, setBookings] = useState<GuestBooking[]>([]);
   const [ledger, setLedger] = useState<PointLedgerEntry[]>([]);
@@ -73,12 +74,13 @@ export default function AccountPage() {
           <FadeIn>
             <div className="rounded-[1.75rem] border border-[var(--ink-soft)]/10 bg-white p-6 text-center shadow-[0_18px_50px_-28px_rgba(18,63,54,0.45)] sm:p-8">
               <p className="text-sm text-[var(--ink-soft)]">{tx(copy.authSupport)}</p>
-              <Link
-                href="/auth"
+              <button
+                type="button"
+                onClick={() => openAuth("login")}
                 className="mt-5 inline-flex h-10 items-center justify-center rounded-xl bg-[var(--jade)] px-4 text-sm font-medium text-white hover:bg-[var(--jade-deep)]"
               >
                 {tx(copy.navSignIn)}
-              </Link>
+              </button>
             </div>
           </FadeIn>
         </section>

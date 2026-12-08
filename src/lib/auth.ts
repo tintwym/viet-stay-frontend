@@ -70,12 +70,20 @@ export function useGuestSession() {
     return result.user;
   }, []);
 
-  const register = useCallback(async (name: string, email: string, password: string) => {
-    const result = await guestRegister({ name, email, password });
-    setGuestToken(result.token);
-    setUser(result.user);
-    return result.user;
-  }, []);
+  const register = useCallback(
+    async (name: string, email: string, password: string, phone?: string) => {
+      const result = await guestRegister({
+        name,
+        email,
+        password,
+        phone: phone || undefined,
+      });
+      setGuestToken(result.token);
+      setUser(result.user);
+      return result.user;
+    },
+    [],
+  );
 
   const logout = useCallback(async () => {
     try {

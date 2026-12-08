@@ -131,6 +131,7 @@ export function guestRegister(payload: {
   name: string;
   email: string;
   password: string;
+  phone?: string;
 }) {
   return request<{ ok: true; token: string; user: GuestProfile }>(
     "/api/auth/register",

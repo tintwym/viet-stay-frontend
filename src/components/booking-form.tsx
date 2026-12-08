@@ -4,6 +4,7 @@ import { useEffect, useMemo, useState, useTransition } from "react";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { CheckCircle2, MessageCircle, Phone } from "lucide-react";
+import { useAuthModal } from "@/components/auth-modal";
 import { DateRangeFields } from "@/components/date-range-fields";
 import { useLocale } from "@/components/locale-provider";
 import { Button } from "@/components/ui/button";
@@ -52,6 +53,7 @@ type FormState = {
 export function BookingForm() {
   const { locale, copy, tx } = useLocale();
   const { user } = useGuestSession();
+  const { openAuth } = useAuthModal();
   const searchParams = useSearchParams();
   const preset = searchParams.get("for") ?? "";
   const [pending, startTransition] = useTransition();
@@ -471,9 +473,13 @@ export function BookingForm() {
         </div>
       ) : (
         <p className="text-sm text-[var(--ink-soft)]">
-          <Link href="/auth" className="font-medium text-[var(--jade-deep)] underline-offset-2 hover:underline">
+          <button
+            type="button"
+            onClick={() => openAuth("login")}
+            className="font-medium text-[var(--jade-deep)] underline-offset-2 hover:underline"
+          >
             {tx(copy.navSignIn)}
-          </Link>{" "}
+          </button>{" "}
           {tx(copy.authSupport)}
         </p>
       )}

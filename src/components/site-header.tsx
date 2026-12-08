@@ -4,6 +4,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
 import { Heart, UserRound } from "lucide-react";
+import { useAuthModal } from "@/components/auth-modal";
 import { BrandMark } from "@/components/brand-mark";
 import { useHeaderSurface } from "@/components/header-surface";
 import { LanguageToggle } from "@/components/language-toggle";
@@ -16,6 +17,7 @@ export function SiteHeader() {
   const { copy, tx } = useLocale();
   const { saved } = useSaved();
   const { user } = useGuestSession();
+  const { openAuth } = useAuthModal();
   const { darkHero: pageDarkHero } = useHeaderSurface();
   const pathname = usePathname();
   const [scrolled, setScrolled] = useState(false);
@@ -135,22 +137,38 @@ export function SiteHeader() {
             );
           })}
           {renderSavedLink()}
-          <Link
-            href={user ? "/account" : "/auth"}
-            aria-label={tx(user ? copy.navAccount : copy.navSignIn)}
-            className={cn(
-              "relative ml-1 flex size-9 items-center justify-center rounded-full transition-colors",
-              solid
-                ? isActive("/account") || isActive("/auth")
-                  ? "bg-[var(--jade)]/15 text-[var(--jade-deep)]"
-                  : "text-[var(--ink-soft)] hover:bg-[var(--jade)]/10 hover:text-[var(--jade-deep)]"
-                : isActive("/account") || isActive("/auth")
-                  ? "bg-white/20 text-white"
+          {user ? (
+            <Link
+              href="/account"
+              aria-label={tx(copy.navAccount)}
+              className={cn(
+                "relative ml-1 flex size-9 items-center justify-center rounded-full transition-colors",
+                solid
+                  ? isActive("/account")
+                    ? "bg-[var(--jade)]/15 text-[var(--jade-deep)]"
+                    : "text-[var(--ink-soft)] hover:bg-[var(--jade)]/10 hover:text-[var(--jade-deep)]"
+                  : isActive("/account")
+                    ? "bg-white/20 text-white"
+                    : "text-white/85 hover:bg-white/10 hover:text-white",
+              )}
+            >
+              <UserRound className="size-[1.1rem]" aria-hidden />
+            </Link>
+          ) : (
+            <button
+              type="button"
+              aria-label={tx(copy.navSignIn)}
+              onClick={() => openAuth("login")}
+              className={cn(
+                "relative ml-1 flex size-9 items-center justify-center rounded-full transition-colors",
+                solid
+                  ? "text-[var(--ink-soft)] hover:bg-[var(--jade)]/10 hover:text-[var(--jade-deep)]"
                   : "text-white/85 hover:bg-white/10 hover:text-white",
-            )}
-          >
-            <UserRound className="size-[1.1rem]" aria-hidden />
-          </Link>
+              )}
+            >
+              <UserRound className="size-[1.1rem]" aria-hidden />
+            </button>
+          )}
           <LanguageToggle
             tone={solid ? "light" : "hero"}
             className="ml-1"
@@ -158,16 +176,30 @@ export function SiteHeader() {
         </nav>
 
         <div className="flex items-center gap-1 md:hidden">
-          <Link
-            href={user ? "/account" : "/auth"}
-            aria-label={tx(user ? copy.navAccount : copy.navSignIn)}
-            className={cn(
-              "flex size-9 items-center justify-center rounded-full",
-              solid ? "text-[var(--jade-deep)]" : "text-white",
-            )}
-          >
-            <UserRound className="size-[1.1rem]" aria-hidden />
-          </Link>
+          {user ? (
+            <Link
+              href="/account"
+              aria-label={tx(copy.navAccount)}
+              className={cn(
+                "flex size-9 items-center justify-center rounded-full",
+                solid ? "text-[var(--jade-deep)]" : "text-white",
+              )}
+            >
+              <UserRound className="size-[1.1rem]" aria-hidden />
+            </Link>
+          ) : (
+            <button
+              type="button"
+              aria-label={tx(copy.navSignIn)}
+              onClick={() => openAuth("login")}
+              className={cn(
+                "flex size-9 items-center justify-center rounded-full",
+                solid ? "text-[var(--jade-deep)]" : "text-white",
+              )}
+            >
+              <UserRound className="size-[1.1rem]" aria-hidden />
+            </button>
+          )}
           <LanguageToggle tone={solid ? "light" : "hero"} />
         </div>
       </div>
