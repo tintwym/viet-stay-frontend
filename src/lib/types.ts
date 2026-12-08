@@ -53,6 +53,27 @@ export type Homestay = {
   amenities: LocalizedString[];
   tags: string[];
   hostNotes: LocalizedString;
+  gettingHere?: LocalizedString | null;
+};
+
+export type PackageItem = {
+  kind: "tour" | "homestay" | string;
+  slug: string;
+};
+
+export type TravelPackage = {
+  slug: string;
+  title: LocalizedString;
+  region: LocalizedString;
+  summary: LocalizedString;
+  pullQuote: LocalizedString;
+  nightsHint: number;
+  daysHint: number;
+  priceFromUsd: number;
+  image: string;
+  imageAlt: LocalizedString;
+  items: PackageItem[];
+  highlights: LocalizedString[];
 };
 
 export type HomestaySearchParams = {
@@ -76,11 +97,13 @@ export type Review = {
   date: string;
   rating: number;
   text: LocalizedString;
+  /** `"sample"` for demo seed reviews from CatalogData; absent on legacy rows. */
+  source?: "sample" | string;
 };
 
 export type BookingTarget = {
   value: string;
-  kind: "tour" | "homestay";
+  kind: "tour" | "homestay" | "package";
   label: LocalizedString;
 };
 
@@ -88,7 +111,7 @@ export type BookingPayload = {
   name: string;
   email: string;
   phone?: string;
-  interest: "tour" | "homestay" | "both";
+  interest: "tour" | "homestay" | "both" | "package";
   selection?: string;
   checkIn: string;
   checkOut: string;
@@ -147,6 +170,26 @@ export type GuestBooking = {
   pointsAwarded: number | null;
   redemptionId: string | null;
   discountUsd: number | null;
+  hostItineraryNotes: string | null;
+  guestShareToken: string | null;
+};
+
+export type PublicGuestQuote = {
+  guestFirstName: string;
+  selectionLabel: string | null;
+  selection: string | null;
+  interest: string;
+  checkIn: string;
+  checkOut: string;
+  guests: number;
+  status: string;
+  hostItineraryNotes: string | null;
+  guestMessage: string | null;
+};
+
+export type ShareLink = {
+  token: string;
+  path: string;
 };
 
 export type TripPlanRequest = {
@@ -172,4 +215,11 @@ export type TripPlan = {
   disclaimer: LocalizedString;
   source: "gemini" | "sample";
   createdAt: string;
+  userId?: string | null;
+  shareToken?: string | null;
+  checkIn?: string | null;
+  checkOut?: string | null;
+  guests?: number | null;
+  interests?: string[] | null;
+  notes?: string | null;
 };

@@ -11,6 +11,7 @@ import {
   useTransition,
   type ReactNode,
 } from "react";
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { Dialog } from "@base-ui/react/dialog";
 import { Eye, EyeOff, Loader2, X } from "lucide-react";
@@ -369,6 +370,7 @@ function AuthModal({
                   <div>
                     <label className="flex items-start gap-2.5 text-sm text-[var(--ink-soft)]">
                       <input
+                        id="auth-terms"
                         type="checkbox"
                         checked={acceptedTerms}
                         onChange={(event) => {
@@ -376,12 +378,35 @@ function AuthModal({
                           clearFieldError("terms");
                         }}
                         aria-invalid={Boolean(fieldErrors.terms)}
+                        aria-describedby={fieldErrors.terms ? "auth-terms-error" : undefined}
                         className="mt-1 size-4 rounded border-[var(--ink-soft)]/30 text-[var(--jade-deep)] accent-[var(--jade-deep)]"
                       />
-                      <span>{tx(copy.authTerms)}</span>
+                      <span>
+                        {tx(copy.authTermsIntro)}
+                        <Link
+                          href="/terms"
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="font-medium text-[var(--jade-deep)] underline-offset-2 hover:underline"
+                          onClick={(event) => event.stopPropagation()}
+                        >
+                          {tx(copy.footerTerms)}
+                        </Link>
+                        {tx(copy.authTermsJoin)}
+                        <Link
+                          href="/privacy"
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="font-medium text-[var(--jade-deep)] underline-offset-2 hover:underline"
+                          onClick={(event) => event.stopPropagation()}
+                        >
+                          {tx(copy.footerPrivacy)}
+                        </Link>
+                        {tx(copy.authTermsEnd)}
+                      </span>
                     </label>
                     {fieldErrors.terms ? (
-                      <p className="av-field-error" role="alert">
+                      <p id="auth-terms-error" className="av-field-error" role="alert">
                         {fieldErrors.terms}
                       </p>
                     ) : null}
@@ -403,6 +428,7 @@ function AuthModal({
                 size="pill"
                 className="w-full"
                 disabled={pending}
+                aria-busy={pending}
               >
                 {pending ? <Loader2 className="size-4 animate-spin" aria-hidden /> : null}
                 {tx(mode === "login" ? copy.authSignIn : copy.authRegister)}

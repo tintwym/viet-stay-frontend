@@ -10,6 +10,9 @@ import type {
   Homestay,
   HomestaySearchParams,
   Tour,
+  TravelPackage,
+  PublicGuestQuote,
+  ShareLink,
   TripPlan,
   TripPlanRequest,
 } from "@/lib/types";
@@ -74,6 +77,14 @@ export function fetchTours() {
 
 export function fetchTour(slug: string) {
   return request<Tour>(`/api/tours/${slug}`);
+}
+
+export function fetchPackages() {
+  return request<TravelPackage[]>("/api/packages");
+}
+
+export function fetchPackage(slug: string) {
+  return request<TravelPackage>(`/api/packages/${slug}`);
 }
 
 export function fetchHomestays(params: HomestaySearchParams = {}) {
@@ -181,5 +192,38 @@ export function putSavedRemote(items: { kind: string; slug: string }[]) {
   return request<{ kind: string; slug: string }[]>("/api/me/saved", {
     method: "PUT",
     body: JSON.stringify({ items }),
+  });
+}
+
+export function fetchMyTripPlans() {
+  return request<TripPlan[]>("/api/me/trip-plans");
+}
+
+export function shareMyTripPlan(id: string) {
+  return request<ShareLink>(`/api/me/trip-plans/${encodeURIComponent(id)}/share`, {
+    method: "POST",
+    body: "{}",
+  });
+}
+
+export function fetchPublicTripPlan(token: string) {
+  return request<TripPlan>(`/api/share/plan/${encodeURIComponent(token)}`);
+}
+
+export function fetchPublicGuestQuote(token: string) {
+  return request<PublicGuestQuote>(`/api/share/quote/${encodeURIComponent(token)}`);
+}
+
+export function requestEmailVerification() {
+  return request<{ ok: true }>("/api/auth/verify-email/request", {
+    method: "POST",
+    body: "{}",
+  });
+}
+
+export function confirmEmailVerification(token: string) {
+  return request<{ ok: true; emailVerified: boolean }>("/api/auth/verify-email/confirm", {
+    method: "POST",
+    body: JSON.stringify({ token }),
   });
 }

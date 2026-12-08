@@ -17,6 +17,7 @@ export const ui = {
   navHome: { en: "Home", my: "ပင်မ" },
   navTours: { en: "Tours", my: "ခရီးစဉ်များ" },
   navHomestays: { en: "Stays", my: "တည်းခိုရာများ" },
+  navPackages: { en: "Packages", my: "ပက်ကေ့ချ်များ" },
   navBooking: { en: "Book inquiry", my: "ကြိုတင်မေးမြန်း" },
   navPlan: { en: "AI plan", my: "AI အစီအစဉ်" },
   language: { en: "Language", my: "ဘာသာစကား" },
@@ -160,6 +161,33 @@ export const ui = {
   formTypeTour: { en: "Tour", my: "ခရီးစဉ်" },
   formTypeHomestay: { en: "Da Nang stay", my: "ဒါနန်းတည်းခိုရာ" },
   formTypeBoth: { en: "Tour + stay", my: "ခရီးစဉ် + တည်းခိုရာ" },
+  formTypePackage: { en: "Package / combo", my: "ပက်ကေ့ချ် / ပေါင်းစပ်" },
+  formSectionTrip: { en: "Your trip", my: "သင့်ခရီး" },
+  formSectionContact: { en: "Contact", my: "ဆက်သွယ်ရန်" },
+  formSectionNotes: { en: "Notes", my: "မှတ်ချက်များ" },
+  packagesTitle: { en: "Coastal packages", my: "ကမ်းရိုးတန်း ပက်ကေ့ချ်များ" },
+  packagesSupport: {
+    en: "Stay + tour combos you can inquire about as one selection — we coordinate timing and transfers.",
+    my: "တစ်ခါတည်း ရွေးချယ်နိုင်သော တည်းခိုရာ + ခရီးစဉ် ပေါင်းစပ်ချက်များ — အချိန်ဇယားနှင့် ယာဉ်ပို့ဆောင်မှု စီစဉ်ပေးသည်။",
+  },
+  backToPackages: { en: "Back to packages", my: "ပက်ကေ့ချ်များသို့ ပြန်ရန်" },
+  bookThisPackage: { en: "Inquire about this package", my: "ဤပက်ကေ့ချ်ကို မေးမြန်းရန်" },
+  packageIncludes: { en: "What's included", my: "ပါဝင်သည်များ" },
+  packageCombo: { en: "Combo", my: "ပေါင်းစပ်" },
+  featuredPackages: { en: "Curated packages", my: "ရွေးချယ်ထားသော ပက်ကေ့ချ်များ" },
+  featuredPackagesSupport: {
+    en: "Editorial pairings across bay mist, heritage towns, and Da Nang home bases.",
+    my: "ပင်လယ်ကွေ့မြူ၊ အမွေအနှစ်မြို့များနှင့် ဒါနန်းအခြေစိုက် ပေါင်းစပ်ချက်များ။",
+  },
+  gettingHereTitle: { en: "Getting here", my: "ရောက်ရှိနည်း" },
+  gettingHereSupport: {
+    en: "Transfer tips from airport, train, or road — hosts can meet you when you share arrival time.",
+    my: "လေဆိပ်၊ ရထား သို့မဟုတ် လမ်းမှ ရောက်ရှိနည်း — ရောက်ချိန် ပို့ပေးပါက အိမ်ရှင်များ ဆုံဆည်းနိုင်သည်။",
+  },
+  hostVoice: { en: "Host voice", my: "အိမ်ရှင်သံ" },
+  editorialAtmosphere: { en: "Atmosphere", my: "လေထု" },
+  whatsappCta: { en: "Chat on WhatsApp", my: "WhatsApp တွင် စကားပြောရန်" },
+  emptyPackages: { en: "No packages listed yet.", my: "ပက်ကေ့ချ် မရှိသေးပါ။" },
   formSelection: { en: "Tour or stay", my: "ခရီးစဉ် သို့မဟုတ် တည်းခိုရာ" },
   formSelectionPlaceholder: { en: "Choose an option", my: "တစ်ခု ရွေးပါ" },
   formCheckIn: { en: "Check-in", my: "ဝင်ရက်" },
@@ -180,6 +208,27 @@ export const ui = {
   inquiryBadge: {
     en: "Free inquiry · no payment",
     my: "အခမဲ့မေးမြန်း · ငွေမချေရ",
+  },
+  trustAria: {
+    en: "How inquiries work",
+    my: "မေးမြန်းချက် လုပ်ငန်းစဉ်",
+  },
+  trustKicker: { en: "Before you send", my: "မပို့ခင်" },
+  trustReplyTime: {
+    en: "We usually reply within one business day (often sooner).",
+    my: "စာရင်းအင်း တစ်ရက်အတွင်း ပြန်ကြားပါမယ် (မကြာခဏ ပိုမြန်တတ်ပါတယ်)။",
+  },
+  trustNoCharge: {
+    en: "This form is a free inquiry — nothing is charged when you submit.",
+    my: "ဤပုံစာသည် အခမဲ့မေးမြန်းချက်သာ — ပို့လိုက်သည်နှင့် ငွေမကောက်ခံပါ။",
+  },
+  trustHumanHost: {
+    en: "A human coordinator or host reviews your dates and answers by email.",
+    my: "သင့်ရက်များကို လူသားညှိနှိုင်းသူ သို့မဟုတ် အိမ်ရှင် ပြန်လည်သုံးသပ်ပြီး အီးမေးလ်ဖြင့် အကြောင်းပြန်ပါမယ်။",
+  },
+  trustWhatsApp: {
+    en: "Prefer chat? Message us on WhatsApp",
+    my: "စာပို့ချင်ပါသလား? WhatsApp တွင် ဆက်သွယ်ပါ",
   },
   estTotal: { en: "Est. total", my: "ခန့်မှန်း စုစုပေါင်း" },
   addDatesHint: {
@@ -237,6 +286,7 @@ export const ui = {
     my: "ထွက်ရက်သည် ဝင်ရက်ထက် နောက်ကျရပါမယ်။",
   },
   retry: { en: "Try again", my: "ပြန်ကြိုးစားရန်" },
+  loadStatus: { en: "Loading…", my: "ဖွင့်နေပါသည်…" },
   loadErrorTitle: {
     en: "Something went wrong",
     my: "တစ်ခုခု မှားယွင်းနေပါတယ်",
@@ -296,6 +346,93 @@ export const ui = {
     en: "All rights reserved.",
     my: "မူပိုင်ခွင့်အားလုံး လက်ဝယ်ရှိသည်။",
   },
+  footerTerms: { en: "Terms of service", my: "ဝန်ဆောင်မှု စည်းကမ်းများ" },
+  footerPrivacy: { en: "Privacy policy", my: "ကိုယ်ရေးအချက်အလက် မူဝါဒ" },
+  legalUpdated: {
+    en: "Last updated December 2025. We post changes on this page.",
+    my: "နောက်ဆုံး ပြင်ဆင်ချက် — ဒီဇင်ဘာ ၂၀၂၅။ ပြောင်းလဲမှုများကို ဤစာမျက်နှာတွင် ဖြန့်ဖြူးပါမယ်။",
+  },
+  termsTitle: { en: "Guest terms", my: "ဧည့်သည် စည်းကမ်းများ" },
+  termsSupport: {
+    en: "A plain guide for using An Việt — inquiries, accounts, and An Points — without payment on the site.",
+    my: "An Việt အသုံးပြုရေး ရှင်းလင်းချက် — မေးမြန်းမှု၊ အကောင့်နှင့် An Points။ ဒီဆိုက်မှာ ငွေမချေရသေးပါ။",
+  },
+  termsSecPurposeTitle: { en: "What An Việt is", my: "An Việt ဘာလဲ" },
+  termsSecPurposeBody: {
+    en: "An Việt helps you explore Vietnam tours and Da Nang stays with clear day plans and a simple inquiry flow. We are a planning and coordination service for guests — not an online checkout or payment processor.\n\nListings, prices shown on the site, and sample itineraries are guides. Your trip is confirmed only after we (and hosts or operators, when involved) agree on dates, availability, and next steps by email or message.",
+    my: "An Việt သည် ဗီယက်နမ်ခရီးစဉ်များနှင့် ဒါနန်းတည်းခိုရာများကို ရှင်းလင်းတဲ့ နေ့စဉ်အစီအစဉ်နှင့် လွယ်ကူတဲ့ မေးမြန်းမှုလုပ်ငန်းစဉ်ဖြင့် ရှာဖွေကြည့်ရှုနိုင်စေပါသည်။ ဧည့်သည်များအတွက် စီစဉ်/ညှိနှိုင်းဝန်ဆောင်မှု ဖြစ်ပြီး အွန်လိုင်းငွေချေစနစ် မဟုတ်ပါ။\n\nဆိုက်ပေါ်ရှိ စာရင်းများ၊ ဈေးနှုန်းများနှင့် နမူနာအစီအစဉ်များသည် လမ်းညွှန်များသာ ဖြစ်သည်။ ခရီးသည် အီးမေးလ် သို့မဟုတ် မက်ဆေ့ချ်ဖြင့် ရက်များ၊ ရရှိနိုင်မှုနှင့် နောက်အဆင့်များကို သဘောတူပြီးမှ အတည်ဖြစ်ပါသည်။",
+  },
+  termsSecInquiryTitle: { en: "Booking inquiries", my: "ကြိုတင်မေးမြန်းခြင်း" },
+  termsSecInquiryBody: {
+    en: "Sending an inquiry is free. You share dates, guest count, and notes; we reply with availability, options, and how to proceed — usually within one business day.\n\nNo card or wallet payment runs on anviet.travel today. If a deposit or payment is needed later, we will explain it clearly on channels you already use with us (email, phone, WhatsApp, or Telegram). You are not obliged to book after an inquiry.",
+    my: "မေးမြန်းချက် ပို့ခြင်းသည် အခမဲ့ ဖြစ်သည်။ ရက်၊ ဧည့်သည်အရေအတွက်နှင့် မှတ်ချက်များ ပေးပါ; ရရှိနိုင်မှု၊ ရွေးချယ်စရာများနှင့် ဆက်လက်အဆင့်များကို — ပုံမှန် တစ်ရက်အတွင်း — ပြန်ကြားပါမယ်။\n\nယနေ့ anviet.travel တွင် ကတ်/ပိုက်ဆံအိတ်ဖြင့် ငွေချေခြင်း မရှိသေးပါ။ နောက်ပိုင်း အကြေးငွေ သို့မဟုတ် ငွေချေဖို့ လိုပါက အီးမေးလ်၊ ဖုန်း၊ WhatsApp သို့မဟုတ် Telegram ဖြင့် ရှင်းပြပါမယ်။ မေးမြန်းပြီး မမှာယူခြင်း ရွေးချယ်ခွင့်ရှိပါသည်။",
+  },
+  termsSecAccountTitle: { en: "Your guest account", my: "သင့်ဧည့်သည် အကောင့်" },
+  termsSecAccountBody: {
+    en: "An optional account lets you save stays and tours, see inquiry history, and track An Points. Please use accurate contact details so we and hosts can reach you.\n\nKeep your password private. You are responsible for activity under your account. Tell us promptly if you think someone else has access.",
+    my: "ရွေးချယ်နိုင်သော အကောင့်ဖြင့် တည်းခိုရာ/ခရီးစဉ်များ သိမ်းခြင်း၊ မေးမြန်းမှတ်တမ်းကြည့်ခြင်းနှင့် An Points ခြေရာခံခြင်း လုပ်နိုင်သည်။ ဆက်သွယ်နိုင်ရန် မှန်ကန်သော အချက်အလက် ထည့်ပါ။\n\nစကားဝှက်ကို လျှို့ဝှက်ထားပါ။ အကောင့်အောက်ရှိ လုပ်ဆောင်ချက်များအတွက် သင့်တာဝန် ဖြစ်သည်။ အခြားသူ ဝင်သုံးနေပုံရပါက အမြန် အသိပေးပါ။",
+  },
+  termsSecPointsTitle: { en: "An Points loyalty", my: "An Points အကျိုးခံစားခွင့်" },
+  termsSecPointsBody: {
+    en: "An Points are a thank-you for confirmed trips arranged through An Việt. Earning and redemption rules may change; we show balances and activity in your account.\n\nPoints are not cash, cannot be sold, and redemption for discounts requires enough balance and host approval where a stay is involved. We may adjust or reverse points for cancelled trips, errors, or misuse.",
+    my: "An Points သည် An Việt မှတဆင့် အတည်ပြုခရီးများအတွက် ကျေးဇူးတင်အဖြစ် ပေးသည်။ ရမှု/လဲမှု စည်းမျဉ်းများ ပြောင်းနိုင်ပြီး လက်ကျန်နှင့် လှုပ်ရှားမှုကို အကောင့်တွင် ပြပါမယ်။\n\nPoints သည် ငွေသား မဟုတ်ဘဲ ရောင်းချ၍ မရပါ; လျှော့ဈေးအတွက် လဲရန် လက်ကျန်လုံလောက်ရပြီး တည်းခိုရာဆိုင်ရာတွင် အိမ်ရှင် အတည်ပြုချက် လိုသည်။ ခရီးပယ်၊ မှားယွင်းမှု သို့မဟုတ် အလွဲသုံးစားမှုတွင် ပွိုင့်များ ပြင်ဆင်နိုင် သို့မဟုတ် ပယ်ဖျက်နိုင်သည်။",
+  },
+  termsSecConductTitle: { en: "Respectful use", my: "လေးစားမှု ရှိစွာ သုံးစွဲခြင်း" },
+  termsSecConductBody: {
+    en: "Use the site honestly: no fake inquiries, scraping that harms the service, or attempts to break security. Be courteous with our team and with hosts when we connect you.\n\nPhotos and copy on An Việt belong to us or our partners. Please do not reuse them for commercial offers without permission.",
+    my: "ဆိုက်ကို မှန်ကန်စွာ သုံးပါ — အတုမေးမြန်းမှု၊ ဝန်ဆောင်မှုထိခိုက်မည့် scraping၊ လုံခြုံရေး ဖောက်ပြန်မှု မလုပ်ပါ။ အဖွဲ့နှင့် အိမ်ရှင်များကို ချိတ်ဆက်ပေးသောအခါ လေးစားမှုရှိပါ။\n\nAn Việt ပေါ်ရှိ ဓာတ်ပုံများနှင့် စာသားများသည် ကျွန်ုပ်တို့ သို့မဟုတ် ပါတနာ၏ ပိုင်ဆိုင်မှုဖြစ်သည်။ ခွင့်ပြုချက်မရှိဘဲ စီးပွားရေး ပြန်အသုံးချခြင်း မလုပ်ပါ။",
+  },
+  termsSecChangesTitle: { en: "Updates and contact", my: "ပြောင်းလဲမှုနှင့် ဆက်သွယ်ရန်" },
+  termsSecChangesBody: {
+    en: "We may update these guest terms as the product evolves. The current version always lives on this page.\n\nQuestions about inquiries, accounts, or points: hello@anviet.travel or the contact details in the site footer. We are happy to clarify in plain language.",
+    my: "ထုတ်ကုန် တိုးတက်လာသည့်အတိုင်း ဧည့်သည် စည်းကမ်းများကို ပြင်ဆင်နိုင်သည်။ လက်ရှိဗားရှင်းကို ဤစာမျက်နှာတွင် ထားပါမယ်။\n\nမေးမြန်းမှု၊ အကောင့် သို့မဟုတ် points အကြောင်း မေးခွန်းများ — hello@anviet.travel သို့မဟုတ် ဆိုက်အောက်ခြေ ဆက်သွယ်ရန် အချက်အလက်များ။ ရိုးရှင်းသော ဘာသာဖြင့်ရှင်းပြပေးပါမယ်။",
+  },
+  privacyTitle: { en: "Privacy policy", my: "ကိုယ်ရေးအချက်အလက် မူဝါဒ" },
+  privacySupport: {
+    en: "How we handle information when you browse, inquire, or sign in — kept straightforward, like a misty morning on the bay.",
+    my: "ကြည့်ရှု၊ မေးမြန်း သို့မဟုတ် ဝင်သုံးသောအခါ အချက်အလက် ကိုင်တွယ်ပုံ — ကမ်းခြေမနက်ခင်းလို ရိုးရှင်းစွာ။",
+  },
+  privacySecOverviewTitle: { en: "Overview", my: "အနှစ်ချုပ်" },
+  privacySecOverviewBody: {
+    en: "An Việt (“we”) runs anviet.travel for guests planning Vietnam travel, mainly tours and Da Nang stays. This policy describes what we collect, why, and your choices.\n\nWe do not sell your personal information. We collect only what we need to answer inquiries, run accounts and An Points, and improve the site.",
+    my: "An Việt (“ကျွန်ုပ်တို့”) သည် ဗီယက်နမ်ခရီးစဉ် အဓိက ခရီးစဉ်နှင့် ဒါနန်းတည်းခိုရာများအတွက် anviet.travel ကို လုပ်ဆောင်သည်။ ဤမူဝါဒသည် မည်သို့ စုဆောင်း၊ အဘယ်ကြောင့် နှင့် သင့်ရွေးချယ်မှုများကို ဖော်ပြသည်။\n\nကိုယ်ရေးအချက်အလက်ကို ရောင်းချခြင်း မရှိပါ။ မေးမြန်းမှုကို ဖြေကြား၊ အကောင့်/An Points လုပ်ဆောင်ခြင်းနှင့် ဆိုက် တိုးတက်ရေးအတွက် လိုအပ်သလောက်သာ စုဆောင်းပါသည်။",
+  },
+  privacySecCollectTitle: { en: "Information we collect", my: "စုဆောင်းသော အချက်အလက်" },
+  privacySecCollectBody: {
+    en: "Inquiry forms: name, email, optional phone, travel dates, guest count, tour or stay interest, and notes you write.\n\nAccount: name, email, optional phone, password (stored hashed — we never see the plain text), saved listings, inquiry history, and An Points balance and ledger.\n\nTechnical: basic logs (browser type, pages viewed, general region) to keep the site reliable and secure.",
+    my: "မေးမြန်းဖောင် — အမည်၊ အီးမေးလ်၊ မဖြည့်လည်းရ ဖုန်း၊ ခရီးရက်၊ ဧည့်သည်အရေအတွက်၊ စိတ်ဝင်စားသော ခရီး/တည်းခိုရာနှင့် သင် ရေးသားသော မှတ်ချက်များ။\n\nအကောင့် — အမည်၊ အီးမေးလ်၊ မဖြည့်လည်းရ ဖုန်း၊ စကားဝှက် (hash သိမ်းသည် — စာသားအဖြစ် မမြင်ပါ)၊ သိမ်းထားသည်များ၊ မေးမြန်းမှတ်တမ်း၊ An Points လက်ကျန်နှင့် လှုပ်ရှားမှု။\n\nနည်းပညာ — ဆိုက် ယုံကြည်စိတ်ချရေးနှင့် လုံခြုံရေးအတွက် အခြေခံ လော့ဂ်များ (ဘရောင်ဇာ၊ ကြည့်ရှုသည့်စာမျက်နှာ၊ အထွေထွေ ဒေသ)။",
+  },
+  privacySecUseTitle: { en: "How we use it", my: "အသုံးပြုပုံ" },
+  privacySecUseBody: {
+    en: "To respond to your inquiries and coordinate with hosts or operators when needed.\n\nTo operate your account: authentication, saved items sync, points accrual and redemption requests.\n\nTo improve content and fix issues — for example, understanding which pages are helpful or where errors occur.\n\nWe do not use your data for unrelated third-party advertising on this site.",
+    my: "မေးမြန်းမှုများကို ဖြေကြားရန်နှင့် လိုအပ်ပါက အိမ်ရှင်/သယ်ယူပို့ဆောင်သူနှင့် ညှိရန်။\n\nအကောင့် လုပ်ဆောင်ရန် — လက်မှတ်ဝင်ခြင်း၊ သိမ်းထားသည်များ sync၊ points ရရှိမှုနှင့် လဲလှယ်တောင်းဆိုမှု။\n\nအကြောင်းအရာမွမ်းမံရန်နှင့် ပြဿနာပြင်ရန် — ဘယ်စာမျက်နှာ အသုံးဝင်သလဲ သို့မဟုတ် ဘယ်မှာ မှားယွင်းသလဲ သိရန်။\n\nဤဆိုက်တွင် မဆိုင်သော တတိယပါတီ ကြော်ငြာများအတွက် ဒေတာ မသုံးပါ။",
+  },
+  privacySecCookiesTitle: { en: "Cookies and session", my: "Cookies နှင့် session" },
+  privacySecCookiesBody: {
+    en: "Language: we store your EN / မြန်မာ choice in a cookie (anviet-locale) so pages load in your preferred language.\n\nSign-in: when you create an account, a session cookie or similar token keeps you logged in until you sign out or it expires.\n\nWe do not use cookies for cross-site ad tracking on anviet.travel. You can clear cookies in your browser; you may need to set language again or sign in again afterward.",
+    my: "ဘာသာစကား — EN / မြန်မာ ရွေးချယ်မှုကို cookie (anviet-locale) တွင် သိမ်းပြီး ကြိုက်နှစ်သက်သော ဘာသာဖြင့် စာမျက်နှာ ဖွင့်ပေးသည်။\n\nဝင်ရန် — အကောင့်ဖွင့်လျှင် session cookie သို့မဟုတ် token ဖြင့် ထွက်မချင်း ဝင်ထားသည်။\n\nanviet.travel တွင် တခြားဆိုက်များသို့ ကြော်ငြာ ခြေရာခံခြင်း မသုံးပါ။ ဘရောင်ဇာတွင် cookie ရှင်းနိုင်သည်; နောက်ပိုင်း ဘာသာ ပြန်ရွေးရန် သို့မဟုတ် ပြန်ဝင်ရန် လိုနိုင်သည်။",
+  },
+  privacySecShareTitle: { en: "Sharing and retention", my: "မျှဝေခြင်းနှင့် သိမ်းဆည်းခြင်း" },
+  privacySecShareBody: {
+    en: "We share inquiry details with hosts, guides, or partners only when needed to answer your request or arrange a trip you asked for.\n\nWe use trusted infrastructure providers (hosting, email) who process data on our instructions and under appropriate safeguards.\n\nWe keep inquiry and account records as long as needed for trips, points, legal obligations, and reasonable business records, then delete or anonymize when no longer required.",
+    my: "မေးမြန်းချက် အသေးစိတ်ကို အိမ်ရှင်၊ လမ်းညွှန် သို့မဟုတ် ပါတနာထံ သင့်တောင်းဆိုချက်ကို ဖြေရန် သို့မဟုတ် တောင်းဆိုခရီးစီစဉ်ရန် လိုမှသာ မျှဝေသည်။\n\nယုံကြည်ရသော hosting၊ အီးမေးလ် စသည့် ပေးသွင်းသူများကို ညွှန်ကြားချက်အရ သင့်လျော်စွာ ကိုင်တွယ်ခိုင်းသည်။\n\nခရီး၊ points၊ ဥပဒေတာဝန်နှင့် ရုံးလုပ်ငန်းမှတ်တမ်းအတွက် လိုသလောက် သိမ်းပြီး မလိုတော့လျှင် ဖျက်သည် သို့မဟုတ် အမည်မသိ ဖြစ်အောင် လုပ်သည်။",
+  },
+  privacySecChoicesTitle: { en: "Your choices", my: "သင့်ရွေးချယ်မှု" },
+  privacySecChoicesBody: {
+    en: "You can browse without an account. Inquiries require contact details so we can reply.\n\nUpdate profile fields in your account when signed in. Sign out on shared devices.\n\nAsk us to correct or delete information where applicable — we will respond within a reasonable time. Some records we must keep for confirmed bookings or points disputes.",
+    my: "အကောင့်မဖွင့်ဘဲ ကြည့်ရှုနိုင်သည်။ ဖြေကြားရန် ဆက်သွယ်ရန် အချက်အလက် လိုသည်။\n\nဝင်ထားစဉ် အကောင့်တွင် ပြင်ဆင်နိုင်သည်။ မျှဝေစက်ပစ္စည်းတွင် ထွက်ပါ။\n\nသက်ဆိုင်ပါက အချက်အလက် ပြင်ဆင်/ဖျက်ရန် တောင်းဆိုနိုင်သည် — သင့်လျော်သော အချိန်အတွင်း ပြန်ကြားပါမယ်။ အတည်ပြုမှာယူမှု သို့မဟုတ် points အငြင်းပွားမှုအတွက် တချို့မှတ်တမ်း ထားရနိုင်သည်။",
+  },
+  privacySecContactTitle: { en: "Contact", my: "ဆက်သွယ်ရန်" },
+  privacySecContactBody: {
+    en: "Privacy questions or requests: hello@anviet.travel. Include the email you used on An Việt so we can find your records.\n\nOffice hours and other channels are listed in the site footer. We treat privacy questions with the same care as travel inquiries.",
+    my: "ကိုယ်ရေးအချက်အလက် မေးခွန်း သို့မဟုတ် တောင်းဆိုချက် — hello@anviet.travel။ မှတ်တမ်းရှာရန် An Việt တွင် သုံးသော အီးမေးလ် ထည့်ပေးပါ။\n\nရုံးချိန်နှင့် အခြားလမ်းကြောင်းများကို ဆိုက် အောက်ခြေတွင် တွေ့နိုင်သည်။ ခရီးမေးမြန်းမှုကဲ့သို့ ကိုယ်ရေးမေးခွန်းများကိုလည်း ဂရုစိုက်ကြည့်ပါမယ်။",
+  },
+  authTermsIntro: {
+    en: "I agree to be contacted about my inquiries and accept An Việt’s ",
+    my: "မေးမြန်းမှုများအတွက် ဆက်သွယ်ခွင့်နှင့် An Việt ၏ ",
+  },
+  authTermsJoin: { en: " and ", my: " နှင့် " },
+  authTermsEnd: { en: ".", my: " ကို သဘောတူပါသည်။" },
   howItWorks: { en: "How it works", my: "အလုပ်လုပ်ပုံ" },
   step1Title: {
     en: "Pick a tour or Da Nang stay",
@@ -344,7 +481,7 @@ export const ui = {
   prevMonth: { en: "Previous month", my: "ယခင်လ" },
   nextMonth: { en: "Next month", my: "နောက်လ" },
 
-  reviewsTitle: { en: "Guest reviews", my: "ဧည့်သည် သုံးသပ်ချက်များ" },
+  reviewsTitle: { en: "Example guest stories", my: "ဧည့်သည် နမူနာများ" },
   reviewsShowing: { en: "Showing", my: "ပြသထားသည်" },
   reviewsOf: { en: "of", my: "/" },
   reviewsLabel: { en: "reviews", my: "သုံးသပ်ချက်" },
@@ -377,11 +514,64 @@ export const ui = {
     en: "No inquiries yet. Book a stay or tour to start earning points.",
     my: "မေးမြန်းမှု မရှိသေးပါ။ Points ရရန် တည်းခို/ခရီး မေးမြန်းပါ။",
   },
+  accountTripHub: { en: "Trip hub", my: "ခရီးစဉ် စင်တာ" },
+  accountSavedPlans: { en: "Saved AI plans", my: "သိမ်းထား AI အစီအစဉ်" },
+  accountEmptyPlans: {
+    en: "No saved plans yet. Build one on the AI planner while signed in.",
+    my: "သိမ်းထား အစီအစဉ် မရှိသေးပါ။ ဝင်ထားပြီး AI အစီအစဉ်ရေးကိရိယာမှ ဖန်တီးပါ။",
+  },
+  accountHostNotes: { en: "Host itinerary notes", my: "အိမ်ရှင် ခရီးမှတ်ချက်" },
+  accountStatusNew: { en: "New", my: "အသစ်" },
+  accountStatusReplied: { en: "Replied", my: "ပြန်ကြား" },
+  accountStatusConfirmed: { en: "Confirmed", my: "အတည်ပြု" },
+  accountStatusClosed: { en: "Closed", my: "ပိတ်ထား" },
+  accountSharePlan: { en: "Copy share link", my: "မျှဝေလင့်ခ် ကူးရန်" },
+  accountShareCopied: { en: "Link copied", my: "လင့်ခ် ကူးပြီး" },
+  accountOpenPlan: { en: "Open plan", my: "အစီအစဉ် ဖွင့်" },
+  accountVerifyEmail: { en: "Verify email", my: "အီးမေးလ် အတည်ပြု" },
+  accountVerifySent: {
+    en: "Verification email sent — check your inbox.",
+    my: "အတည်ပြု အီးမေးလ် ပို့ပြီး — စာတိုက်သေဘူးကို ကြည့်ပါ။",
+  },
+  accountVerified: { en: "Email verified", my: "အီးမေးလ် အတည်ပြုပြီး" },
+  accountVerifyPending: {
+    en: "Email not verified yet.",
+    my: "အီးမေးလ် အတည်မပြုရသေး။",
+  },
+  sharePlanTitle: { en: "Shared trip plan", my: "မျှဝေထား ခရီးစဉ်" },
+  shareQuoteTitle: { en: "Your trip quote", my: "သင်၏ ခရီးစဉ် စာရင်း" },
+  shareQuoteFor: { en: "Prepared for", my: "အတွက် ပြင်ဆင်" },
+  shareQuoteGuestNote: { en: "Your note", my: "သင့်မှတ်ချက်" },
+  accountShareFailed: {
+    en: "Could not create link",
+    my: "လင့်ခ် မဖန်တီးနိုင်ပါ",
+  },
+  accountVerifyFailed: {
+    en: "Could not verify email",
+    my: "အီးမေးလ် အတည်မပြုနိုင်ပါ",
+  },
+  accountEmailFailed: {
+    en: "Could not send email",
+    my: "အီးမေးလ် မပို့နိုင်ပါ",
+  },
+  accountRedeemFailed: {
+    en: "Could not redeem",
+    my: "လဲယူမှု မအောင်မြင်ပါ",
+  },
+  accountNoteLabel: { en: "Note", my: "မှတ်ချက်" },
+  accountRedeemLedgerPrefix: { en: "Redeem", my: "လဲယူမှု" },
+  accountRedeemLedgerPts: { en: "pts", my: "ပွိုင့်" },
+  planShareSignIn: {
+    en: "Sign in to save and share plans.",
+    my: "အစီအစဉ်များ သိမ်းရန် နှင့် မျှဝေရန် ဝင်ပါ။",
+  },
+  telegramCta: { en: "Telegram", my: "Telegram" },
+  footerWhatsAppLabel: { en: "WhatsApp", my: "WhatsApp" },
   authTitle: { en: "Welcome back", my: "ပြန်လည်ကြိုဆိုပါတယ်" },
   authRegisterTitle: { en: "Create account", my: "အကောင့်ဖွင့်ရန်" },
   authSupport: {
     en: "Sign in to sync saved stays and earn An Points on confirmed trips.",
-    my: "သိမ်းထားသည်များ ချိတ်ဆက်ရန်နှင့် confirmed ခရီးများအတွက် An Points ရရန် ဝင်ပါ။",
+    my: "သိမ်းထားသည်များ ချိတ်ဆက်ရန်နှင့် အတည်ပြုခရီးများအတွက် An Points ရရန် ဝင်ပါ။",
   },
   authRegisterSupport: {
     en: "Tell us a little about you — we’ll keep stays, points, and bookings in one place.",
@@ -403,10 +593,6 @@ export const ui = {
   authPasswordMismatch: {
     en: "Passwords do not match.",
     my: "စကားဝှက်များ မတူပါ။",
-  },
-  authTerms: {
-    en: "I agree to be contacted about my inquiries and to An Việt’s guest terms.",
-    my: "မေးမြန်းမှုများအတွက် ဆက်သွယ်ခြင်းနှင့် An Việt ဧည့်သည် စည်းကမ်းများကို သဘောတူပါသည်။",
   },
   authTermsRequired: {
     en: "Please accept the terms to create an account.",

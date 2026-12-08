@@ -5,8 +5,9 @@ import { useLocale } from "@/components/locale-provider";
 import { Button } from "@/components/ui/button";
 
 export function LoadingBlock() {
+  const { copy, tx } = useLocale();
   return (
-    <div className="mt-8" role="status" aria-live="polite">
+    <div className="mt-8" role="status" aria-live="polite" aria-busy="true">
       <div className="mb-6 flex flex-col items-center justify-center gap-3 py-6">
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img
@@ -16,7 +17,7 @@ export function LoadingBlock() {
           height={48}
           className="animate-brand-pulse object-contain opacity-90"
         />
-        <p className="text-sm text-[var(--ink-soft)]">Loading…</p>
+        <p className="text-sm text-[var(--ink-soft)]">{tx(copy.loadStatus)}</p>
       </div>
       <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3" aria-hidden>
         {Array.from({ length: 3 }).map((_, index) => (

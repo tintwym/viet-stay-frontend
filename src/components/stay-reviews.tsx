@@ -13,16 +13,13 @@ function formatMonth(value: string, locale: "en" | "my") {
   }).format(new Date(year, month - 1, 1));
 }
 
-export function StayReviews({
-  rating,
-  reviewCount,
-  reviews,
-}: {
-  rating: number;
-  reviewCount: number;
-  reviews: Review[] | null;
-}) {
+export function StayReviews({ reviews }: { reviews: Review[] | null }) {
   const { locale, copy, tx } = useLocale();
+
+  const showSampleNote =
+    reviews != null &&
+    reviews.length > 0 &&
+    reviews.every((review) => !review.source || review.source === "sample");
 
   return (
     <section
@@ -31,20 +28,13 @@ export function StayReviews({
     >
       <h2
         id="reviews-title"
-        className="flex flex-wrap items-center gap-x-3 gap-y-1 font-[family-name:var(--font-display),family-name:var(--font-myanmar)] text-3xl text-[var(--ink)]"
+        className="font-[family-name:var(--font-display),family-name:var(--font-myanmar)] text-3xl text-[var(--ink)]"
       >
-        <span className="inline-flex items-center gap-2">
-          <Star className="size-6 fill-[var(--lantern)] text-[var(--lantern)]" aria-hidden />
-          {rating.toFixed(2)}
-        </span>
-        <span className="text-[var(--ink-soft)]" aria-hidden>
-          ·
-        </span>
-        <span>
-          {reviewCount} {tx(copy.reviews)}
-        </span>
+        {tx(copy.reviewsTitle)}
       </h2>
-      <p className="mt-2 text-sm text-[var(--ink-soft)]">{tx(copy.reviewsSampleNote)}</p>
+      {showSampleNote ? (
+        <p className="mt-2 text-sm text-[var(--ink-soft)]">{tx(copy.reviewsSampleNote)}</p>
+      ) : null}
 
       {reviews === null ? (
         <div className="mt-6 grid gap-4 md:grid-cols-2" aria-hidden>
@@ -95,12 +85,6 @@ export function StayReviews({
               </li>
             ))}
           </ul>
-          {reviewCount > reviews.length ? (
-            <p className="mt-4 text-xs text-[var(--ink-soft)]">
-              {tx(copy.reviewsShowing)} {reviews.length} {tx(copy.reviewsOf)} {reviewCount}{" "}
-              {tx(copy.reviewsLabel)}
-            </p>
-          ) : null}
         </>
       ) : null}
     </section>

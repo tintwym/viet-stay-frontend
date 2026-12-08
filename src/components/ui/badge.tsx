@@ -18,6 +18,8 @@ const badgeVariants = cva(
         ghost:
           "hover:bg-muted hover:text-muted-foreground dark:hover:bg-muted/50",
         link: "text-primary underline-offset-4 hover:underline",
+        brand:
+          "border-[color-mix(in_oklab,var(--jade)_22%,transparent)] bg-[var(--mist)] text-[var(--jade-deep)]",
       },
     },
     defaultVariants: {

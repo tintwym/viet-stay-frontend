@@ -2,7 +2,6 @@
 
 import Image from "next/image";
 import Link from "next/link";
-import { Star } from "lucide-react";
 import { useLocale } from "@/components/locale-provider";
 import { SaveButton } from "@/components/save-button";
 import type { UiKey } from "@/lib/i18n";
@@ -61,24 +60,17 @@ export function HomestayCard({
           ) : null}
         </div>
         <div className="mt-3 px-0.5">
-          <div className="flex items-start justify-between gap-3">
-            <div className="min-w-0">
-              <p className="text-xs tracking-wide text-[var(--lagoon)] uppercase">
-                {tx(stay.neighborhood)}
-                <span className="text-[var(--ink-soft)]">
-                  {" "}
-                  · {tx(stay.city)}
-                </span>
-              </p>
-              <h3 className="mt-1 font-[family-name:var(--font-display),family-name:var(--font-myanmar)] text-xl leading-tight text-[var(--ink)]">
-                {tx(stay.title)}
-              </h3>
-            </div>
-            <p className="inline-flex shrink-0 items-center gap-1 text-sm text-[var(--ink)]">
-              <Star className="size-3.5 fill-[var(--lantern)] text-[var(--lantern)]" aria-hidden />
-              <span className="font-medium">{stay.rating.toFixed(2)}</span>
-              <span className="text-[var(--ink-soft)]">({stay.reviewCount})</span>
+          <div>
+            <p className="text-xs tracking-wide text-[var(--lagoon)] uppercase">
+              {tx(stay.neighborhood)}
+              <span className="text-[var(--ink-soft)]">
+                {" "}
+                · {tx(stay.city)}
+              </span>
             </p>
+            <h3 className="mt-1 font-[family-name:var(--font-display),family-name:var(--font-myanmar)] text-xl leading-tight text-[var(--ink)]">
+              {tx(stay.title)}
+            </h3>
           </div>
           <p className="mt-1 text-sm text-[var(--ink-soft)]">
             {stay.bedrooms} {tx(copy.bedrooms)} · {stay.beds} {tx(copy.beds)} ·{" "}

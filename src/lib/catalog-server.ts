@@ -1,5 +1,5 @@
 import { cacheLife } from "next/cache";
-import type { Homestay, Tour } from "@/lib/types";
+import type { Homestay, Tour, TravelPackage } from "@/lib/types";
 
 const API_URL =
   process.env.NEXT_PUBLIC_API_URL?.replace(/\/$/, "") ?? "http://localhost:4851";
@@ -36,12 +36,14 @@ export async function getCatalogHomestay(slug: string) {
  * unreachable API otherwise fails the whole Vercel deploy with a prerender timeout.
  */
 export async function getCatalogSlugs() {
-  const [tours, stays] = await Promise.all([
+  const [tours, stays, packages] = await Promise.all([
     getJson<Tour[]>("/api/tours"),
     getJson<Homestay[]>("/api/homestays"),
+    getJson<TravelPackage[]>("/api/packages"),
   ]);
   return {
     tours: (tours ?? []).map((tour) => tour.slug),
     homestays: (stays ?? []).map((stay) => stay.slug),
+    packages: (packages ?? []).map((pkg) => pkg.slug),
   };
 }

@@ -3,7 +3,7 @@
 import { useEffect, useMemo, useState, useTransition } from "react";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
-import { CheckCircle2, MessageCircle, Phone } from "lucide-react";
+import { CheckCircle2, MessageCircle } from "lucide-react";
 import { useAuthModal } from "@/components/auth-modal";
 import { DateRangeFields } from "@/components/date-range-fields";
 import { useLocale } from "@/components/locale-provider";
@@ -29,6 +29,7 @@ import {
 } from "@/lib/api";
 import { useGuestSession } from "@/lib/auth";
 import { CONTACT } from "@/lib/contact";
+import { whatsappHref } from "@/lib/whatsapp";
 import type { Redemption } from "@/lib/types";
 import {
   formatDateRange,
@@ -42,7 +43,7 @@ type FormState = {
   name: string;
   email: string;
   phone: string;
-  interest: "tour" | "homestay" | "both";
+  interest: "tour" | "homestay" | "both" | "package";
   selection: string;
   checkIn: string;
   checkOut: string;
@@ -77,7 +78,9 @@ export function BookingForm() {
         ? "homestay"
         : preset.startsWith("tour:")
           ? "tour"
-          : "both",
+          : preset.startsWith("package:")
+            ? "package"
+            : "both",
       selection: preset,
       checkIn: isISODate(paramIn) ? paramIn : "",
       checkOut: isISODate(paramOut) ? paramOut : "",
@@ -116,6 +119,9 @@ export function BookingForm() {
     }
     if (form.interest === "homestay") {
       return targets.filter((item) => item.kind === "homestay");
+    }
+    if (form.interest === "package") {
+      return targets.filter((item) => item.kind === "package");
     }
     return targets;
   }, [form.interest, targets]);
@@ -252,13 +258,21 @@ export function BookingForm() {
           <p className="text-sm font-medium text-[var(--ink)]">{tx(copy.successFaster)}</p>
           <div className="mt-3 grid grid-cols-2 gap-3">
             <a
-              href={`https://wa.me/${CONTACT.whatsapp}`}
+              href={whatsappHref({
+                locale,
+                interest: form.interest,
+                selection: form.selection,
+                selectionLabel: selectedLabel ? tx(selectedLabel) : undefined,
+                checkIn: form.checkIn,
+                checkOut: form.checkOut,
+                guests: form.guests,
+              })}
               target="_blank"
               rel="noreferrer"
               className="inline-flex h-11 items-center justify-center gap-2 rounded-full border border-[var(--ink-soft)]/20 text-sm font-medium text-[var(--ink)] transition hover:border-[var(--jade)]/40 hover:bg-[var(--jade)]/5"
             >
-              <Phone className="size-4 text-[var(--jade)]" aria-hidden />
-              WhatsApp
+              <MessageCircle className="size-4 text-[var(--jade)]" aria-hidden />
+              {tx(copy.whatsappCta)}
             </a>
             <a
               href={`https://t.me/${CONTACT.telegram}`}
@@ -267,7 +281,7 @@ export function BookingForm() {
               className="inline-flex h-11 items-center justify-center gap-2 rounded-full border border-[var(--ink-soft)]/20 text-sm font-medium text-[var(--ink)] transition hover:border-[var(--jade)]/40 hover:bg-[var(--jade)]/5"
             >
               <MessageCircle className="size-4 text-[var(--jade)]" aria-hidden />
-              Telegram
+              {tx(copy.telegramCta)}
             </a>
           </div>
         </div>
@@ -295,122 +309,89 @@ export function BookingForm() {
   }
 
   const fieldClass = "shadow-none";
+  const formErrorId = "booking-form-error";
+  const nameMissing = status === "error" && !form.name.trim();
+  const emailMissing = status === "error" && !form.email.trim();
+
+  const sectionClass =
+    "space-y-3.5 rounded-2xl border border-[var(--ink-soft)]/10 bg-[var(--mist)]/40 p-4 sm:space-y-4 sm:p-5";
 
   return (
     <form onSubmit={onSubmit} className="space-y-5" noValidate>
-      <div className="grid gap-4 md:grid-cols-2">
-        <div className="flex flex-col gap-1.5">
-          <Label htmlFor="name">{tx(copy.formName)}</Label>
-          <Input
-            id="name"
-            className={fieldClass}
-            placeholder={tx(copy.formNamePlaceholder)}
-            value={form.name}
-            onChange={(e) => update("name", e.target.value)}
-            autoComplete="name"
-            aria-invalid={status === "error" && !form.name.trim() ? true : undefined}
-          />
+      <fieldset className={sectionClass}>
+        <legend className="px-1 text-xs font-semibold tracking-[0.14em] text-[var(--lantern)] uppercase">
+          {tx(copy.formSectionTrip)}
+        </legend>
+        <div className="grid gap-4 md:grid-cols-2">
+          <div className="flex flex-col gap-1.5">
+            <Label htmlFor="interest">{tx(copy.formType)}</Label>
+            <Select
+              items={[
+                { value: "tour", label: tx(copy.formTypeTour) },
+                { value: "homestay", label: tx(copy.formTypeHomestay) },
+                { value: "package", label: tx(copy.formTypePackage) },
+                { value: "both", label: tx(copy.formTypeBoth) },
+              ]}
+              value={form.interest}
+              onValueChange={(value) => {
+                if (value == null) return;
+                update("interest", value as FormState["interest"]);
+                update("selection", "");
+              }}
+            >
+              <SelectTrigger id="interest" className={fieldClass}>
+                <SelectValue />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="tour">{tx(copy.formTypeTour)}</SelectItem>
+                <SelectItem value="homestay">{tx(copy.formTypeHomestay)}</SelectItem>
+                <SelectItem value="package">{tx(copy.formTypePackage)}</SelectItem>
+                <SelectItem value="both">{tx(copy.formTypeBoth)}</SelectItem>
+              </SelectContent>
+            </Select>
+          </div>
+          <div className="flex flex-col gap-1.5 md:col-span-2">
+            <Label htmlFor="selection">{tx(copy.formSelection)}</Label>
+            <Select
+              items={options.map((item) => ({ value: item.value, label: tx(item.label) }))}
+              value={form.selection || null}
+              onValueChange={(value) => update("selection", value ?? "")}
+            >
+              <SelectTrigger id="selection" className={fieldClass}>
+                <SelectValue placeholder={tx(copy.formSelectionPlaceholder)} />
+              </SelectTrigger>
+              <SelectContent>
+                {options.map((item) => (
+                  <SelectItem key={item.value} value={item.value}>
+                    {tx(item.label)}
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+          </div>
         </div>
-        <div className="flex flex-col gap-1.5">
-          <Label htmlFor="email">{tx(copy.formEmail)}</Label>
-          <Input
-            id="email"
-            type="email"
-            inputMode="email"
-            className={fieldClass}
-            placeholder={tx(copy.formEmailPlaceholder)}
-            value={form.email}
-            onChange={(e) => update("email", e.target.value)}
-            autoComplete="email"
-            aria-invalid={status === "error" && !form.email.trim() ? true : undefined}
-          />
-        </div>
-      </div>
-
-      <div className="grid gap-4 md:grid-cols-2">
-        <div className="flex flex-col gap-1.5">
-          <Label htmlFor="phone">{tx(copy.formPhone)}</Label>
-          <Input
-            id="phone"
-            type="tel"
-            inputMode="tel"
-            className={fieldClass}
-            placeholder={tx(copy.formPhonePlaceholder)}
-            value={form.phone}
-            onChange={(e) => update("phone", e.target.value)}
-            autoComplete="tel"
-          />
-        </div>
-        <div className="flex flex-col gap-1.5">
-          <Label htmlFor="interest">{tx(copy.formType)}</Label>
-          <Select
-            items={[
-              { value: "tour", label: tx(copy.formTypeTour) },
-              { value: "homestay", label: tx(copy.formTypeHomestay) },
-              { value: "both", label: tx(copy.formTypeBoth) },
-            ]}
-            value={form.interest}
-            onValueChange={(value) => {
-              if (value == null) return;
-              update("interest", value as FormState["interest"]);
-              update("selection", "");
+        <div className="grid grid-cols-2 gap-3 md:grid-cols-3 md:gap-4">
+          <DateRangeFields
+            idPrefix="booking"
+            checkIn={form.checkIn}
+            checkOut={form.checkOut}
+            startLabel={isStay ? copy.formCheckIn : copy.tripStart}
+            endLabel={isStay ? copy.formCheckOut : copy.tripEnd}
+            onChange={(next) => {
+              setStatus("idle");
+              setForm((prev) => ({ ...prev, ...next }));
             }}
-          >
-            <SelectTrigger id="interest" className={fieldClass}>
-              <SelectValue />
-            </SelectTrigger>
-            <SelectContent>
-              <SelectItem value="tour">{tx(copy.formTypeTour)}</SelectItem>
-              <SelectItem value="homestay">
-                {tx(copy.formTypeHomestay)}
-              </SelectItem>
-              <SelectItem value="both">{tx(copy.formTypeBoth)}</SelectItem>
-            </SelectContent>
-          </Select>
-        </div>
-      </div>
-
-      <div className="flex flex-col gap-1.5">
-        <Label htmlFor="selection">{tx(copy.formSelection)}</Label>
-        <Select
-          items={targets.map((item) => ({ value: item.value, label: tx(item.label) }))}
-          value={form.selection || null}
-          onValueChange={(value) => update("selection", value ?? "")}
-        >
-          <SelectTrigger id="selection" className={fieldClass}>
-            <SelectValue placeholder={tx(copy.formSelectionPlaceholder)} />
-          </SelectTrigger>
-          <SelectContent>
-            {options.map((item) => (
-              <SelectItem key={item.value} value={item.value}>
-                {tx(item.label)}
-              </SelectItem>
-            ))}
-          </SelectContent>
-        </Select>
-      </div>
-
-      <div className="grid grid-cols-2 gap-3 md:grid-cols-3 md:gap-4">
-        <DateRangeFields
-          idPrefix="booking"
-          checkIn={form.checkIn}
-          checkOut={form.checkOut}
-          startLabel={isStay ? copy.formCheckIn : copy.tripStart}
-          endLabel={isStay ? copy.formCheckOut : copy.tripEnd}
-          onChange={(next) => {
-            setStatus("idle");
-            setForm((prev) => ({ ...prev, ...next }));
-          }}
-        />
-        <div className="col-span-2 flex min-w-0 flex-col gap-1.5 md:col-span-1">
-          <Label htmlFor="guests">{tx(copy.formGuests)}</Label>
-          <GuestStepper
-            id="guests"
-            value={form.guests}
-            onChange={(value) => update("guests", value)}
           />
+          <div className="col-span-2 flex min-w-0 flex-col gap-1.5 md:col-span-1">
+            <Label htmlFor="guests">{tx(copy.formGuests)}</Label>
+            <GuestStepper
+              id="guests"
+              value={form.guests}
+              onChange={(value) => update("guests", value)}
+            />
+          </div>
         </div>
-      </div>
+      </fieldset>
       {datesTaken ? (
         <p role="alert" className="av-alert -mt-2">
           {tx(copy.datesUnavailable)}{" "}
@@ -436,6 +417,59 @@ export function BookingForm() {
         />
       </div>
 
+      <fieldset className={sectionClass}>
+        <legend className="px-1 text-xs font-semibold tracking-[0.14em] text-[var(--lantern)] uppercase">
+          {tx(copy.formSectionContact)}
+        </legend>
+        <div className="grid gap-4 md:grid-cols-2">
+          <div className="flex flex-col gap-1.5">
+            <Label htmlFor="name">{tx(copy.formName)}</Label>
+            <Input
+              id="name"
+              className={fieldClass}
+              placeholder={tx(copy.formNamePlaceholder)}
+              value={form.name}
+              onChange={(e) => update("name", e.target.value)}
+              autoComplete="name"
+              aria-invalid={nameMissing || undefined}
+              aria-describedby={nameMissing ? formErrorId : undefined}
+            />
+          </div>
+          <div className="flex flex-col gap-1.5">
+            <Label htmlFor="email">{tx(copy.formEmail)}</Label>
+            <Input
+              id="email"
+              type="email"
+              inputMode="email"
+              className={fieldClass}
+              placeholder={tx(copy.formEmailPlaceholder)}
+              value={form.email}
+              onChange={(e) => update("email", e.target.value)}
+              autoComplete="email"
+              aria-invalid={emailMissing || undefined}
+              aria-describedby={emailMissing ? formErrorId : undefined}
+            />
+          </div>
+          <div className="flex flex-col gap-1.5 md:col-span-2">
+            <Label htmlFor="phone">{tx(copy.formPhone)}</Label>
+            <Input
+              id="phone"
+              type="tel"
+              inputMode="tel"
+              className={fieldClass}
+              placeholder={tx(copy.formPhonePlaceholder)}
+              value={form.phone}
+              onChange={(e) => update("phone", e.target.value)}
+              autoComplete="tel"
+            />
+          </div>
+        </div>
+      </fieldset>
+
+      <fieldset className={sectionClass}>
+        <legend className="px-1 text-xs font-semibold tracking-[0.14em] text-[var(--lantern)] uppercase">
+          {tx(copy.formSectionNotes)}
+        </legend>
       {user ? (
         <div className="flex flex-col gap-1.5">
           <Label htmlFor="redemption">{tx(copy.bookingUsePoints)}</Label>
@@ -488,16 +522,17 @@ export function BookingForm() {
         <Label htmlFor="message">{tx(copy.formMessage)}</Label>
         <Textarea
           id="message"
-          rows={4}
+          rows={3}
           className="shadow-none"
           placeholder={tx(copy.formMessagePlaceholder)}
           value={form.message}
           onChange={(e) => update("message", e.target.value)}
         />
       </div>
+      </fieldset>
 
       {status === "error" ? (
-        <p className="av-alert" role="alert">
+        <p id={formErrorId} className="av-alert" role="alert">
           {tx(copy.formError)}
         </p>
       ) : null}
@@ -521,6 +556,7 @@ export function BookingForm() {
           variant="marketing"
           size="pill"
           disabled={pending || datesTaken}
+          aria-busy={pending}
           className="order-1 w-full md:order-2 md:w-auto"
         >
           {pending ? tx(copy.formSending) : tx(copy.formSubmit)}

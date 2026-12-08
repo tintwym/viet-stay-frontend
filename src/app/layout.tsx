@@ -13,17 +13,20 @@ const display = Fraunces({
   variable: "--font-display",
   subsets: ["latin"],
   axes: ["SOFT", "WONK", "opsz"],
+  display: "swap",
 });
 
 const body = Manrope({
   variable: "--font-body",
   subsets: ["latin", "latin-ext"],
+  display: "swap",
 });
 
 const myanmar = Noto_Sans_Myanmar({
   variable: "--font-myanmar",
   subsets: ["myanmar"],
   weight: ["400", "500", "600", "700"],
+  display: "swap",
 });
 
 const siteDescription =

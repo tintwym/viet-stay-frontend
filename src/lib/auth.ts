@@ -98,7 +98,9 @@ export function useGuestSession() {
   const syncSaved = useCallback(async (keys: SavedKey[]) => {
     if (!getGuestToken()) return;
     const items = keys.map((key) => {
-      const [kind, slug] = key.split(":") as ["homestay" | "tour", string];
+      const colon = key.indexOf(":");
+      const kind = key.slice(0, colon);
+      const slug = key.slice(colon + 1);
       return { kind, slug };
     });
     await putSavedRemote(items);

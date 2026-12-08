@@ -30,7 +30,7 @@ export function PageHero({
         src={image}
         alt={imageAlt}
         fill
-        priority
+        priority={!compact}
         sizes="100vw"
         className="object-cover"
       />

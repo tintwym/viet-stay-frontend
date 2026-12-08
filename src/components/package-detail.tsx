@@ -1,0 +1,142 @@
+"use client";
+
+import Image from "next/image";
+import Link from "next/link";
+import { FadeIn } from "@/components/fade-in";
+import { useDarkHeroHeader } from "@/components/header-surface";
+import { useLocale } from "@/components/locale-provider";
+import { SaveButton } from "@/components/save-button";
+import { WhatsAppCta } from "@/components/whatsapp-cta";
+import type { TravelPackage } from "@/lib/types";
+
+export function PackageDetail({
+  pkg,
+  itemLabels = {},
+}: {
+  pkg: TravelPackage;
+  itemLabels?: Record<string, { en: string; my: string }>;
+}) {
+  const { copy, tx } = useLocale();
+  useDarkHeroHeader();
+
+  const bookingHref = `/booking?for=package:${pkg.slug}`;
+
+  return (
+    <>
+      <section className="relative min-h-[50vh] overflow-hidden sm:min-h-[56vh]">
+        <Image
+          src={pkg.image}
+          alt={tx(pkg.imageAlt)}
+          fill
+          priority
+          sizes="100vw"
+          className="object-cover"
+        />
+        <div className="absolute inset-0 bg-gradient-to-b from-[var(--jade-deep)]/55 via-[var(--jade-deep)]/32 to-[var(--mist)]" />
+        <div className="animate-mist-reveal relative mx-auto flex min-h-[50vh] max-w-6xl flex-col justify-end px-4 pb-12 pt-28 sm:min-h-[56vh] sm:px-6 sm:pb-14 xl:max-w-7xl">
+          <Link
+            href="/packages"
+            className="mb-4 w-fit text-sm text-white/80 hover:text-white"
+          >
+            ← {tx(copy.backToPackages)}
+          </Link>
+          <p className="text-xs tracking-[0.14em] text-white/75 uppercase">{tx(pkg.region)}</p>
+          <h1 className="mt-2 max-w-3xl font-[family-name:var(--font-display),family-name:var(--font-myanmar)] text-4xl text-white sm:text-5xl">
+            {tx(pkg.title)}
+          </h1>
+          <SaveButton
+            itemKey={`package:${pkg.slug}`}
+            label={tx(pkg.title)}
+            variant="inline"
+            className="mt-4 border-white/30 bg-white/15 text-white backdrop-blur hover:bg-white/25"
+          />
+        </div>
+      </section>
+
+      <div className="border-y border-[var(--jade)]/12 bg-[linear-gradient(90deg,color-mix(in_oklab,var(--mist)_88%,white),color-mix(in_oklab,var(--lagoon)_12%,var(--mist)))]">
+        <div className="mx-auto max-w-3xl px-4 py-8 sm:px-6">
+          <FadeIn>
+            <p className="text-xs font-semibold tracking-[0.14em] text-[var(--lantern)] uppercase">
+              {tx(copy.editorialAtmosphere)}
+            </p>
+            <blockquote className="mt-3 font-[family-name:var(--font-display),family-name:var(--font-myanmar)] text-2xl leading-snug text-[var(--jade-deep)] sm:text-3xl">
+              {tx(pkg.pullQuote)}
+            </blockquote>
+          </FadeIn>
+        </div>
+      </div>
+
+      <section className="mx-auto max-w-6xl px-4 py-12 sm:px-6 sm:py-16">
+        <div className="grid gap-12 lg:grid-cols-[1.4fr_0.8fr]">
+          <div>
+            <FadeIn>
+              <p className="leading-relaxed text-[var(--ink-soft)]">{tx(pkg.summary)}</p>
+              <p className="mt-4 text-sm font-medium text-[var(--jade-deep)]">
+                {pkg.daysHint} {tx(copy.days)} · {pkg.nightsHint} {tx(copy.nights)} · {tx(copy.from)} $
+                {pkg.priceFromUsd}
+              </p>
+            </FadeIn>
+
+            <FadeIn className="mt-10" delayMs={60}>
+              <h2 className="font-[family-name:var(--font-display),family-name:var(--font-myanmar)] text-3xl text-[var(--ink)]">
+                {tx(copy.packageIncludes)}
+              </h2>
+              <ul className="mt-4 space-y-3">
+                {pkg.items.map((item) => {
+                  const key = `${item.kind}:${item.slug}`;
+                  const label = itemLabels[key];
+                  return (
+                    <li key={`${item.kind}-${item.slug}`} className="flex flex-wrap items-center gap-2">
+                      <span className="rounded-full bg-[var(--mist)] px-2.5 py-0.5 text-xs font-medium uppercase tracking-wide text-[var(--jade-deep)]">
+                        {item.kind}
+                      </span>
+                      <Link
+                        href={`/${item.kind === "homestay" ? "homestays" : "tours"}/${item.slug}`}
+                        className="text-sm font-medium text-[var(--ink)] underline-offset-4 hover:text-[var(--jade-deep)] hover:underline"
+                      >
+                        {label ? tx(label) : item.slug.replace(/-/g, " ")}
+                      </Link>
+                    </li>
+                  );
+                })}
+              </ul>
+            </FadeIn>
+          </div>
+
+          <aside className="h-fit space-y-6 lg:sticky lg:top-8">
+            <FadeIn delayMs={100}>
+              <div className="rounded-3xl border border-[var(--ink-soft)]/10 bg-white/80 p-6 backdrop-blur">
+                <h2 className="font-[family-name:var(--font-display),family-name:var(--font-myanmar)] text-2xl text-[var(--ink)]">
+                  {tx(copy.inclusions)}
+                </h2>
+                <ul className="mt-4 space-y-3">
+                  {pkg.highlights.map((item) => (
+                    <li key={item.en} className="flex gap-2 text-sm text-[var(--ink-soft)]">
+                      <span className="mt-1.5 size-1.5 shrink-0 rounded-full bg-[var(--lantern)]" />
+                      {tx(item)}
+                    </li>
+                  ))}
+                </ul>
+                <Link
+                  href={bookingHref}
+                  className="mt-6 inline-flex h-11 w-full items-center justify-center rounded-full bg-[var(--jade)] text-sm font-medium text-white transition hover:bg-[var(--jade-deep)]"
+                >
+                  {tx(copy.bookThisPackage)}
+                </Link>
+                <div className="mt-3">
+                  <WhatsAppCta
+                    variant="button"
+                    className="w-full"
+                    interest="package"
+                    selection={`package:${pkg.slug}`}
+                    selectionLabel={tx(pkg.title)}
+                  />
+                </div>
+              </div>
+            </FadeIn>
+          </aside>
+        </div>
+      </section>
+    </>
+  );
+}

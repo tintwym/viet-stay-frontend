@@ -2,7 +2,7 @@
 
 import { useCallback, useSyncExternalStore } from "react";
 
-export type SavedKey = `homestay:${string}` | `tour:${string}`;
+export type SavedKey = `homestay:${string}` | `tour:${string}` | `package:${string}`;
 
 const STORAGE_KEY = "anviet-saved";
 const EMPTY: SavedKey[] = [];
@@ -18,7 +18,7 @@ function read(): SavedKey[] {
     if (Array.isArray(parsed)) {
       value = parsed.filter(
         (item): item is SavedKey =>
-          typeof item === "string" && /^(homestay|tour):[\w-]+$/.test(item),
+          typeof item === "string" && /^(homestay|tour|package):[\w-]+$/.test(item),
       );
     }
   } catch {

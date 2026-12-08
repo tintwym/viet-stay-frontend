@@ -4,12 +4,14 @@ import { useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
-import { AlertCircle, Images, Star } from "lucide-react";
+import { AlertCircle, Images } from "lucide-react";
 import { AvailabilityCalendar } from "@/components/availability-calendar";
 import { FadeIn } from "@/components/fade-in";
 import { useLocale } from "@/components/locale-provider";
 import { PhotoGalleryDialog } from "@/components/photo-gallery-dialog";
 import { SaveButton } from "@/components/save-button";
+import { InquiryTrust } from "@/components/inquiry-trust";
+import { WhatsAppCta } from "@/components/whatsapp-cta";
 import { StayReviews } from "@/components/stay-reviews";
 import { useApiData } from "@/hooks/use-api-data";
 import { fetchHomestayAvailability, fetchHomestayReviews } from "@/lib/api";
@@ -95,9 +97,7 @@ export function HomestayDetail({ stay }: { stay: Homestay }) {
             <h1 className="mt-2 font-[family-name:var(--font-display),family-name:var(--font-myanmar)] text-4xl text-[var(--ink)] sm:text-5xl">
               {tx(stay.title)}
             </h1>
-            <p className="mt-2 inline-flex items-center gap-1 text-sm text-[var(--ink-soft)]">
-              <Star className="size-3.5 fill-[var(--lantern)] text-[var(--lantern)]" />
-              {stay.rating.toFixed(2)} · {stay.reviewCount} {tx(copy.reviews)} ·{" "}
+            <p className="mt-2 text-sm text-[var(--ink-soft)]">
               {propertyTypeLabel(stay.propertyType, locale)}
             </p>
           </div>
@@ -111,7 +111,7 @@ export function HomestayDetail({ stay }: { stay: Homestay }) {
         {/* Mobile: hero + strip · Tablet+: masonry gallery */}
         <div
           className={cn(
-            "relative mt-6 grid gap-2 md:h-[24rem] md:gap-3 lg:h-[28rem]",
+            "animate-mist-reveal relative mt-6 grid gap-2 md:h-[24rem] md:gap-3 lg:h-[28rem]",
             gridLayout,
           )}
         >
@@ -196,6 +196,19 @@ export function HomestayDetail({ stay }: { stay: Homestay }) {
         />
       </section>
 
+      <div className="border-y border-[var(--jade)]/10 bg-[linear-gradient(90deg,color-mix(in_oklab,var(--mist)_92%,white),color-mix(in_oklab,var(--lagoon)_8%,var(--mist)))]">
+        <div className="mx-auto max-w-3xl px-4 py-8 sm:px-6">
+          <FadeIn>
+            <p className="text-xs font-semibold tracking-[0.14em] text-[var(--lantern)] uppercase">
+              {tx(copy.hostVoice)}
+            </p>
+            <blockquote className="mt-3 font-[family-name:var(--font-display),family-name:var(--font-myanmar)] text-2xl leading-snug text-[var(--jade-deep)] sm:text-3xl">
+              {tx(stay.hostNotes)}
+            </blockquote>
+          </FadeIn>
+        </div>
+      </div>
+
       <section className="mx-auto max-w-6xl px-4 py-12 pb-28 md:px-6 md:py-16 md:pb-16">
         {/* Tablet: stacked inquire card · Desktop: side sticky */}
         <div className="grid gap-10 md:gap-12 lg:grid-cols-[1.35fr_0.85fr]">
@@ -230,10 +243,11 @@ export function HomestayDetail({ stay }: { stay: Homestay }) {
 
             <FadeIn className="mt-10" delayMs={90}>
               <h2 className="font-[family-name:var(--font-display),family-name:var(--font-myanmar)] text-3xl text-[var(--ink)]">
-                {tx(copy.hostNotes)}
+                {tx(copy.gettingHereTitle)}
               </h2>
+              <p className="mt-2 text-sm text-[var(--ink-soft)]">{tx(copy.gettingHereSupport)}</p>
               <p className="mt-3 max-w-2xl leading-relaxed text-[var(--ink-soft)]">
-                {tx(stay.hostNotes)}
+                {stay.gettingHere ? tx(stay.gettingHere) : tx(copy.gettingHereSupport)}
               </p>
             </FadeIn>
 
@@ -265,15 +279,13 @@ export function HomestayDetail({ stay }: { stay: Homestay }) {
             </section>
 
             <StayReviews
-              rating={stay.rating}
-              reviewCount={stay.reviewCount}
               reviews={reviews.status === "success" ? reviews.data : null}
             />
           </div>
 
           <aside className="hidden h-fit md:block lg:sticky lg:top-24">
             <FadeIn delayMs={80}>
-              <div className="rounded-[1.75rem] border border-[var(--ink-soft)]/10 bg-white p-6 shadow-[0_18px_50px_-28px_rgba(18,63,54,0.35)] md:mx-auto md:max-w-md lg:mx-0 lg:max-w-none">
+              <div className="av-marketing-surface p-6 md:mx-auto md:max-w-md lg:mx-0 lg:max-w-none">
                 <p className="font-[family-name:var(--font-display),family-name:var(--font-myanmar)] text-3xl text-[var(--ink)]">
                   <span className="text-[var(--lantern)]">
                     ${stay.priceFromUsd}
@@ -303,7 +315,7 @@ export function HomestayDetail({ stay }: { stay: Homestay }) {
                     </a>
                   )}
                   {datesTaken ? (
-                    <p role="alert" className="flex gap-2 text-red-700">
+                    <p role="alert" className="av-status-error flex gap-2">
                       <AlertCircle className="mt-0.5 size-4 shrink-0" aria-hidden />
                       {tx(copy.datesUnavailable)}
                     </p>
@@ -328,9 +340,27 @@ export function HomestayDetail({ stay }: { stay: Homestay }) {
                     {tx(copy.bookThisStay)}
                   </Link>
                 )}
-                <p className="mt-3 text-center text-xs text-[var(--ink-soft)]">
-                  {tx(copy.inquiryOnlyHint)}
-                </p>
+                <div className="mt-5 space-y-3">
+                  <InquiryTrust
+                    variant="inline"
+                    interest="homestay"
+                    selection={`homestay:${stay.slug}`}
+                    selectionLabel={tx(stay.title)}
+                    checkIn={checkIn || undefined}
+                    checkOut={checkOut || undefined}
+                    guests={guests || undefined}
+                  />
+                  <WhatsAppCta
+                    variant="button"
+                    className="w-full"
+                    interest="homestay"
+                    selection={`homestay:${stay.slug}`}
+                    selectionLabel={tx(stay.title)}
+                    checkIn={checkIn || undefined}
+                    checkOut={checkOut || undefined}
+                    guests={guests || undefined}
+                  />
+                </div>
               </div>
             </FadeIn>
           </aside>
@@ -360,7 +390,7 @@ export function HomestayDetail({ stay }: { stay: Homestay }) {
               )}
             </p>
             {datesTaken ? (
-              <p className="truncate text-xs font-medium text-red-700">
+              <p className="av-status-error truncate text-xs font-medium">
                 {tx(copy.availabilityBooked)} · {formatDateRange(checkIn, checkOut, locale)}
               </p>
             ) : hasDates ? (

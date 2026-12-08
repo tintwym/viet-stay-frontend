@@ -4,7 +4,7 @@ import "leaflet/dist/leaflet.css";
 import { useEffect, useRef, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
-import { Star, X } from "lucide-react";
+import { X } from "lucide-react";
 import type { Map as LeafletMap, Marker } from "leaflet";
 import { useLocale } from "@/components/locale-provider";
 import type { Homestay } from "@/lib/types";
@@ -160,11 +160,6 @@ export function StaysMap({
                 </span>
                 <span className="mt-0.5 block truncate font-[family-name:var(--font-display),family-name:var(--font-myanmar)] text-lg leading-tight text-[var(--ink)]">
                   {tx(active.title)}
-                </span>
-                <span className="mt-1 flex items-center gap-1 text-xs text-[var(--ink)]">
-                  <Star className="size-3 fill-[var(--lantern)] text-[var(--lantern)]" aria-hidden />
-                  {active.rating.toFixed(2)}
-                  <span className="text-[var(--ink-soft)]">({active.reviewCount})</span>
                 </span>
                 <span className="mt-1 block text-sm text-[var(--ink)]">
                   <span className="font-semibold">${active.priceFromUsd}</span>

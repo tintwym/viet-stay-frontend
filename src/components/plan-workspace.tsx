@@ -1,6 +1,5 @@
 "use client";
 
-import Link from "next/link";
 import {
   useEffect,
   useMemo,
@@ -10,14 +9,16 @@ import {
 } from "react";
 import { Check, Loader2 } from "lucide-react";
 import { DateRangeFields } from "@/components/date-range-fields";
-import { ItineraryTimeline } from "@/components/itinerary-timeline";
+import { TripPlanView } from "@/components/trip-plan-view";
 import { useLocale } from "@/components/locale-provider";
 import { Button } from "@/components/ui/button";
 import { GuestStepper } from "@/components/ui/guest-stepper";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
-import { requestTripPlan } from "@/lib/api";
+import { requestTripPlan, shareMyTripPlan } from "@/lib/api";
+import { useGuestSession } from "@/lib/auth";
+import { SITE_URL } from "@/lib/site";
 import { addDaysISO, nightsBetween, todayISO } from "@/lib/dates";
 import type { TripPlan } from "@/lib/types";
 import { cn } from "@/lib/utils";
@@ -119,8 +120,10 @@ export function PlanWorkspace() {
   const [budgetUsd, setBudgetUsd] = useState("900");
   const [notes, setNotes] = useState("");
   const [interests, setInterests] = useState<string[]>(["nature", "food"]);
+  const { user } = useGuestSession();
   const [plan, setPlan] = useState<TripPlan | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const [shareNote, setShareNote] = useState<string | null>(null);
 
   function toggleInterest(value: string) {
     setInterests((prev) =>
@@ -160,21 +163,23 @@ export function PlanWorkspace() {
 
   const fieldClass = "shadow-none";
 
-  const bookingHref = plan
-    ? `/booking?for=${
-        plan.days.find((d) => d.suggestedTourSlug)?.suggestedTourSlug
-          ? `tour:${plan.days.find((d) => d.suggestedTourSlug)?.suggestedTourSlug}`
-          : plan.days.find((d) => d.suggestedHomestaySlug)?.suggestedHomestaySlug
-            ? `homestay:${plan.days.find((d) => d.suggestedHomestaySlug)?.suggestedHomestaySlug}`
-            : ""
-      }`
-    : "/booking";
+  async function onSharePlan() {
+    if (!plan) return;
+    try {
+      const link = await shareMyTripPlan(plan.id);
+      setPlan((prev) => (prev ? { ...prev, shareToken: link.token } : prev));
+      await navigator.clipboard.writeText(`${SITE_URL}${link.path}`);
+      setShareNote(tx(copy.accountShareCopied));
+    } catch {
+      setShareNote(tx(copy.planShareSignIn));
+    }
+  }
 
   return (
     <div className="grid gap-8 lg:grid-cols-[minmax(0,0.95fr)_minmax(0,1.15fr)] lg:gap-10">
       <form
         onSubmit={onSubmit}
-        className="h-fit space-y-5 rounded-[1.75rem] border border-[var(--ink-soft)]/10 bg-white p-5 shadow-[0_18px_50px_-28px_rgba(18,63,54,0.35)] sm:p-6 lg:sticky lg:top-24"
+        className="av-marketing-surface h-fit space-y-5 p-5 sm:p-6 lg:sticky lg:top-24"
       >
         <div className="grid grid-cols-2 gap-3 md:gap-4">
           <DateRangeFields
@@ -280,64 +285,22 @@ export function PlanWorkspace() {
             </p>
           </div>
         ) : (
-          <div className="space-y-6">
-            <div>
-              <p className="text-xs font-semibold tracking-[0.14em] text-[var(--jade)] uppercase">
-                {tx(copy.planResult)}
+          <div className="space-y-4">
+            <TripPlanView plan={plan} />
+            {user && plan.userId ? (
+              <button
+                type="button"
+                onClick={() => void onSharePlan()}
+                className="inline-flex h-10 items-center justify-center rounded-full border border-[var(--jade)]/35 px-5 text-sm font-medium text-[var(--jade-deep)] hover:bg-[var(--mist)]"
+              >
+                {tx(copy.accountSharePlan)}
+              </button>
+            ) : (
+              <p className="text-xs text-[var(--ink-soft)]">
+                {tx(copy.authSupport)}
               </p>
-              <h2 className="mt-1 font-[family-name:var(--font-display),family-name:var(--font-myanmar)] text-2xl text-[var(--ink)] sm:text-3xl">
-                {tx(plan.summary)}
-              </h2>
-            </div>
-
-            <p className="text-sm text-[var(--ink-soft)]">
-              {tx(copy.planEstimate)} ${plan.estimatedUsd}
-              <span className="mx-2 text-[var(--ink-soft)]/40">·</span>
-              {plan.source === "gemini"
-                ? tx(copy.planSourceGemini)
-                : tx(copy.planSourceSample)}
-            </p>
-
-            <ItineraryTimeline days={plan.days} />
-
-            <div className="space-y-3 border-t border-[var(--ink-soft)]/10 pt-5">
-              {plan.days.map((day) => {
-                if (!day.suggestedTourSlug && !day.suggestedHomestaySlug) {
-                  return null;
-                }
-                return (
-                  <div
-                    key={`links-${day.day}`}
-                    className="flex flex-wrap items-center gap-2 text-sm"
-                  >
-                    <span className="text-[var(--ink-soft)]">{tx(copy.planDay)} {day.day}:</span>
-                    {day.suggestedTourSlug ? (
-                      <Link
-                        href={`/tours/${day.suggestedTourSlug}`}
-                        className="rounded-full bg-[var(--jade)]/10 px-3 py-1 text-[var(--jade-deep)] hover:bg-[var(--jade)]/15"
-                      >
-                        {tx(copy.planViewTour)}
-                      </Link>
-                    ) : null}
-                    {day.suggestedHomestaySlug ? (
-                      <Link
-                        href={`/homestays/${day.suggestedHomestaySlug}`}
-                        className="rounded-full bg-[var(--lantern)]/15 px-3 py-1 text-[var(--ink)] hover:bg-[var(--lantern)]/25"
-                      >
-                        {tx(copy.planViewStay)}
-                      </Link>
-                    ) : null}
-                  </div>
-                );
-              })}
-            </div>
-
-            <Link
-              href={bookingHref}
-              className="inline-flex h-11 items-center justify-center rounded-full bg-[var(--jade)] px-5 text-sm font-medium text-white transition hover:bg-[var(--jade-deep)]"
-            >
-              {tx(copy.planBookCta)}
-            </Link>
+            )}
+            {shareNote ? <p className="text-xs text-[var(--ink-soft)]">{shareNote}</p> : null}
           </div>
         )}
       </section>

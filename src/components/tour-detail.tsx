@@ -7,6 +7,7 @@ import { useDarkHeroHeader } from "@/components/header-surface";
 import { ItineraryTimeline } from "@/components/itinerary-timeline";
 import { useLocale } from "@/components/locale-provider";
 import { SaveButton } from "@/components/save-button";
+import { WhatsAppCta } from "@/components/whatsapp-cta";
 import type { Tour } from "@/lib/types";
 
 export function TourDetail({ tour }: { tour: Tour }) {
@@ -25,7 +26,7 @@ export function TourDetail({ tour }: { tour: Tour }) {
           className="object-cover"
         />
         <div className="absolute inset-0 bg-gradient-to-b from-[var(--jade-deep)]/55 via-[var(--jade-deep)]/35 to-[var(--mist)]" />
-        <div className="relative mx-auto flex min-h-[52vh] max-w-6xl flex-col justify-end px-4 pb-12 pt-28 sm:min-h-[58vh] sm:px-6 sm:pb-16">
+        <div className="animate-mist-reveal relative mx-auto flex min-h-[52vh] max-w-6xl flex-col justify-end px-4 pb-12 pt-28 sm:min-h-[58vh] sm:px-6 sm:pb-16 xl:max-w-7xl">
           <Link
             href="/tours"
             className="mb-4 w-fit text-sm text-white/80 hover:text-white"
@@ -47,18 +48,28 @@ export function TourDetail({ tour }: { tour: Tour }) {
         </div>
       </section>
 
+      <div className="border-y border-[var(--jade)]/10 bg-[linear-gradient(90deg,color-mix(in_oklab,var(--mist)_90%,white),color-mix(in_oklab,var(--lagoon)_10%,var(--mist)))]">
+        <div className="mx-auto max-w-6xl px-4 py-8 sm:px-6">
+          <FadeIn>
+            <p className="text-xs font-semibold tracking-[0.14em] text-[var(--lantern)] uppercase">
+              {tx(copy.editorialAtmosphere)}
+            </p>
+            <blockquote className="mt-3 max-w-3xl font-[family-name:var(--font-display),family-name:var(--font-myanmar)] text-2xl leading-snug text-[var(--jade-deep)] sm:text-3xl">
+              {tx(tour.summary)}
+            </blockquote>
+          </FadeIn>
+        </div>
+      </div>
+
       <section className="mx-auto max-w-6xl px-4 py-12 sm:px-6 sm:py-16">
-        <div className="grid gap-12 lg:grid-cols-[1.4fr_0.8fr]">
+        <div className="grid gap-12 lg:grid-cols-[minmax(0,1fr)_15rem_minmax(0,22rem)]">
           <div>
             <FadeIn>
-              <p className="leading-relaxed text-[var(--ink-soft)]">
-                {tx(tour.summary)}
-              </p>
-              <p className="mt-4 text-sm font-medium text-[var(--jade-deep)]">
-                {tour.days} {tx(copy.days)} · {tx(copy.from)} $
-                {tour.priceFromUsd}
+              <p className="text-sm font-medium tracking-wide text-[var(--jade-deep)]">
+                {tour.days} {tx(copy.days)} · {tx(copy.from)} ${tour.priceFromUsd}
                 {tx(copy.perPerson)}
               </p>
+              <p className="mt-3 text-xs text-[var(--ink-soft)]">{tx(copy.itinerarySupport)}</p>
             </FadeIn>
 
             <FadeIn className="mt-12" delayMs={80}>
@@ -68,10 +79,24 @@ export function TourDetail({ tour }: { tour: Tour }) {
               <p className="mt-2 text-sm text-[var(--ink-soft)]">
                 {tx(copy.itinerarySupport)}
               </p>
-              <div className="mt-8">
+              <div className="mt-8 border-l border-[var(--jade)]/20 pl-6 md:pl-8">
                 <ItineraryTimeline days={tour.itinerary} />
               </div>
             </FadeIn>
+          </div>
+
+          <div className="hidden lg:block">
+            <aside className="sticky top-28 space-y-3 border-l border-[var(--ink-soft)]/12 pl-4">
+              {tour.itinerary.map((day) => (
+                <p key={day.day} className="text-xs text-[var(--ink-soft)]">
+                  <span className="font-semibold text-[var(--jade-deep)]">
+                    {tx(copy.days)} {day.day}
+                  </span>
+                  <br />
+                  {tx(day.title)}
+                </p>
+              ))}
+            </aside>
           </div>
 
           <aside className="h-fit space-y-8 lg:sticky lg:top-8">
@@ -97,6 +122,15 @@ export function TourDetail({ tour }: { tour: Tour }) {
                 >
                   {tx(copy.bookThisTour)}
                 </Link>
+                <div className="mt-3">
+                  <WhatsAppCta
+                    variant="button"
+                    className="w-full"
+                    interest="tour"
+                    selection={`tour:${tour.slug}`}
+                    selectionLabel={tx(tour.title)}
+                  />
+                </div>
               </div>
             </FadeIn>
           </aside>

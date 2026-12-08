@@ -32,11 +32,20 @@ export function SiteFooter() {
             <Link href="/homestays" className="hover:text-white">
               {tx(copy.navHomestays)}
             </Link>
+            <Link href="/packages" className="hover:text-white">
+              {tx(copy.navPackages)}
+            </Link>
             <Link href="/plan" className="hover:text-white">
               {tx(copy.navPlan)}
             </Link>
             <Link href="/booking" className="hover:text-white">
               {tx(copy.navBooking)}
+            </Link>
+            <Link href="/terms" className="hover:text-white">
+              {tx(copy.footerTerms)}
+            </Link>
+            <Link href="/privacy" className="hover:text-white">
+              {tx(copy.footerPrivacy)}
             </Link>
           </nav>
         </div>
@@ -68,7 +77,7 @@ export function SiteFooter() {
                 rel="noreferrer"
                 className="hover:text-white"
               >
-                WhatsApp
+                {tx(copy.footerWhatsAppLabel)}
               </a>
             </li>
             <li className="flex items-center gap-2.5">
@@ -105,13 +114,21 @@ export function SiteFooter() {
       </div>
 
       <div className="border-t border-white/10">
-        <div className="mx-auto flex max-w-6xl flex-col gap-1 px-4 py-4 text-xs text-white/50 md:flex-row md:items-center md:justify-between md:px-6 xl:max-w-7xl">
+        <div className="mx-auto flex max-w-6xl flex-col gap-3 px-4 py-4 text-xs text-white/50 md:flex-row md:items-center md:justify-between md:px-6 xl:max-w-7xl">
           <p>
             © 2026 {copy.brandMark}. {tx(copy.footerRights)}
           </p>
-          <a href={`mailto:${CONTACT.email}`} className="hover:text-white/80">
-            {CONTACT.email}
-          </a>
+          <div className="flex flex-wrap items-center gap-x-5 gap-y-2">
+            <Link href="/terms" className="hover:text-white/80">
+              {tx(copy.footerTerms)}
+            </Link>
+            <Link href="/privacy" className="hover:text-white/80">
+              {tx(copy.footerPrivacy)}
+            </Link>
+            <a href={`mailto:${CONTACT.email}`} className="hover:text-white/80">
+              {CONTACT.email}
+            </a>
+          </div>
         </div>
       </div>
     </footer>

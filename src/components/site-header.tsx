@@ -33,6 +33,7 @@ export function SiteHeader() {
     { href: "/", label: tx(copy.navHome) },
     { href: "/tours", label: tx(copy.navTours) },
     { href: "/homestays", label: tx(copy.navHomestays) },
+    { href: "/packages", label: tx(copy.navPackages) },
     { href: "/plan", label: tx(copy.navPlan) },
     { href: "/booking", label: tx(copy.navBooking) },
   ];
@@ -44,8 +45,11 @@ export function SiteHeader() {
     pathname === "/" ||
     pathname === "/tours" ||
     pathname === "/homestays" ||
+    pathname === "/packages" ||
     pathname === "/booking" ||
     pathname === "/plan" ||
+    pathname === "/terms" ||
+    pathname === "/privacy" ||
     pathname === "/auth" ||
     pathname === "/account";
   const solid = scrolled || !hasDarkHero;

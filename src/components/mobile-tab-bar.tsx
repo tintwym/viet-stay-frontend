@@ -42,7 +42,7 @@ export function MobileTabBar() {
         aria-hidden
       />
       <nav
-        className="fixed inset-x-0 bottom-0 z-40 border-t border-[var(--ink-soft)]/15 bg-white/95 backdrop-blur-md md:hidden pb-[env(safe-area-inset-bottom)]"
+        className="fixed inset-x-0 bottom-0 z-40 border-t border-[var(--jade)]/12 bg-[color-mix(in_oklab,var(--mist)_94%,white)]/97 backdrop-blur-md md:hidden pb-[env(safe-area-inset-bottom)]"
         aria-label="Primary"
       >
         <ul className="mx-auto flex max-w-lg items-stretch justify-between px-1">
@@ -54,10 +54,10 @@ export function MobileTabBar() {
                 <Link
                   href={tab.href}
                   className={cn(
-                    "flex min-h-14 flex-col items-center justify-center gap-0.5 px-1 pt-1.5 text-[10px] font-medium leading-tight transition-colors",
+                    "mx-0.5 flex min-h-14 flex-col items-center justify-center gap-0.5 rounded-xl px-1 pt-1.5 text-[10px] font-medium leading-tight transition-colors",
                     active
-                      ? "text-[var(--jade-deep)]"
-                      : "text-[var(--ink-soft)] hover:text-[var(--ink)]",
+                      ? "bg-[var(--jade)]/10 text-[var(--jade-deep)]"
+                      : "text-[var(--ink-soft)] hover:bg-[var(--jade)]/5 hover:text-[var(--ink)]",
                   )}
                 >
                   <span className="relative">

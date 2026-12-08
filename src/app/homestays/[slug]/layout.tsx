@@ -12,7 +12,7 @@ export async function generateMetadata({
     return { title: "Stay not found", robots: { index: false } };
   }
   const title = `${stay.title.en} · ${stay.neighborhood.en}, ${stay.city.en}`;
-  const description = `${stay.summary.en} From $${stay.priceFromUsd}/night · up to ${stay.maxGuests} guests · ★ ${stay.rating.toFixed(2)}.`;
+  const description = `${stay.summary.en} From $${stay.priceFromUsd}/night · up to ${stay.maxGuests} guests.`;
   return {
     title,
     description,

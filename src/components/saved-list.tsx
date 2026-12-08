@@ -7,13 +7,14 @@ import { FadeIn } from "@/components/fade-in";
 import { HomestayCard } from "@/components/homestay-card";
 import { ErrorBlock, LoadingBlock } from "@/components/loading-block";
 import { useLocale } from "@/components/locale-provider";
+import { PackageCard } from "@/components/package-card";
 import { TourCard } from "@/components/tour-card";
 import { useApiData } from "@/hooks/use-api-data";
-import { fetchHomestays, fetchTours } from "@/lib/api";
+import { fetchHomestays, fetchPackages, fetchTours } from "@/lib/api";
 import { useSaved, type SavedKey } from "@/lib/saved";
 
 function loadCatalog() {
-  return Promise.all([fetchHomestays(), fetchTours()]);
+  return Promise.all([fetchHomestays(), fetchTours(), fetchPackages()]);
 }
 
 export function SavedList() {
@@ -23,10 +24,11 @@ export function SavedList() {
 
   const knownKeys = useMemo(() => {
     if (catalog.status !== "success") return null;
-    const [allStays, allTours] = catalog.data;
+    const [allStays, allTours, allPackages] = catalog.data;
     return [
       ...allStays.map((stay) => `homestay:${stay.slug}` as SavedKey),
       ...allTours.map((tour) => `tour:${tour.slug}` as SavedKey),
+      ...allPackages.map((pkg) => `package:${pkg.slug}` as SavedKey),
     ];
   }, [catalog]);
 
@@ -61,7 +63,7 @@ export function SavedList() {
     );
   }
 
-  const [allStays, allTours] = catalog.data;
+  const [allStays, allTours, allPackages] = catalog.data;
   const stays = saved
     .filter((key) => key.startsWith("homestay:"))
     .map((key) => allStays.find((stay) => `homestay:${stay.slug}` === key))
@@ -71,11 +73,16 @@ export function SavedList() {
     .map((key) => allTours.find((tour) => `tour:${tour.slug}` === key))
     .filter((tour) => tour != null);
 
-  if (stays.length === 0 && tours.length === 0) {
+  const packages = saved
+    .filter((key) => key.startsWith("package:"))
+    .map((key) => allPackages.find((pkg) => `package:${pkg.slug}` === key))
+    .filter((pkg) => pkg != null);
+
+  if (stays.length === 0 && tours.length === 0 && packages.length === 0) {
     return (
       <>
         {header}
-        <div className="mt-8 rounded-[1.75rem] border border-dashed border-[var(--ink-soft)]/20 bg-white/70 px-6 py-14 text-center">
+        <div className="av-empty-panel mt-8 px-6 py-14 text-center">
           <Heart className="mx-auto size-10 text-[var(--ink-soft)]/40" strokeWidth={1.5} aria-hidden />
           <p className="mx-auto mt-4 max-w-sm text-sm text-[var(--ink-soft)]">
             {tx(copy.savedEmpty)}
@@ -92,6 +99,12 @@ export function SavedList() {
               className="inline-flex h-11 items-center rounded-full border border-[var(--ink-soft)]/20 bg-white px-5 text-sm font-medium text-[var(--ink)] hover:bg-[var(--mist)]"
             >
               {tx(copy.navTours)}
+            </Link>
+            <Link
+              href="/packages"
+              className="inline-flex h-11 items-center rounded-full border border-[var(--ink-soft)]/20 bg-white px-5 text-sm font-medium text-[var(--ink)] hover:bg-[var(--mist)]"
+            >
+              {tx(copy.navPackages)}
             </Link>
           </div>
         </div>
@@ -131,6 +144,23 @@ export function SavedList() {
             {tours.map((tour, i) => (
               <FadeIn key={tour.slug} delayMs={Math.min(i, 4) * 40}>
                 <TourCard tour={tour} />
+              </FadeIn>
+            ))}
+          </div>
+        </section>
+      ) : null}
+      {packages.length > 0 ? (
+        <section className="mt-12" aria-labelledby="saved-packages">
+          <h2
+            id="saved-packages"
+            className="text-xs font-semibold tracking-[0.16em] text-[var(--lantern)] uppercase"
+          >
+            {tx(copy.navPackages)} · {packages.length}
+          </h2>
+          <div className="mt-4 grid gap-5 md:grid-cols-2 md:gap-6 xl:grid-cols-3">
+            {packages.map((pkg, i) => (
+              <FadeIn key={pkg.slug} delayMs={Math.min(i, 4) * 40}>
+                <PackageCard pkg={pkg} />
               </FadeIn>
             ))}
           </div>
