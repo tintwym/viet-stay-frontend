@@ -63,8 +63,12 @@ export function HomestayCard({
         <div className="mt-3 px-0.5">
           <div className="flex items-start justify-between gap-3">
             <div className="min-w-0">
-              <p className="text-xs tracking-wide text-[var(--ink-soft)] uppercase">
-                {tx(stay.neighborhood)} · {tx(stay.city)}
+              <p className="text-xs tracking-wide text-[var(--lagoon)] uppercase">
+                {tx(stay.neighborhood)}
+                <span className="text-[var(--ink-soft)]">
+                  {" "}
+                  · {tx(stay.city)}
+                </span>
               </p>
               <h3 className="mt-1 font-[family-name:var(--font-display),family-name:var(--font-myanmar)] text-xl leading-tight text-[var(--ink)]">
                 {tx(stay.title)}

@@ -150,13 +150,22 @@ export default function AccountPage() {
                 />
               </div>
               <div className="flex items-end">
-                <Button type="submit" disabled={pending || user.pointsBalance < 50}>
+                <Button
+                  type="submit"
+                  variant="marketing"
+                  size="pill"
+                  disabled={pending || user.pointsBalance < 50}
+                >
                   {tx(copy.accountRedeemCta)}
                 </Button>
               </div>
             </form>
             <p className="mt-2 text-xs text-[var(--ink-soft)]">{tx(copy.accountRedeemHint)}</p>
-            {error ? <p className="mt-2 text-sm text-red-700">{error}</p> : null}
+            {error ? (
+              <p className="av-alert mt-2" role="alert">
+                {error}
+              </p>
+            ) : null}
           </div>
         </FadeIn>
 

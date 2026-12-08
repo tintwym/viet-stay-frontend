@@ -79,7 +79,7 @@ export function SiteHeader() {
       >
         <Heart className="size-[1.1rem]" aria-hidden />
         {saved.length ? (
-          <span className="absolute -top-0.5 -right-0.5 flex h-4 min-w-4 items-center justify-center rounded-full bg-[#e0475b] px-1 text-[10px] font-semibold text-white tabular-nums">
+          <span className="absolute -top-0.5 -right-0.5 flex h-4 min-w-4 items-center justify-center rounded-full bg-[var(--lantern)] px-1 text-[10px] font-semibold text-white tabular-nums shadow-sm">
             {saved.length}
           </span>
         ) : null}

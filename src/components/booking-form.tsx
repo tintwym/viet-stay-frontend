@@ -412,7 +412,7 @@ export function BookingForm() {
         </div>
       </div>
       {datesTaken ? (
-        <p role="alert" className="-mt-2 text-sm text-red-700">
+        <p role="alert" className="av-alert -mt-2">
           {tx(copy.datesUnavailable)}{" "}
           <Link
             href={`/homestays/${staySlug}#availability`}
@@ -497,17 +497,17 @@ export function BookingForm() {
       </div>
 
       {status === "error" ? (
-        <p className="text-sm text-red-700" role="alert">
+        <p className="av-alert" role="alert">
           {tx(copy.formError)}
         </p>
       ) : null}
       {status === "date-error" ? (
-        <p className="text-sm text-red-700" role="alert">
+        <p className="av-alert" role="alert">
           {tx(copy.formDateError)}
         </p>
       ) : null}
       {status === "api-error" ? (
-        <p className="text-sm text-red-700" role="alert">
+        <p className="av-alert" role="alert">
           {apiError}
         </p>
       ) : null}
@@ -518,8 +518,10 @@ export function BookingForm() {
         </p>
         <Button
           type="submit"
+          variant="marketing"
+          size="pill"
           disabled={pending || datesTaken}
-          className="order-1 h-11 w-full rounded-full bg-[var(--jade)] px-6 text-white shadow-sm transition hover:bg-[var(--jade-deep)] md:order-2 md:w-auto"
+          className="order-1 w-full md:order-2 md:w-auto"
         >
           {pending ? tx(copy.formSending) : tx(copy.formSubmit)}
         </Button>

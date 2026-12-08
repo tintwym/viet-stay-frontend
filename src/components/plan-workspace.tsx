@@ -56,7 +56,7 @@ function PlanLoading() {
                   done
                     ? "border-[var(--jade)] bg-[var(--jade)] text-white"
                     : active
-                      ? "border-[var(--jade)] text-[var(--jade)]"
+                      ? "border-[var(--lagoon)] text-[var(--lagoon)]"
                       : "border-[var(--ink-soft)]/25",
                 )}
               >
@@ -248,15 +248,17 @@ export function PlanWorkspace() {
         </div>
 
         {error ? (
-          <p className="text-sm text-red-700" role="alert">
+          <p className="av-alert" role="alert">
             {error}
           </p>
         ) : null}
 
         <Button
           type="submit"
+          variant="marketing"
+          size="pill"
           disabled={pending}
-          className="h-11 w-full rounded-full bg-[var(--jade)] text-white hover:bg-[var(--jade-deep)]"
+          className="w-full"
         >
           {pending ? tx(copy.planGenerating) : tx(copy.planGenerate)}
         </Button>

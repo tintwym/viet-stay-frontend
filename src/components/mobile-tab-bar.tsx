@@ -69,7 +69,7 @@ export function MobileTabBar() {
                       aria-hidden
                     />
                     {tab.href === "/saved" && saved.length ? (
-                      <span className="absolute -top-1 -right-2 flex h-4 min-w-4 items-center justify-center rounded-full bg-[#e0475b] px-1 text-[10px] font-semibold text-white tabular-nums">
+                      <span className="absolute -top-1 -right-2 flex h-4 min-w-4 items-center justify-center rounded-full bg-[var(--lantern)] px-1 text-[10px] font-semibold text-white tabular-nums shadow-sm">
                         {saved.length}
                       </span>
                     ) : null}

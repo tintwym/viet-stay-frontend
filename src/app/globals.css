@@ -72,7 +72,9 @@
   --muted-foreground: var(--ink-soft);
   --accent: #d9ece8;
   --accent-foreground: var(--jade-deep);
-  --destructive: oklch(0.577 0.245 27.325);
+  --destructive: #9a4538;
+  --alert: color-mix(in oklab, #9a4538 9%, white);
+  --alert-border: color-mix(in oklab, var(--jade-deep) 14%, #9a4538);
   --border: color-mix(in oklab, var(--ink-soft) 18%, transparent);
   --input: color-mix(in oklab, var(--ink-soft) 18%, transparent);
   --ring: var(--jade);
@@ -217,4 +219,26 @@
 
 .leaflet-container {
   font-family: var(--font-body), sans-serif;
+}
+
+/* Brand-aware form / auth alerts (coastal editorial, not hot SaaS red) */
+.av-alert {
+  border-radius: 0.85rem;
+  border: 1px solid var(--alert-border);
+  background: var(--alert);
+  color: #7a342c;
+  padding: 0.55rem 0.75rem;
+  font-size: 0.875rem;
+  line-height: 1.4;
+}
+
+.av-field-error {
+  margin-top: 0.35rem;
+  font-size: 0.75rem;
+  line-height: 1.35;
+  color: #8a3f36;
+}
+
+.av-meta-lagoon {
+  color: var(--lagoon);
 }

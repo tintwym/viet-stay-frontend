@@ -26,27 +26,28 @@ export default function HomePage() {
           sizes="100vw"
           className="object-cover"
         />
-        <div className="absolute inset-0 bg-[linear-gradient(180deg,color-mix(in_oklab,var(--jade-deep)_48%,transparent)_0%,color-mix(in_oklab,var(--jade-deep)_22%,transparent)_42%,color-mix(in_oklab,var(--mist)_35%,transparent)_78%,var(--mist)_100%)]" />
+        <div className="absolute inset-0 bg-[linear-gradient(180deg,color-mix(in_oklab,var(--jade-deep)_72%,transparent)_0%,color-mix(in_oklab,var(--jade-deep)_42%,transparent)_42%,color-mix(in_oklab,var(--mist)_62%,transparent)_78%,var(--mist)_100%)]" />
+        <div className="absolute inset-0 bg-[radial-gradient(ellipse_80%_55%_at_50%_0%,transparent_35%,color-mix(in_oklab,var(--jade-deep)_28%,transparent)_100%)]" />
         <div className="relative mx-auto flex min-h-[100svh] max-w-6xl flex-col justify-end px-4 pb-[max(3.5rem,env(safe-area-inset-bottom))] pt-28 md:px-6 md:pb-24 xl:max-w-7xl xl:pb-28">
-          <p className="animate-hero-rise font-[family-name:var(--font-display),family-name:var(--font-myanmar)] text-4xl text-white drop-shadow md:text-6xl xl:text-7xl">
+          <p className="animate-hero-rise text-xs font-semibold tracking-[0.18em] text-[var(--lantern)] uppercase">
             {copy.brandMark}
           </p>
-          <h1 className="animate-hero-rise-delay mt-3 max-w-xl font-[family-name:var(--font-display),family-name:var(--font-myanmar)] text-[1.75rem] leading-[1.25] text-white md:mt-4 md:max-w-2xl md:text-4xl md:leading-[1.12] xl:text-[2.75rem]">
+          <h1 className="animate-hero-rise-delay mt-3 max-w-xl font-[family-name:var(--font-display),family-name:var(--font-myanmar)] text-[1.85rem] leading-[1.18] text-white [text-shadow:0_1px_14px_rgba(12,40,34,0.4)] md:mt-4 md:max-w-2xl md:text-5xl md:leading-[1.1] xl:text-[3.25rem]">
             {tx(copy.heroHeadline)}
           </h1>
-          <p className="animate-hero-rise-delay-2 mt-3 max-w-sm text-sm text-white/90 md:mt-4 md:max-w-lg md:text-lg">
+          <p className="animate-hero-rise-delay-2 mt-3 max-w-sm text-sm text-white/95 [text-shadow:0_1px_8px_rgba(12,40,34,0.28)] md:mt-4 md:max-w-lg md:text-lg">
             {tx(copy.heroSupport)}
           </p>
           <div className="animate-hero-rise-delay-2 mt-6 flex flex-col gap-2.5 md:mt-8 md:flex-row md:flex-wrap md:items-center md:gap-3">
             <Link
               href="/homestays"
-              className="inline-flex h-11 items-center justify-center rounded-full bg-white px-6 text-sm font-medium text-[var(--jade-deep)] transition hover:bg-white/90"
+              className="inline-flex h-11 items-center justify-center rounded-full bg-white px-6 text-sm font-medium text-[var(--jade-deep)] shadow-[0_10px_30px_-18px_rgba(12,40,34,0.55)] transition hover:bg-white/90"
             >
               {tx(copy.heroCtaHomestays)}
             </Link>
             <Link
               href="/tours"
-              className="inline-flex h-11 items-center justify-center rounded-full border border-white/65 bg-[var(--jade-deep)]/30 px-6 text-sm font-medium text-white backdrop-blur-sm transition hover:bg-[var(--jade-deep)]/50"
+              className="inline-flex h-11 items-center justify-center rounded-full border border-white/55 bg-[var(--jade-deep)]/35 px-6 text-sm font-medium text-white backdrop-blur-sm transition hover:bg-[var(--jade-deep)]/55"
             >
               {tx(copy.heroCtaTours)}
             </Link>
@@ -111,7 +112,7 @@ export default function HomePage() {
               { title: copy.step3Title, body: copy.step3Body },
             ].map((step, i) => (
               <FadeIn key={step.title.en} delayMs={i * 60}>
-                <p className="text-xs font-semibold tracking-[0.16em] text-[var(--jade)] uppercase">
+                <p className="text-xs font-semibold tracking-[0.16em] text-[var(--lagoon)] uppercase">
                   0{i + 1}
                 </p>
                 <h3 className="mt-2 font-[family-name:var(--font-display),family-name:var(--font-myanmar)] text-2xl text-[var(--ink)]">

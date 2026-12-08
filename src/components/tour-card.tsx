@@ -25,8 +25,12 @@ export function TourCard({ tour }: { tour: Tour }) {
           />
           <div className="absolute inset-0 bg-gradient-to-t from-[var(--jade-deep)]/90 via-[var(--jade-deep)]/35 to-transparent" />
           <div className="absolute inset-x-0 bottom-0 p-4 text-white">
-            <p className="text-xs tracking-wide text-white/90 uppercase drop-shadow">
-              {tx(tour.region)} · {tour.days} {tx(copy.days)}
+            <p className="text-xs tracking-wide text-[color-mix(in_oklab,var(--lagoon)_55%,white)] uppercase drop-shadow">
+              {tx(tour.region)}
+              <span className="text-white/75">
+                {" "}
+                · {tour.days} {tx(copy.days)}
+              </span>
             </p>
             <h3 className="mt-1 font-[family-name:var(--font-display),family-name:var(--font-myanmar)] text-2xl leading-tight">
               {tx(tour.title)}

@@ -231,7 +231,7 @@ function AuthModal({
             "transition-all duration-200 data-[ending-style]:scale-[0.97] data-[ending-style]:opacity-0 data-[starting-style]:scale-[0.97] data-[starting-style]:opacity-0",
           )}
         >
-          <div className="relative border-b border-[var(--ink-soft)]/10 bg-[color-mix(in_oklab,var(--mist)_55%,white)] px-5 pt-5 pb-4">
+          <div className="relative border-b border-[var(--ink-soft)]/10 bg-[linear-gradient(180deg,color-mix(in_oklab,var(--mist)_70%,white)_0%,white_100%)] px-5 pt-5 pb-4">
             <Dialog.Close
               className="absolute top-3.5 right-3.5 flex size-9 items-center justify-center rounded-full text-[var(--ink-soft)] transition-colors hover:bg-black/5 hover:text-[var(--ink)]"
               aria-label={tx(copy.authClose)}
@@ -241,7 +241,10 @@ function AuthModal({
             <div className="flex items-center gap-3 pr-8">
               <BrandMark size={44} />
               <div>
-                <Dialog.Title className="font-[family-name:var(--font-display),serif] text-2xl text-[var(--jade-deep)]">
+                <p className="text-[10px] font-semibold tracking-[0.16em] text-[var(--lantern)] uppercase">
+                  {copy.brandMark}
+                </p>
+                <Dialog.Title className="mt-0.5 font-[family-name:var(--font-display),family-name:var(--font-myanmar)] text-2xl text-[var(--jade-deep)]">
                   {tx(mode === "login" ? copy.authTitle : copy.authRegisterTitle)}
                 </Dialog.Title>
                 <Dialog.Description className="mt-0.5 text-sm text-[var(--ink-soft)]">
@@ -251,7 +254,7 @@ function AuthModal({
             </div>
 
             <div
-              className="mt-4 grid grid-cols-2 rounded-full bg-white/80 p-1 ring-1 ring-[var(--ink-soft)]/10"
+              className="mt-4 grid grid-cols-2 rounded-full bg-white/90 p-1 ring-1 ring-[var(--lagoon)]/15"
               role="tablist"
               aria-label={tx(copy.authTabsLabel)}
             >
@@ -378,7 +381,7 @@ function AuthModal({
                       <span>{tx(copy.authTerms)}</span>
                     </label>
                     {fieldErrors.terms ? (
-                      <p className="mt-1.5 text-xs text-red-700" role="alert">
+                      <p className="av-field-error" role="alert">
                         {fieldErrors.terms}
                       </p>
                     ) : null}
@@ -387,14 +390,20 @@ function AuthModal({
               ) : null}
 
               {formError ? (
-                <p className="rounded-xl bg-red-50 px-3 py-2 text-sm text-red-700" role="alert">
+                <p className="av-alert" role="alert">
                   {formError}
                 </p>
               ) : null}
             </div>
 
             <div className="mt-6 space-y-3">
-              <Button type="submit" className="w-full" disabled={pending}>
+              <Button
+                type="submit"
+                variant="marketing"
+                size="pill"
+                className="w-full"
+                disabled={pending}
+              >
                 {pending ? <Loader2 className="size-4 animate-spin" aria-hidden /> : null}
                 {tx(mode === "login" ? copy.authSignIn : copy.authRegister)}
               </Button>
@@ -451,10 +460,13 @@ function Field({
         autoComplete={autoComplete}
         aria-invalid={Boolean(error)}
         aria-describedby={error ? `${id}-error` : undefined}
-        className={cn("mt-1.5", error && "border-red-300 focus-visible:ring-red-200")}
+        className={cn(
+          "mt-1.5",
+          error && "border-[var(--alert-border)] focus-visible:ring-[color-mix(in_oklab,#9a4538_20%,transparent)]",
+        )}
       />
       {error ? (
-        <p id={`${id}-error`} className="mt-1.5 text-xs text-red-700" role="alert">
+        <p id={`${id}-error`} className="av-field-error" role="alert">
           {error}
         </p>
       ) : null}
@@ -500,7 +512,10 @@ function PasswordField({
           autoComplete={autoComplete}
           aria-invalid={Boolean(error)}
           aria-describedby={error ? `${id}-error` : undefined}
-          className={cn("pr-11", error && "border-red-300 focus-visible:ring-red-200")}
+          className={cn(
+            "pr-11",
+            error && "border-[var(--alert-border)] focus-visible:ring-[color-mix(in_oklab,#9a4538_20%,transparent)]",
+          )}
         />
         <button
           type="button"
@@ -512,7 +527,7 @@ function PasswordField({
         </button>
       </div>
       {error ? (
-        <p id={`${id}-error`} className="mt-1.5 text-xs text-red-700" role="alert">
+        <p id={`${id}-error`} className="av-field-error" role="alert">
           {error}
         </p>
       ) : null}
