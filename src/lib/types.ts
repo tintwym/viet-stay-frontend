@@ -75,6 +75,17 @@ export type TravelPackage = {
   imageAlt: LocalizedString;
   items: PackageItem[];
   highlights: LocalizedString[];
+  inquiryOpen?: boolean | null;
+  opsNote?: LocalizedString | null;
+};
+
+export type TourDeparturePublic = {
+  id: string;
+  departureDate: string;
+  capacity: number;
+  seatsBooked: number;
+  seatsLeft: number;
+  notes: string | null;
 };
 
 export type HomestaySearchParams = {

@@ -13,6 +13,19 @@ function isRenderHostedApi(apiUrl: string) {
   return apiUrl.includes("onrender.com");
 }
 
+function isWakeRetryable(error: unknown): boolean {
+  if (error instanceof ApiError) {
+    return error.status === 502 || error.status === 503 || error.status === 504;
+  }
+  if (error instanceof DOMException && error.name === "AbortError") {
+    return false;
+  }
+  if (error instanceof Error && error.name === "TimeoutError") {
+    return false;
+  }
+  return true;
+}
+
 /** Guest catalog fetch with timeout + short retries (cold Render wake). */
 export async function fetchGuestJson<T>(
   url: string,
@@ -21,7 +34,13 @@ export async function fetchGuestJson<T>(
   const apiRoot =
     process.env.NEXT_PUBLIC_API_URL?.replace(/\/$/, "") ?? "http://localhost:4851";
   const onRender = isRenderHostedApi(apiRoot);
-  const attempts = onRender ? RETRY_DELAYS_MS.length : 1;
+  const method = (init.method ?? "GET").toUpperCase();
+  const callerSignal = init.signal;
+  const allowWakeRetries =
+    onRender && method === "GET" && callerSignal == null;
+  const attempts = allowWakeRetries ? RETRY_DELAYS_MS.length : 1;
+  const signal = callerSignal ?? AbortSignal.timeout(DEFAULT_TIMEOUT_MS);
+  const { signal: _ignored, ...rest } = init;
   let lastError: unknown;
 
   for (let attempt = 0; attempt < attempts; attempt++) {
@@ -30,8 +49,8 @@ export async function fetchGuestJson<T>(
     }
     try {
       const response = await fetch(url, {
-        ...init,
-        signal: AbortSignal.timeout(DEFAULT_TIMEOUT_MS),
+        ...rest,
+        signal,
       });
       if (!response.ok) {
         const body = await response.text();
@@ -47,6 +66,9 @@ export async function fetchGuestJson<T>(
       return (await response.json()) as T;
     } catch (error) {
       lastError = error;
+      if (attempt + 1 >= attempts || !isWakeRetryable(error)) {
+        break;
+      }
     }
   }
 

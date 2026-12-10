@@ -70,7 +70,16 @@ export const uiVi: Record<string, string> = {
     "Mẹo di chuyển từ sân bay, ga hoặc đường bộ — chủ nhà có thể đón nếu bạn báo giờ đến.",
   bookThisStay: "Yêu cầu về chỗ ở này",
   bookThisTour: "Yêu cầu về tour này",
+  tourDeparturesTitle: "Lịch khởi hành sắp tới",
+  tourDeparturesSupport:
+    "Ngày cố định còn chỗ cho tour này — chọn một ngày để điền sẵn yêu cầu.",
+  tourSeatsLeftLabel: "chỗ còn",
+  tourDepartureFull: "Đã kín chỗ",
+  tourDepartureBookCta: "Yêu cầu ngày này",
   bookThisPackage: "Yêu cầu về gói này",
+  packageInquiryClosed: "Tạm dừng yêu cầu cho gói này",
+  packageInquiryClosedHint:
+    "Chúng tôi chưa nhận yêu cầu mới cho gói này. Xem gói khác hoặc nhắn WhatsApp để được gợi ý.",
   backToHomestays: "Về danh sách lưu trú",
   estTotal: "Ước tính",
   addDatesHint: "Thêm ngày để xem ước tính.",

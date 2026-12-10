@@ -16,7 +16,7 @@ import { GuestStepper } from "@/components/ui/guest-stepper";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
-import { requestTripPlan, shareMyTripPlan } from "@/lib/api";
+import { ApiError, requestTripPlan, shareMyTripPlan } from "@/lib/api";
 import { useGuestSession } from "@/lib/auth";
 import { SITE_URL } from "@/lib/site";
 import { addDaysISO, nightsBetween, todayISO } from "@/lib/dates";
@@ -142,6 +142,11 @@ export function PlanWorkspace() {
       return;
     }
 
+    if (interests.length === 0) {
+      setError(tx(copy.planInterestsError));
+      return;
+    }
+
     startTransition(async () => {
       try {
         const result = await requestTripPlan({
@@ -154,9 +159,13 @@ export function PlanWorkspace() {
           notes: notes.trim() || undefined,
         });
         setPlan(result);
-      } catch {
+      } catch (err) {
         setPlan(null);
-        setError(tx(copy.planError));
+        if (err instanceof ApiError && err.message.trim()) {
+          setError(err.message);
+        } else {
+          setError(tx(copy.planError));
+        }
       }
     });
   }

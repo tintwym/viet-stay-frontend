@@ -90,6 +90,10 @@ const uiBase = {
     en: "We couldn’t create a plan right now. Please try again in a moment.",
     my: "အခု အစီအစဉ် မထုတ်နိုင်သေးပါ။ ခဏနေမှ ပြန်ကြိုးစားပါ။",
   },
+  planInterestsError: {
+    en: "Choose at least one interest so we can build your itinerary.",
+    my: "အစီအစဉ်ချရန် စိတ်ဝင်စားမှု အနည်းဆုံး တစ်ခု ရွေးပါ။",
+  },
   heroCtaPlan: { en: "Plan with AI", my: "AI နဲ့ စီစဉ်ရန်" },
   heroHeadline: {
     en: "Vietnam, planned with quiet clarity.",
@@ -127,6 +131,17 @@ const uiBase = {
   },
   inclusions: { en: "What’s included", my: "ပါဝင်သောအရာများ" },
   bookThisTour: { en: "Inquire about this tour", my: "ဤခရီးစဉ်ကို မေးမြန်းရန်" },
+  tourDeparturesTitle: {
+    en: "Upcoming departures",
+    my: "ရှေ့လျား ထွက်ခွာရက်များ",
+  },
+  tourDeparturesSupport: {
+    en: "Fixed dates with seats held for this tour — pick one to pre-fill your inquiry.",
+    my: "ဤခရီးစဉ်အတွက် နေရာများ ထားရှိသော ရက်များ — မေးမြန်းရန် တစ်ခု ရွေးပါ။",
+  },
+  tourSeatsLeftLabel: { en: "seats left", my: "နေရာ ကျန်" },
+  tourDepartureFull: { en: "Fully booked", my: "ပြည့်သွားပြီ" },
+  tourDepartureBookCta: { en: "Inquire for this date", my: "ဤရက်အတွက် မေးမြန်းရန်" },
   bookThisStay: { en: "Inquire about this stay", my: "ဤတည်းခိုရာကို မေးမြန်းရန်" },
   amenities: { en: "Amenities", my: "အဆင်ပြေမှုများ" },
   hostNotes: { en: "Host notes", my: "အိမ်ရှင်မှတ်ချက်" },
@@ -194,6 +209,14 @@ const uiBase = {
   },
   backToPackages: { en: "Back to packages", my: "ပက်ကေ့ချ်များသို့ ပြန်ရန်" },
   bookThisPackage: { en: "Inquire about this package", my: "ဤပက်ကေ့ချ်ကို မေးမြန်းရန်" },
+  packageInquiryClosed: {
+    en: "Inquiries paused for this package",
+    my: "ဤပက်ကေ့ဂျ်အတွက် မေးမြန်းမှု ခေတ္တရပ်ထား",
+  },
+  packageInquiryClosedHint: {
+    en: "We’re not taking new requests for this bundle right now. Browse other packages or message us on WhatsApp for alternatives.",
+    my: "ဤပေါင်းစပ်အတွက် ယခုအချိန် မေးမြန်းချက်မယူပါ။ အခြား ပက်ကေ့ဂျ်များ ကြည့်ပါ သို့မဟုတ် WhatsApp ဖြင့် ဆက်သွယ်ပါ။",
+  },
   packageIncludes: { en: "What's included", my: "ပါဝင်သည်များ" },
   packageCombo: { en: "Combo", my: "ပေါင်းစပ်" },
   featuredPackages: { en: "Curated packages", my: "ရွေးချယ်ထားသော ပက်ကေ့ချ်များ" },

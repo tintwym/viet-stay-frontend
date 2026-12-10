@@ -22,6 +22,7 @@ export function PackageDetail({
   useDarkHeroHeader();
 
   const bookingHref = `/booking?for=package:${pkg.slug}`;
+  const inquiryOpen = pkg.inquiryOpen !== false;
 
   return (
     <>
@@ -119,21 +120,38 @@ export function PackageDetail({
                     </li>
                   ))}
                 </ul>
-                <Link
-                  href={bookingHref}
-                  className="mt-6 inline-flex h-11 w-full items-center justify-center rounded-full bg-[var(--jade)] text-sm font-medium text-white transition hover:bg-[var(--jade-deep)]"
-                >
-                  {tx(copy.bookThisPackage)}
-                </Link>
-                <div className="mt-3">
-                  <WhatsAppCta
-                    variant="button"
-                    className="w-full"
-                    interest="package"
-                    selection={`package:${pkg.slug}`}
-                    selectionLabel={tx(pkg.title)}
-                  />
-                </div>
+                {inquiryOpen ? (
+                  <>
+                    <Link
+                      href={bookingHref}
+                      className="mt-6 inline-flex h-11 w-full items-center justify-center rounded-full bg-[var(--jade)] text-sm font-medium text-white transition hover:bg-[var(--jade-deep)]"
+                    >
+                      {tx(copy.bookThisPackage)}
+                    </Link>
+                    <div className="mt-3">
+                      <WhatsAppCta
+                        variant="button"
+                        className="w-full"
+                        interest="package"
+                        selection={`package:${pkg.slug}`}
+                        selectionLabel={tx(pkg.title)}
+                      />
+                    </div>
+                  </>
+                ) : (
+                  <div className="mt-6 rounded-2xl border border-[var(--ink-soft)]/15 bg-[var(--mist)]/80 px-4 py-4 text-sm">
+                    <p className="font-semibold text-[var(--jade-deep)]">
+                      {tx(copy.packageInquiryClosed)}
+                    </p>
+                    <p className="mt-2 text-[var(--ink-soft)]">{tx(copy.packageInquiryClosedHint)}</p>
+                    <Link
+                      href="/packages"
+                      className="mt-4 inline-block text-sm font-medium text-[var(--jade)] underline-offset-4 hover:underline"
+                    >
+                      {tx(copy.backToPackages)} →
+                    </Link>
+                  </div>
+                )}
               </div>
             </FadeIn>
           </aside>

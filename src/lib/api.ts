@@ -11,6 +11,7 @@ import type {
   Homestay,
   HomestaySearchParams,
   Tour,
+  TourDeparturePublic,
   TravelPackage,
   PublicGuestQuote,
   ShareLink,
@@ -56,6 +57,10 @@ export function fetchTours() {
 
 export function fetchTour(slug: string) {
   return request<Tour>(`/api/tours/${slug}`);
+}
+
+export function fetchTourDepartures(slug: string) {
+  return request<TourDeparturePublic[]>(`/api/tours/${encodeURIComponent(slug)}/departures`);
 }
 
 export function fetchPackages() {

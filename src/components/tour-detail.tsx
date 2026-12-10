@@ -8,6 +8,7 @@ import { ItineraryTimeline } from "@/components/itinerary-timeline";
 import { useFormatPrice } from "@/components/currency-provider";
 import { useLocale } from "@/components/locale-provider";
 import { SaveButton } from "@/components/save-button";
+import { TourDeparturesList } from "@/components/tour-departures-list";
 import { WhatsAppCta } from "@/components/whatsapp-cta";
 import type { Tour } from "@/lib/types";
 
@@ -102,6 +103,7 @@ export function TourDetail({ tour }: { tour: Tour }) {
           </div>
 
           <aside className="h-fit space-y-8 lg:sticky lg:top-8">
+            <TourDeparturesList tourSlug={tour.slug} tourDays={tour.days} />
             <FadeIn delayMs={120}>
               <div className="rounded-3xl border border-[var(--ink-soft)]/10 bg-white/80 p-6 backdrop-blur">
                 <h2 className="font-[family-name:var(--font-display),family-name:var(--font-myanmar)] text-2xl text-[var(--ink)]">
