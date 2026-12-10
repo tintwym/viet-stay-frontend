@@ -1,6 +1,7 @@
 export type LocalizedString = {
   en: string;
   my: string;
+  vi?: string;
 };
 
 export type DayPart = "morning" | "afternoon" | "evening";
@@ -193,7 +194,7 @@ export type ShareLink = {
 };
 
 export type TripPlanRequest = {
-  locale: "en" | "my";
+  locale: "en" | "my" | "vi";
   budgetUsd?: number;
   checkIn: string;
   checkOut: string;

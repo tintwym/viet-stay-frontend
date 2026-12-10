@@ -27,7 +27,7 @@ export function bookingStatusLabel(
     confirmed: { en: string; my: string };
     closed: { en: string; my: string };
   },
-  locale: "en" | "my",
+  locale: "en" | "my" | "vi",
 ): string {
   const key = status.toLowerCase().replace(/-/g, "_");
   const map: Record<string, { en: string; my: string }> = {
@@ -37,5 +37,6 @@ export function bookingStatusLabel(
     closed: labels.closed,
   };
   const row = map[key] ?? labels.new;
+  if (locale === "vi") return row.en;
   return row[locale];
 }

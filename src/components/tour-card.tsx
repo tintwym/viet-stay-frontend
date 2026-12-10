@@ -2,12 +2,14 @@
 
 import Image from "next/image";
 import Link from "next/link";
+import { useFormatPrice } from "@/components/currency-provider";
 import { useLocale } from "@/components/locale-provider";
 import { SaveButton } from "@/components/save-button";
 import type { Tour } from "@/lib/types";
 
 export function TourCard({ tour }: { tour: Tour }) {
   const { copy, tx } = useLocale();
+  const formatPrice = useFormatPrice();
 
   return (
     <div className="relative">
@@ -39,7 +41,7 @@ export function TourCard({ tour }: { tour: Tour }) {
               {tx(tour.summary)}
             </p>
             <p className="mt-3 text-sm font-medium text-[var(--lantern)]">
-              {tx(copy.from)} ${tour.priceFromUsd}
+              {tx(copy.from)} {formatPrice(tour.priceFromUsd)}
               <span className="text-white/85">{tx(copy.perPerson)}</span>
             </p>
           </div>

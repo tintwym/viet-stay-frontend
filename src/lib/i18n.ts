@@ -1,17 +1,39 @@
-export type Locale = "en" | "my";
+import { uiVi } from "@/lib/i18n-vi";
+
+export type Locale = "en" | "my" | "vi";
 
 export const LOCALE_COOKIE = "anviet-locale";
 
 export type LocalizedString = {
   en: string;
   my: string;
+  vi?: string;
 };
 
+export function parseLocale(raw: string | undefined): Locale {
+  if (raw === "my") return "my";
+  if (raw === "vi") return "vi";
+  return "en";
+}
+
 export function t(value: LocalizedString, locale: Locale): string {
+  if (locale === "vi") return value.vi ?? value.en;
   return value[locale];
 }
 
-export const ui = {
+function withVi<const T extends Record<string, LocalizedString | string>>(base: T): T {
+  const next = { ...base } as T;
+  for (const [key, vi] of Object.entries(uiVi)) {
+    if (!vi || !(key in next)) continue;
+    const entry = next[key as keyof T];
+    if (entry && typeof entry === "object" && "en" in entry) {
+      next[key as keyof T] = { ...entry, vi } as T[keyof T];
+    }
+  }
+  return next;
+}
+
+const uiBase = {
   brand: { en: "An Việt", my: "အန်ဗီယက်" },
   brandMark: "An Việt",
   navHome: { en: "Home", my: "ပင်မ" },
@@ -481,14 +503,40 @@ export const ui = {
   prevMonth: { en: "Previous month", my: "ယခင်လ" },
   nextMonth: { en: "Next month", my: "နောက်လ" },
 
-  reviewsTitle: { en: "Example guest stories", my: "ဧည့်သည် နမူနာများ" },
+  reviewsTitle: { en: "Guest reviews", my: "ဧည့်သည် သုံးသပ်ချက်" },
   reviewsShowing: { en: "Showing", my: "ပြသထားသည်" },
   reviewsOf: { en: "of", my: "/" },
   reviewsLabel: { en: "reviews", my: "သုံးသပ်ချက်" },
-  reviewsSampleNote: {
-    en: "Featured sample reviews while we collect more guest feedback.",
-    my: "ဧည့်သည် သုံးသပ်ချက်များ ပိုစုဆောင်းနေစဉ် ပြသထားသော နမူနာများ ဖြစ်သည်။",
+  reviewsComingSoon: {
+    en: "Reviews are coming soon — we only show moderated guest feedback.",
+    my: "သုံးသပ်ချက်များ မကြာမီ — စစ်ထုတ်ထားသော ဧည့်သည် တုံ့ပြန်ချက်သာ ပြမည်။",
   },
+  reviewsVerifiedNote: {
+    en: "Verified stay feedback.",
+    my: "အတည်ပြုထား ဧည့်သည် တုံ့ပြန်ချက်။",
+  },
+  priceBreakdownTitle: { en: "Price estimate", my: "ကုန်ကျ ခန့်မှန်း" },
+  priceBreakdownHint: {
+    en: "Indicative inquiry estimate — not online checkout.",
+    my: "မေးမြန်းချက် ခန့်မှန်းကုန်ကျ — အွန်လိုင်း ငွေချေမှု မဟုတ်။",
+  },
+  priceCleaningFee: { en: "Cleaning fee", my: "သန့်ရှင်းရေး ခ" },
+  priceServiceFee: { en: "Service fee", my: "ဝန်ဆောင်ခ" },
+  priceTax: { en: "Tax (est.)", my: "အခွန် (ခန့်)" },
+  priceTotalInquiry: { en: "Est. inquiry total", my: "မေးမြန်း ခန့်မှန်း စုစုပေါင်း" },
+  cancellationTitle: { en: "Cancellation (inquiry stage)", my: "ပယ်ဖျက်ခြင်း (မေးမြန်းအဆင့်)" },
+  cancellationFlexible: {
+    en: "Before the host confirms, you can change dates or cancel by email or WhatsApp at no charge. After confirmation, the host’s policy and our terms apply.",
+    my: "အိမ်ရှင် မအတည်ပြုမီ အီးမေးလ်/WhatsApp ဖြင့် ရက်ပြောင်း သို့မဟုတ် အခမဲ့ ပယ်ဖျက်နိုင်သည်။ အတည်ပြုပြီးပါက အိမ်ရှင် မူဝါဒနှင့် ကျွန်ုပ်တို့ စည်းကမ်းများ သက်ရောက်သည်။",
+  },
+  currencyLabel: { en: "Display currency", my: "ပြသမည့် ငွေကြေး" },
+  currencyUsd: { en: "USD", my: "USD" },
+  currencyVnd: { en: "VND", my: "VND" },
+  fxDisclaimer: {
+    en: "VND uses an indicative rate — not a live FX quote.",
+    my: "VND သည် ခန့်မှန်းလဲနှုန်း သာ — တိုက်ရိုက် FX မဟုတ်။",
+  },
+  bookingSummaryTitle: { en: "Trip summary", my: "ခရီးအကျဉ်း" },
 
   save: { en: "Save", my: "သိမ်းရန်" },
   saved: { en: "Saved", my: "သိမ်းထားပြီး" },
@@ -667,6 +715,18 @@ export const ui = {
   showMap: { en: "Show map", my: "မြေပုံပြရန်" },
   showList: { en: "Show list", my: "စာရင်းပြရန်" },
   mapLoading: { en: "Loading map…", my: "မြေပုံ ဖွင့်နေသည်…" },
+  mapUnavailable: {
+    en: "Interactive map is resting — pins listed below.",
+    my: "အင်တိုက်ရိုက် မြေပုံ မရနိုင်သော်လည်း အောက်တွင် နေရာများ ပါပြီ။",
+  },
+  mapUnavailableConfig: {
+    en: "Map tiles not configured — browse stays by area below.",
+    my: "မြေပုံအတွက် ဆက်တင် မပြည့်စုံသေးပါ — အောက်တွင် ဒေသအလိုက် ကြည့်ပါ။",
+  },
+  loadStatusWaking: {
+    en: "Waking API… loading catalog",
+    my: "API နိုးနေသည်… စာရင်း ဖွင့်နေပါသည်",
+  },
 
   tourRegion: { en: "Region", my: "ဒေသ" },
   tourAllRegions: { en: "All regions", my: "ဒေသအားလုံး" },
@@ -684,6 +744,8 @@ export const ui = {
   resetFilters: { en: "Reset filters", my: "စစ်ထုတ်မှု ပြန်ချရန်" },
 } as const;
 
+const uiWithVi = withVi(uiBase);
+export const ui = uiWithVi;
 export type UiKey = keyof typeof ui;
 
 export function propertyTypeLabel(

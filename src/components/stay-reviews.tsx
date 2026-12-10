@@ -3,11 +3,14 @@
 import { Star } from "lucide-react";
 import { useLocale } from "@/components/locale-provider";
 import type { Review } from "@/lib/types";
+import type { Locale } from "@/lib/i18n";
 
-function formatMonth(value: string, locale: "en" | "my") {
+function formatMonth(value: string, locale: Locale) {
   const [year, month] = value.split("-").map(Number);
   if (!year || !month) return value;
-  return new Intl.DateTimeFormat(locale === "my" ? "my-MM" : "en-GB", {
+  const intl =
+    locale === "vi" ? "vi-VN" : locale === "my" ? "my-MM" : "en-GB";
+  return new Intl.DateTimeFormat(intl, {
     month: "long",
     year: "numeric",
   }).format(new Date(year, month - 1, 1));
@@ -16,10 +19,7 @@ function formatMonth(value: string, locale: "en" | "my") {
 export function StayReviews({ reviews }: { reviews: Review[] | null }) {
   const { locale, copy, tx } = useLocale();
 
-  const showSampleNote =
-    reviews != null &&
-    reviews.length > 0 &&
-    reviews.every((review) => !review.source || review.source === "sample");
+  const moderated = reviews?.filter((review) => review.source !== "sample") ?? [];
 
   return (
     <section
@@ -32,9 +32,6 @@ export function StayReviews({ reviews }: { reviews: Review[] | null }) {
       >
         {tx(copy.reviewsTitle)}
       </h2>
-      {showSampleNote ? (
-        <p className="mt-2 text-sm text-[var(--ink-soft)]">{tx(copy.reviewsSampleNote)}</p>
-      ) : null}
 
       {reviews === null ? (
         <div className="mt-6 grid gap-4 md:grid-cols-2" aria-hidden>
@@ -42,10 +39,11 @@ export function StayReviews({ reviews }: { reviews: Review[] | null }) {
             <div key={key} className="h-32 animate-pulse rounded-2xl bg-[var(--jade)]/5" />
           ))}
         </div>
-      ) : reviews.length > 0 ? (
+      ) : moderated.length > 0 ? (
         <>
+          <p className="mt-2 text-sm text-[var(--ink-soft)]">{tx(copy.reviewsVerifiedNote)}</p>
           <ul className="mt-6 grid gap-4 md:grid-cols-2">
-            {reviews.map((review) => (
+            {moderated.map((review) => (
               <li
                 key={`${review.name}-${review.date}`}
                 className="rounded-2xl border border-[var(--ink-soft)]/10 bg-white/80 p-5"
@@ -86,7 +84,11 @@ export function StayReviews({ reviews }: { reviews: Review[] | null }) {
             ))}
           </ul>
         </>
-      ) : null}
+      ) : (
+        <p className="mt-4 rounded-2xl border border-dashed border-[var(--ink-soft)]/18 bg-[var(--mist)]/50 px-4 py-6 text-sm leading-relaxed text-[var(--ink-soft)]">
+          {tx(copy.reviewsComingSoon)}
+        </p>
+      )}
     </section>
   );
 }

@@ -48,7 +48,9 @@ export function isISODate(value: string | null | undefined): value is string {
 export function formatShortDate(value: string, locale: Locale) {
   const date = parseISODate(value);
   if (!date) return value;
-  return new Intl.DateTimeFormat(locale === "my" ? "my-MM" : "en-GB", {
+  const intl =
+    locale === "vi" ? "vi-VN" : locale === "my" ? "my-MM" : "en-GB";
+  return new Intl.DateTimeFormat(intl, {
     day: "numeric",
     month: "short",
   }).format(date);

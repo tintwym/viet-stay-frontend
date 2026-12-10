@@ -1,3 +1,4 @@
+import { fetchGuestJson } from "@/lib/api-fetch";
 import type {
   Availability,
   BookingPayload,
@@ -25,15 +26,7 @@ const GUEST_TOKEN_KEY = "anviet-guest-token";
 
 export type { GuestProfile };
 
-export class ApiError extends Error {
-  constructor(
-    message: string,
-    readonly status: number,
-  ) {
-    super(message);
-    this.name = "ApiError";
-  }
-}
+export { ApiError } from "@/lib/api-error";
 
 function guestAuthHeader(): Record<string, string> {
   if (typeof window === "undefined") return {};
@@ -42,7 +35,7 @@ function guestAuthHeader(): Record<string, string> {
 }
 
 async function request<T>(path: string, init?: RequestInit): Promise<T> {
-  const response = await fetch(`${API_URL}${path}`, {
+  return fetchGuestJson<T>(`${API_URL}${path}`, {
     ...init,
     headers: {
       "Content-Type": "application/json",
@@ -51,20 +44,6 @@ async function request<T>(path: string, init?: RequestInit): Promise<T> {
     },
     cache: "no-store",
   });
-
-  if (!response.ok) {
-    const body = await response.text();
-    let message = body || `Request failed (${response.status})`;
-    try {
-      const parsed = JSON.parse(body) as { error?: string };
-      if (parsed.error) message = parsed.error;
-    } catch {
-      /* keep raw text */
-    }
-    throw new ApiError(message, response.status);
-  }
-
-  return response.json() as Promise<T>;
 }
 
 export function getApiUrl() {

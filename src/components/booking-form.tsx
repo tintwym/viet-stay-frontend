@@ -2,7 +2,7 @@
 
 import { useEffect, useMemo, useState, useTransition } from "react";
 import Link from "next/link";
-import { useSearchParams } from "next/navigation";
+import { useRouter, useSearchParams } from "next/navigation";
 import { CheckCircle2, MessageCircle } from "lucide-react";
 import { useAuthModal } from "@/components/auth-modal";
 import { DateRangeFields } from "@/components/date-range-fields";
@@ -19,14 +19,17 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { Textarea } from "@/components/ui/textarea";
+import { StayPriceBreakdown } from "@/components/stay-price-breakdown";
 import { useApiData } from "@/hooks/use-api-data";
 import {
   ApiError,
   fetchBookingTargets,
+  fetchHomestay,
   fetchHomestayAvailability,
   fetchMyRedemptions,
   submitBooking,
 } from "@/lib/api";
+import { estimateStayPrice } from "@/lib/stay-pricing";
 import { useGuestSession } from "@/lib/auth";
 import { CONTACT } from "@/lib/contact";
 import { whatsappHref } from "@/lib/whatsapp";
@@ -51,10 +54,13 @@ type FormState = {
   message: string;
 };
 
+const BOOKING_DRAFT_KEY = "anviet-booking-draft";
+
 export function BookingForm() {
   const { locale, copy, tx } = useLocale();
   const { user } = useGuestSession();
   const { openAuth } = useAuthModal();
+  const router = useRouter();
   const searchParams = useSearchParams();
   const preset = searchParams.get("for") ?? "";
   const [pending, startTransition] = useTransition();
@@ -96,6 +102,30 @@ export function BookingForm() {
   }, []);
 
   useEffect(() => {
+    const preset = searchParams.get("for") ?? "";
+    const paramIn = searchParams.get("checkIn");
+    const paramOut = searchParams.get("checkOut");
+    const paramGuests = Number(searchParams.get("guests"));
+    const derivedInterest: FormState["interest"] | null = preset.startsWith("homestay:")
+      ? "homestay"
+      : preset.startsWith("tour:")
+        ? "tour"
+        : preset.startsWith("package:")
+          ? "package"
+          : null;
+
+    setForm((prev) => ({
+      ...prev,
+      ...(derivedInterest ? { interest: derivedInterest } : {}),
+      selection: preset || prev.selection,
+      checkIn: isISODate(paramIn) ? paramIn : prev.checkIn,
+      checkOut: isISODate(paramOut) ? paramOut : prev.checkOut,
+      guests:
+        paramGuests >= 1 ? Math.min(20, paramGuests) : prev.guests || 2,
+    }));
+  }, [searchParams]);
+
+  useEffect(() => {
     if (!user) {
       setRedemptions([]);
       setRedemptionId("");
@@ -131,6 +161,10 @@ export function BookingForm() {
   const staySlug = form.selection.startsWith("homestay:")
     ? form.selection.slice("homestay:".length)
     : "";
+  const stayDetails = useApiData<import("@/lib/types").Homestay | null>(
+    () => (staySlug ? fetchHomestay(staySlug) : Promise.resolve(null)),
+    [staySlug],
+  );
   const availability = useApiData(
     () =>
       staySlug
@@ -145,9 +179,58 @@ export function BookingForm() {
       rangesOverlap(range, { start: form.checkIn, end: form.checkOut }),
     );
 
+  const nights = nightsBetween(form.checkIn, form.checkOut);
+  const stayEstimate =
+    isStay &&
+    nights > 0 &&
+    stayDetails.status === "success" &&
+    stayDetails.data
+      ? estimateStayPrice(stayDetails.data.priceFromUsd, nights)
+      : null;
+
+  function persistTripQuery(merged: FormState) {
+    const params = new URLSearchParams(searchParams.toString());
+    if (merged.selection) params.set("for", merged.selection);
+    else params.delete("for");
+    if (merged.checkIn) params.set("checkIn", merged.checkIn);
+    else params.delete("checkIn");
+    if (merged.checkOut) params.set("checkOut", merged.checkOut);
+    else params.delete("checkOut");
+    if (merged.guests) params.set("guests", String(merged.guests));
+    else params.delete("guests");
+    const qs = params.toString();
+    router.replace(qs ? `/booking?${qs}` : "/booking", { scroll: false });
+    try {
+      sessionStorage.setItem(
+        BOOKING_DRAFT_KEY,
+        JSON.stringify({
+          selection: merged.selection,
+          checkIn: merged.checkIn,
+          checkOut: merged.checkOut,
+          guests: merged.guests,
+          interest: merged.interest,
+        }),
+      );
+    } catch {
+      /* ignore */
+    }
+  }
+
   function update<K extends keyof FormState>(key: K, value: FormState[K]) {
     setStatus("idle");
-    setForm((prev) => ({ ...prev, [key]: value }));
+    setForm((prev) => {
+      const next = { ...prev, [key]: value };
+      if (
+        key === "selection" ||
+        key === "checkIn" ||
+        key === "checkOut" ||
+        key === "guests" ||
+        key === "interest"
+      ) {
+        persistTripQuery(next);
+      }
+      return next;
+    });
   }
 
   function onSubmit(event: React.FormEvent) {
@@ -318,6 +401,28 @@ export function BookingForm() {
 
   return (
     <form onSubmit={onSubmit} className="space-y-5" noValidate>
+      {selectedLabel || stayEstimate ? (
+        <div className="rounded-2xl border border-[var(--jade)]/18 bg-[var(--mist)]/70 p-4 sm:p-5">
+          <p className="text-xs font-semibold tracking-[0.14em] text-[var(--lantern)] uppercase">
+            {tx(copy.bookingSummaryTitle)}
+          </p>
+          {selectedLabel ? (
+            <p className="mt-2 font-medium text-[var(--ink)]">{tx(selectedLabel)}</p>
+          ) : null}
+          {form.checkIn && form.checkOut && nights > 0 ? (
+            <p className="mt-1 text-sm text-[var(--ink-soft)]">
+              {formatDateRange(form.checkIn, form.checkOut, locale)} · {nights}{" "}
+              {nights === 1 ? tx(copy.night) : tx(copy.nights)} · {form.guests}{" "}
+              {tx(form.guests === 1 ? copy.guestOne : copy.guestMany)}
+            </p>
+          ) : null}
+          {stayEstimate ? (
+            <div className="mt-4 border-t border-[var(--ink-soft)]/10 pt-4">
+              <StayPriceBreakdown estimate={stayEstimate} compact />
+            </div>
+          ) : null}
+        </div>
+      ) : null}
       <fieldset className={sectionClass}>
         <legend className="px-1 text-xs font-semibold tracking-[0.14em] text-[var(--lantern)] uppercase">
           {tx(copy.formSectionTrip)}
@@ -379,7 +484,11 @@ export function BookingForm() {
             endLabel={isStay ? copy.formCheckOut : copy.tripEnd}
             onChange={(next) => {
               setStatus("idle");
-              setForm((prev) => ({ ...prev, ...next }));
+              setForm((prev) => {
+                const merged = { ...prev, ...next };
+                persistTripQuery(merged);
+                return merged;
+              });
             }}
           />
           <div className="col-span-2 flex min-w-0 flex-col gap-1.5 md:col-span-1">

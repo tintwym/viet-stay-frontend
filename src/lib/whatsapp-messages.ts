@@ -26,6 +26,13 @@ const lines: Record<
     dates: (v) => `ရက်များ: ${v}`,
     guests: (n) => `ဧည့်သည်: ${n}`,
   },
+  vi: {
+    open: "Chào An Việt — tôi muốn hỏi về chuyến đi.",
+    selection: (v) => `Lựa chọn: ${v}`,
+    type: (v) => `Loại: ${v}`,
+    dates: (v) => `Ngày: ${v}`,
+    guests: (n) => `Khách: ${n}`,
+  },
 };
 
 export function buildWhatsAppMessage(params: WhatsAppInquiry = {}): string {

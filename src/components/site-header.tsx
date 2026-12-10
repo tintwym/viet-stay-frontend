@@ -7,6 +7,7 @@ import { Heart, UserRound } from "lucide-react";
 import { useAuthModal } from "@/components/auth-modal";
 import { BrandMark } from "@/components/brand-mark";
 import { useHeaderSurface } from "@/components/header-surface";
+import { CurrencyToggle } from "@/components/currency-toggle";
 import { LanguageToggle } from "@/components/language-toggle";
 import { useLocale } from "@/components/locale-provider";
 import { useGuestSession } from "@/lib/auth";
@@ -173,6 +174,10 @@ export function SiteHeader() {
               <UserRound className="size-[1.1rem]" aria-hidden />
             </button>
           )}
+          <CurrencyToggle
+            tone={solid ? "light" : "hero"}
+            className="ml-1 hidden lg:inline-flex"
+          />
           <LanguageToggle
             tone={solid ? "light" : "hero"}
             className="ml-1"
@@ -204,6 +209,7 @@ export function SiteHeader() {
               <UserRound className="size-[1.1rem]" aria-hidden />
             </button>
           )}
+          <CurrencyToggle tone={solid ? "light" : "hero"} />
           <LanguageToggle tone={solid ? "light" : "hero"} />
         </div>
       </div>

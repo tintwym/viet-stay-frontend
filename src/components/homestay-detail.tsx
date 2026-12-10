@@ -12,16 +12,20 @@ import { PhotoGalleryDialog } from "@/components/photo-gallery-dialog";
 import { SaveButton } from "@/components/save-button";
 import { InquiryTrust } from "@/components/inquiry-trust";
 import { WhatsAppCta } from "@/components/whatsapp-cta";
+import { useFormatPrice } from "@/components/currency-provider";
+import { StayPriceBreakdown } from "@/components/stay-price-breakdown";
 import { StayReviews } from "@/components/stay-reviews";
 import { useApiData } from "@/hooks/use-api-data";
 import { fetchHomestayAvailability, fetchHomestayReviews } from "@/lib/api";
 import { formatDateRange, isISODate, nightsBetween, rangesOverlap } from "@/lib/dates";
 import { propertyTypeLabel } from "@/lib/i18n";
+import { estimateStayPrice } from "@/lib/stay-pricing";
 import type { Homestay } from "@/lib/types";
 import { cn } from "@/lib/utils";
 
 export function HomestayDetail({ stay }: { stay: Homestay }) {
   const { locale, copy, tx } = useLocale();
+  const formatPrice = useFormatPrice();
   const router = useRouter();
   const pathname = usePathname();
   const searchParams = useSearchParams();
@@ -38,7 +42,8 @@ export function HomestayDetail({ stay }: { stay: Homestay }) {
   const checkOut = isISODate(paramOut) ? paramOut : "";
   const nights = nightsBetween(checkIn, checkOut);
   const hasDates = nights > 0;
-  const guests = Math.max(1, Number(searchParams.get("guests")) || 0);
+  const guestsParam = searchParams.get("guests");
+  const guests = guestsParam ? Math.max(1, Number(guestsParam) || 1) : 0;
   const datesTaken =
     hasDates && booked.some((range) => rangesOverlap(range, { start: checkIn, end: checkOut }));
 
@@ -69,6 +74,7 @@ export function HomestayDetail({ stay }: { stay: Homestay }) {
   }
 
   const nightsLabel = `${nights} ${nights === 1 ? tx(copy.night) : tx(copy.nights)}`;
+  const priceEstimate = hasDates ? estimateStayPrice(stay.priceFromUsd, nights) : null;
 
   const shown = gallery.slice(0, 5);
   const gridLayout =
@@ -245,8 +251,10 @@ export function HomestayDetail({ stay }: { stay: Homestay }) {
               <h2 className="font-[family-name:var(--font-display),family-name:var(--font-myanmar)] text-3xl text-[var(--ink)]">
                 {tx(copy.gettingHereTitle)}
               </h2>
-              <p className="mt-2 text-sm text-[var(--ink-soft)]">{tx(copy.gettingHereSupport)}</p>
-              <p className="mt-3 max-w-2xl leading-relaxed text-[var(--ink-soft)]">
+              {!stay.gettingHere ? (
+                <p className="mt-2 text-sm text-[var(--ink-soft)]">{tx(copy.gettingHereSupport)}</p>
+              ) : null}
+              <p className="mt-3 max-w-none break-words text-base leading-relaxed text-[var(--ink-soft)]">
                 {stay.gettingHere ? tx(stay.gettingHere) : tx(copy.gettingHereSupport)}
               </p>
             </FadeIn>
@@ -288,26 +296,22 @@ export function HomestayDetail({ stay }: { stay: Homestay }) {
               <div className="av-marketing-surface p-6 md:mx-auto md:max-w-md lg:mx-0 lg:max-w-none">
                 <p className="font-[family-name:var(--font-display),family-name:var(--font-myanmar)] text-3xl text-[var(--ink)]">
                   <span className="text-[var(--lantern)]">
-                    ${stay.priceFromUsd}
+                    {formatPrice(stay.priceFromUsd)}
                   </span>
                   <span className="text-base font-normal text-[var(--ink-soft)]">
                     {tx(copy.perNight)}
                   </span>
                 </p>
-                <div className="mt-5 space-y-2 rounded-2xl border border-[var(--ink-soft)]/12 bg-[var(--mist)]/70 p-4 text-sm text-[var(--ink-soft)]">
-                  {hasDates ? (
+                <div className="mt-5 space-y-3 rounded-2xl border border-[var(--ink-soft)]/12 bg-[var(--mist)]/70 p-4 text-sm text-[var(--ink-soft)]">
+                  {hasDates && priceEstimate ? (
                     <>
                       <p className="font-medium text-[var(--ink)]">
                         {formatDateRange(checkIn, checkOut, locale)} · {nightsLabel}
                       </p>
-                      <p className="flex items-baseline justify-between gap-3">
-                        <span>
-                          ${stay.priceFromUsd} × {nightsLabel}
-                        </span>
-                        <span className="font-semibold text-[var(--ink)]">
-                          {tx(copy.estTotal)} ${stay.priceFromUsd * nights}
-                        </span>
+                      <p className="text-xs font-semibold tracking-[0.12em] text-[var(--lantern)] uppercase">
+                        {tx(copy.priceBreakdownTitle)}
                       </p>
+                      <StayPriceBreakdown estimate={priceEstimate} compact />
                     </>
                   ) : (
                     <a href="#availability" className="block underline-offset-4 hover:underline">
@@ -323,7 +327,16 @@ export function HomestayDetail({ stay }: { stay: Homestay }) {
                   <p>
                     {tx(stay.neighborhood)}, {tx(stay.city)} · {stay.maxGuests}{" "}
                     {tx(copy.guests)}
+                    {guests > 0
+                      ? ` · ${guests} ${tx(guests === 1 ? copy.guestOne : copy.guestMany)}`
+                      : ""}
                   </p>
+                </div>
+                <div className="mt-4 rounded-2xl border border-[var(--ink-soft)]/10 bg-white/60 p-4 text-sm text-[var(--ink-soft)]">
+                  <p className="text-xs font-semibold tracking-[0.12em] text-[var(--lantern)] uppercase">
+                    {tx(copy.cancellationTitle)}
+                  </p>
+                  <p className="mt-2 leading-relaxed">{tx(copy.cancellationFlexible)}</p>
                 </div>
                 {datesTaken ? (
                   <a
@@ -371,9 +384,9 @@ export function HomestayDetail({ stay }: { stay: Homestay }) {
         <div className="mx-auto flex max-w-6xl items-center gap-3">
           <div className="min-w-0 flex-1">
             <p className="truncate text-sm font-semibold text-[var(--ink)]">
-              {hasDates ? (
+              {hasDates && priceEstimate ? (
                 <>
-                  ${stay.priceFromUsd * nights}
+                  {formatPrice(priceEstimate.totalUsd)}
                   <span className="font-normal text-[var(--ink-soft)]">
                     {" "}
                     · {nightsLabel}
@@ -381,7 +394,7 @@ export function HomestayDetail({ stay }: { stay: Homestay }) {
                 </>
               ) : (
                 <>
-                  ${stay.priceFromUsd}
+                  {formatPrice(stay.priceFromUsd)}
                   <span className="font-normal text-[var(--ink-soft)]">
                     {" "}
                     {tx(copy.perNight)}

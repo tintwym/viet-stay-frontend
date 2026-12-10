@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
-import { ApiError } from "@/lib/api";
+import { ApiError } from "@/lib/api-error";
 
 type State<T> =
   | { status: "loading"; data: null; error: null; notFound: false }
@@ -15,8 +15,16 @@ const LOADING = {
   notFound: false,
 } as const;
 
-export function useApiData<T>(loader: () => Promise<T>, deps: unknown[] = []) {
-  const [state, setState] = useState<State<T>>(LOADING);
+export function useApiData<T>(
+  loader: () => Promise<T>,
+  deps: unknown[] = [],
+  initialData?: T | null,
+) {
+  const [state, setState] = useState<State<T>>(() =>
+    initialData != null
+      ? { status: "success", data: initialData, error: null, notFound: false }
+      : LOADING,
+  );
   const [tick, setTick] = useState(0);
   const key = JSON.stringify([...deps, tick]);
   const [loadedKey, setLoadedKey] = useState(key);

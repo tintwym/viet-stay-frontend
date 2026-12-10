@@ -5,6 +5,7 @@ import Link from "next/link";
 import { FadeIn } from "@/components/fade-in";
 import { useDarkHeroHeader } from "@/components/header-surface";
 import { ItineraryTimeline } from "@/components/itinerary-timeline";
+import { useFormatPrice } from "@/components/currency-provider";
 import { useLocale } from "@/components/locale-provider";
 import { SaveButton } from "@/components/save-button";
 import { WhatsAppCta } from "@/components/whatsapp-cta";
@@ -12,6 +13,7 @@ import type { Tour } from "@/lib/types";
 
 export function TourDetail({ tour }: { tour: Tour }) {
   const { copy, tx } = useLocale();
+  const formatPrice = useFormatPrice();
   useDarkHeroHeader();
 
   return (
@@ -66,7 +68,7 @@ export function TourDetail({ tour }: { tour: Tour }) {
           <div>
             <FadeIn>
               <p className="text-sm font-medium tracking-wide text-[var(--jade-deep)]">
-                {tour.days} {tx(copy.days)} · {tx(copy.from)} ${tour.priceFromUsd}
+                {tour.days} {tx(copy.days)} · {tx(copy.from)} {formatPrice(tour.priceFromUsd)}
                 {tx(copy.perPerson)}
               </p>
               <p className="mt-3 text-xs text-[var(--ink-soft)]">{tx(copy.itinerarySupport)}</p>

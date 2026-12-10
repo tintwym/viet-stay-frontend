@@ -8,7 +8,7 @@ export type WhatsAppInquiry = {
   checkIn?: string;
   checkOut?: string;
   guests?: number;
-  locale?: "en" | "my";
+  locale?: "en" | "my" | "vi";
 };
 
 export function whatsappNumber() {

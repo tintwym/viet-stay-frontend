@@ -12,25 +12,32 @@ export function BrandSplash() {
 
   useEffect(() => {
     const seen = sessionStorage.getItem(SPLASH_KEY);
-    const minMs = seen ? 450 : 900;
+    const minMs = seen ? 280 : 520;
+    const hardCapMs = 1_100;
 
     const finish = () => {
       setLeaving(true);
       window.setTimeout(() => {
         setVisible(false);
         sessionStorage.setItem(SPLASH_KEY, "1");
-      }, 320);
+      }, 260);
     };
 
-    const timer = window.setTimeout(() => {
-      if (document.readyState === "complete") finish();
-      else window.addEventListener("load", finish, { once: true });
-    }, minMs);
+    const start = performance.now();
+    const timer = window.setInterval(() => {
+      if (performance.now() - start >= minMs) {
+        window.clearInterval(timer);
+        finish();
+      }
+    }, 40);
 
-    const max = window.setTimeout(finish, 2000);
+    const max = window.setTimeout(() => {
+      window.clearInterval(timer);
+      finish();
+    }, hardCapMs);
 
     return () => {
-      window.clearTimeout(timer);
+      window.clearInterval(timer);
       window.clearTimeout(max);
     };
   }, []);

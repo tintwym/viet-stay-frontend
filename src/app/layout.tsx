@@ -30,7 +30,7 @@ const myanmar = Noto_Sans_Myanmar({
 });
 
 const siteDescription =
-  "Clear Vietnam itineraries and handpicked Da Nang stays. Bilingual EN / မြန်မာ.";
+  "Clear Vietnam itineraries and handpicked Da Nang stays. EN / VI / မြန်မာ.";
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
@@ -53,7 +53,7 @@ export const metadata: Metadata = {
     description: siteDescription,
     url: "/",
     locale: "en_US",
-    alternateLocale: ["my_MM"],
+    alternateLocale: ["vi_VN", "my_MM"],
     images: [
       { url: "/brand/splash.png", alt: "An Việt" },
       { url: "/images/ha-long.jpg", alt: "Limestone islets rising from Ha Long Bay mist" },

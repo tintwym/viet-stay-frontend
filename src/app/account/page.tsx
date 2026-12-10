@@ -323,6 +323,14 @@ export default function AccountPage() {
                           <p className="mt-1 whitespace-pre-wrap">{item.hostItineraryNotes}</p>
                         </div>
                       ) : null}
+                      {item.guestShareToken ? (
+                        <Link
+                          href={`/share/quote/${item.guestShareToken}`}
+                          className="mt-3 inline-flex text-sm font-medium text-[var(--jade)] hover:underline"
+                        >
+                          {tx(copy.shareQuoteTitle)}
+                        </Link>
+                      ) : null}
                     </li>
                   );
                 })}

@@ -2,12 +2,14 @@
 
 import Image from "next/image";
 import Link from "next/link";
+import { useFormatPrice } from "@/components/currency-provider";
 import { useLocale } from "@/components/locale-provider";
 import { SaveButton } from "@/components/save-button";
 import type { TravelPackage } from "@/lib/types";
 
 export function PackageCard({ pkg }: { pkg: TravelPackage }) {
   const { copy, tx } = useLocale();
+  const formatPrice = useFormatPrice();
 
   return (
     <div className="relative">
@@ -40,7 +42,7 @@ export function PackageCard({ pkg }: { pkg: TravelPackage }) {
             </h3>
             <p className="mt-2 line-clamp-2 text-sm text-white/85">{tx(pkg.summary)}</p>
             <p className="mt-3 text-sm font-medium text-[var(--lantern)]">
-              {tx(copy.from)} ${pkg.priceFromUsd}
+              {tx(copy.from)} {formatPrice(pkg.priceFromUsd)}
               <span className="text-white/85">{tx(copy.perPerson)}</span>
             </p>
           </div>

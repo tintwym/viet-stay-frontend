@@ -1,18 +1,75 @@
 "use client";
 
 import "leaflet/dist/leaflet.css";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
-import { X } from "lucide-react";
-import type { Map as LeafletMap, Marker } from "leaflet";
+import { MapPin, X } from "lucide-react";
+import type { Map as LeafletMap, Marker, TileLayer } from "leaflet";
+import { useFormatPrice } from "@/components/currency-provider";
 import { useLocale } from "@/components/locale-provider";
+import { estimateStayPrice } from "@/lib/stay-pricing";
+import { resolveMapTiles } from "@/lib/map-tiles";
 import type { Homestay } from "@/lib/types";
 
 const DA_NANG: [number, number] = [16.0544, 108.2022];
+const tileConfig = resolveMapTiles();
 
-function pinHtml(price: number, active: boolean) {
-  return `<span class="stay-pin${active ? " stay-pin--active" : ""}">$${price}</span>`;
+function pinHtml(priceLabel: string, active: boolean) {
+  return `<span class="stay-pin${active ? " stay-pin--active" : ""}">${priceLabel}</span>`;
+}
+
+function MapFallback({
+  stays,
+  query,
+  reason,
+}: {
+  stays: Homestay[];
+  query?: string;
+  reason: "no-tiles" | "tile-error";
+}) {
+  const { copy, tx } = useLocale();
+  const formatPrice = useFormatPrice();
+  return (
+    <div className="relative isolate h-[62svh] min-h-[22rem] overflow-hidden rounded-[1.75rem] border border-[var(--ink-soft)]/10 bg-[var(--mist)] md:h-[34rem]">
+      <Image
+        src="/images/stays/da-nang-hero.jpg"
+        alt="Sunlit Da Nang coastline"
+        fill
+        className="object-cover opacity-90"
+        sizes="(max-width: 768px) 100vw, 70vw"
+      />
+      <div className="absolute inset-0 bg-[linear-gradient(180deg,color-mix(in_oklab,var(--jade-deep)_55%,transparent)_0%,color-mix(in_oklab,var(--mist)_92%,white)_78%)]" />
+      <div className="relative flex h-full flex-col justify-end p-4 md:p-6">
+        <p className="inline-flex w-fit items-center gap-2 rounded-full bg-white/90 px-3 py-1.5 text-xs font-medium text-[var(--jade-deep)] shadow-sm">
+          <MapPin className="size-3.5" aria-hidden />
+          {reason === "tile-error" ? tx(copy.mapUnavailable) : tx(copy.mapUnavailableConfig)}
+        </p>
+        <ul className="mt-4 max-h-[46%] space-y-2 overflow-y-auto rounded-2xl bg-white/92 p-3 shadow-[0_18px_50px_-28px_rgba(18,63,54,0.45)] backdrop-blur-sm">
+          {stays.map((stay) => (
+            <li key={stay.slug}>
+              <Link
+                href={`/homestays/${stay.slug}${query ? `?${query}` : ""}`}
+                className="flex items-center justify-between gap-3 rounded-xl px-2 py-2 text-sm hover:bg-[var(--mist)]"
+              >
+                <span className="min-w-0">
+                  <span className="block truncate font-medium text-[var(--ink)]">
+                    {tx(stay.title)}
+                  </span>
+                  <span className="block truncate text-xs text-[var(--ink-soft)]">
+                    {tx(stay.neighborhood)}
+                  </span>
+                </span>
+                <span className="shrink-0 font-semibold text-[var(--jade-deep)]">
+                  {formatPrice(stay.priceFromUsd)}
+                </span>
+              </Link>
+            </li>
+          ))}
+        </ul>
+      </div>
+    </div>
+  );
 }
 
 export function StaysMap({
@@ -25,11 +82,14 @@ export function StaysMap({
   nights?: number;
 }) {
   const { copy, tx } = useLocale();
+  const formatPrice = useFormatPrice();
   const containerRef = useRef<HTMLDivElement>(null);
   const mapRef = useRef<LeafletMap | null>(null);
+  const tileLayerRef = useRef<TileLayer | null>(null);
   const markersRef = useRef<Map<string, Marker>>(new Map());
   const leafletRef = useRef<typeof import("leaflet") | null>(null);
   const [ready, setReady] = useState(false);
+  const [tileFailed, setTileFailed] = useState(false);
   const [selected, setSelected] = useState<string | null>(null);
   const [staysKey, setStaysKey] = useState(() => stays.map((s) => s.slug).join(","));
   const nextStaysKey = stays.map((s) => s.slug).join(",");
@@ -40,8 +100,13 @@ export function StaysMap({
     }
   }
 
+  const useInteractiveMap = tileConfig.kind === "layer" && !tileFailed;
+
   useEffect(() => {
+    if (!useInteractiveMap) return;
+
     let cancelled = false;
+    let tileErrors = 0;
     import("leaflet").then((L) => {
       if (cancelled || !containerRef.current || mapRef.current) return;
       leafletRef.current = L;
@@ -52,12 +117,21 @@ export function StaysMap({
         attributionControl: true,
       });
       L.control.zoom({ position: "topright" }).addTo(map);
-      L.tileLayer("https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png", {
-        maxZoom: 19,
-        subdomains: "abcd",
-        attribution:
-          '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> &copy; <a href="https://carto.com/attributions">CARTO</a>',
-      }).addTo(map);
+
+      const { layer } = tileConfig;
+      const tiles = L.tileLayer(layer.url, {
+        maxZoom: layer.mapbox ? 18 : 19,
+        ...(layer.subdomains ? { subdomains: layer.subdomains } : {}),
+        ...(layer.mapbox ? { tileSize: 512, zoomOffset: -1 } : {}),
+        attribution: layer.attribution,
+      });
+      tiles.on("tileerror", () => {
+        tileErrors += 1;
+        if (tileErrors >= 4) setTileFailed(true);
+      });
+      tiles.addTo(map);
+      tileLayerRef.current = tiles;
+
       map.on("click", () => setSelected(null));
       mapRef.current = map;
       setReady(true);
@@ -65,11 +139,13 @@ export function StaysMap({
     const markers = markersRef.current;
     return () => {
       cancelled = true;
+      tileLayerRef.current = null;
       mapRef.current?.remove();
       mapRef.current = null;
       markers.clear();
+      setReady(false);
     };
-  }, []);
+  }, [useInteractiveMap]);
 
   useEffect(() => {
     const L = leafletRef.current;
@@ -83,7 +159,7 @@ export function StaysMap({
       const marker = L.marker([stay.lat, stay.lng], {
         icon: L.divIcon({
           className: "stay-pin-wrap",
-          html: pinHtml(stay.priceFromUsd, false),
+          html: pinHtml(formatPrice(stay.priceFromUsd), false),
           iconSize: [56, 30],
           iconAnchor: [28, 15],
         }),
@@ -107,7 +183,7 @@ export function StaysMap({
     } else if (stays.length === 1) {
       map.setView([stays[0].lat, stays[0].lng], 14);
     }
-  }, [ready, stays, tx]);
+  }, [ready, stays, tx, formatPrice]);
 
   useEffect(() => {
     const L = leafletRef.current;
@@ -118,16 +194,34 @@ export function StaysMap({
       marker.setIcon(
         L.divIcon({
           className: "stay-pin-wrap",
-          html: pinHtml(stay.priceFromUsd, slug === selected),
+          html: pinHtml(formatPrice(stay.priceFromUsd), slug === selected),
           iconSize: [56, 30],
           iconAnchor: [28, 15],
         }),
       );
       marker.setZIndexOffset(slug === selected ? 1000 : 0);
     });
-  }, [ready, selected, stays]);
+  }, [ready, selected, stays, formatPrice]);
 
-  const active = stays.find((stay) => stay.slug === selected) ?? null;
+  const active = useMemo(
+    () => stays.find((stay) => stay.slug === selected) ?? null,
+    [selected, stays],
+  );
+
+  const activeEstimate = useMemo(() => {
+    if (!active || nights <= 0) return null;
+    return estimateStayPrice(active.priceFromUsd, nights);
+  }, [active, nights]);
+
+  if (tileConfig.kind === "fallback" || tileFailed) {
+    return (
+      <MapFallback
+        stays={stays}
+        query={query}
+        reason={tileFailed ? "tile-error" : "no-tiles"}
+      />
+    );
+  }
 
   return (
     <div className="relative isolate h-[62svh] min-h-[22rem] overflow-hidden rounded-[1.75rem] border border-[var(--ink-soft)]/10 bg-[var(--mist)] md:h-[34rem]">
@@ -162,12 +256,12 @@ export function StaysMap({
                   {tx(active.title)}
                 </span>
                 <span className="mt-1 block text-sm text-[var(--ink)]">
-                  <span className="font-semibold">${active.priceFromUsd}</span>
+                  <span className="font-semibold">{formatPrice(active.priceFromUsd)}</span>
                   <span className="text-[var(--ink-soft)]"> {tx(copy.perNight)}</span>
-                  {nights > 0 ? (
+                  {activeEstimate ? (
                     <span className="text-[var(--ink-soft)]">
                       {" "}
-                      · ${active.priceFromUsd * nights}
+                      · {formatPrice(activeEstimate.totalUsd)}
                     </span>
                   ) : null}
                 </span>

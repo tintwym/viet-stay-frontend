@@ -2,9 +2,11 @@
 
 import Image from "next/image";
 import Link from "next/link";
+import { useFormatPrice } from "@/components/currency-provider";
 import { useLocale } from "@/components/locale-provider";
 import { SaveButton } from "@/components/save-button";
 import type { UiKey } from "@/lib/i18n";
+import { estimateStayPrice } from "@/lib/stay-pricing";
 import type { Homestay } from "@/lib/types";
 
 const TAG_LABELS: Record<string, UiKey> = {
@@ -27,6 +29,9 @@ export function HomestayCard({
   nights?: number;
 }) {
   const { copy, tx } = useLocale();
+  const formatPrice = useFormatPrice();
+  const estimate =
+    nights > 0 ? estimateStayPrice(stay.priceFromUsd, nights) : null;
   const tags = stay.tags
     .map((tag) => TAG_LABELS[tag])
     .filter((key): key is UiKey => !!key)
@@ -78,14 +83,14 @@ export function HomestayCard({
           </p>
           <p className="mt-2 flex flex-wrap items-baseline gap-x-2 text-[var(--ink)]">
             <span>
-              <span className="text-lg font-semibold">${stay.priceFromUsd}</span>
+              <span className="text-lg font-semibold">{formatPrice(stay.priceFromUsd)}</span>
               <span className="text-sm text-[var(--ink-soft)]"> {tx(copy.perNight)}</span>
             </span>
-            {nights > 0 ? (
+            {estimate ? (
               <span className="text-sm text-[var(--ink-soft)]">
                 · {tx(copy.estTotal)}{" "}
                 <span className="font-medium text-[var(--ink)]">
-                  ${stay.priceFromUsd * nights}
+                  {formatPrice(estimate.totalUsd)}
                 </span>
               </span>
             ) : null}

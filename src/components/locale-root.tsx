@@ -3,18 +3,25 @@ import { cookies } from "next/headers";
 import { AuthModalProvider } from "@/components/auth-modal";
 import { HeaderSurfaceProvider } from "@/components/header-surface";
 import { LocaleProvider } from "@/components/locale-provider";
-import { LOCALE_COOKIE, type Locale } from "@/lib/i18n";
+import { CurrencyProvider } from "@/components/currency-provider";
+import {
+  CURRENCY_COOKIE,
+  parseDisplayCurrency,
+} from "@/lib/currency";
+import { LOCALE_COOKIE, parseLocale } from "@/lib/i18n";
 
 export async function LocaleRoot({ children }: { children: ReactNode }) {
   const cookieStore = await cookies();
-  const locale: Locale =
-    cookieStore.get(LOCALE_COOKIE)?.value === "my" ? "my" : "en";
+  const locale = parseLocale(cookieStore.get(LOCALE_COOKIE)?.value);
+  const currency = parseDisplayCurrency(cookieStore.get(CURRENCY_COOKIE)?.value);
 
   return (
     <LocaleProvider initialLocale={locale}>
-      <HeaderSurfaceProvider>
-        <AuthModalProvider>{children}</AuthModalProvider>
-      </HeaderSurfaceProvider>
+      <CurrencyProvider initialCurrency={currency}>
+        <HeaderSurfaceProvider>
+          <AuthModalProvider>{children}</AuthModalProvider>
+        </HeaderSurfaceProvider>
+      </CurrencyProvider>
     </LocaleProvider>
   );
 }

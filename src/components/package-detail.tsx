@@ -4,6 +4,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { FadeIn } from "@/components/fade-in";
 import { useDarkHeroHeader } from "@/components/header-surface";
+import { useFormatPrice } from "@/components/currency-provider";
 import { useLocale } from "@/components/locale-provider";
 import { SaveButton } from "@/components/save-button";
 import { WhatsAppCta } from "@/components/whatsapp-cta";
@@ -17,6 +18,7 @@ export function PackageDetail({
   itemLabels?: Record<string, { en: string; my: string }>;
 }) {
   const { copy, tx } = useLocale();
+  const formatPrice = useFormatPrice();
   useDarkHeroHeader();
 
   const bookingHref = `/booking?for=package:${pkg.slug}`;
@@ -72,8 +74,8 @@ export function PackageDetail({
             <FadeIn>
               <p className="leading-relaxed text-[var(--ink-soft)]">{tx(pkg.summary)}</p>
               <p className="mt-4 text-sm font-medium text-[var(--jade-deep)]">
-                {pkg.daysHint} {tx(copy.days)} · {pkg.nightsHint} {tx(copy.nights)} · {tx(copy.from)} $
-                {pkg.priceFromUsd}
+                {pkg.daysHint} {tx(copy.days)} · {pkg.nightsHint} {tx(copy.nights)} · {tx(copy.from)}{" "}
+                {formatPrice(pkg.priceFromUsd)}
               </p>
             </FadeIn>
 
