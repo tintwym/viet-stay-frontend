@@ -52,6 +52,7 @@ const uiBase = {
     my: "ဤကာလတွင် ဗီယက်နမ် ရုံးပိတ်သတိပေးချက် မရှိသေးပါ။",
   },
   alertsMarkRead: { en: "Mark all read", my: "အားလုံး ဖတ်ပြီးဟု မှတ်မည်" },
+  alertsDismiss: { en: "Dismiss", my: "ပိတ်မည်" },
   alertKindHoliday: { en: "Public holiday", my: "အများပြည်သူပိတ်ရက်" },
   alertKindTravel: { en: "Travel tip", my: "ခရီးအကြံပြု" },
   alertKindOps: { en: "Notice", my: "အသိပေးချက်" },
@@ -453,8 +454,8 @@ const uiBase = {
   },
   termsSecChangesTitle: { en: "Updates and contact", my: "ပြောင်းလဲမှုနှင့် ဆက်သွယ်ရန်" },
   termsSecChangesBody: {
-    en: "We may update these guest terms as the product evolves. The current version always lives on this page.\n\nQuestions about inquiries, accounts, or points: hello@anviet.travel or the contact details in the site footer. We are happy to clarify in plain language.",
-    my: "ထုတ်ကုန် တိုးတက်လာသည့်အတိုင်း ဧည့်သည် စည်းကမ်းများကို ပြင်ဆင်နိုင်သည်။ လက်ရှိဗားရှင်းကို ဤစာမျက်နှာတွင် ထားပါမယ်။\n\nမေးမြန်းမှု၊ အကောင့် သို့မဟုတ် points အကြောင်း မေးခွန်းများ — hello@anviet.travel သို့မဟုတ် ဆိုက်အောက်ခြေ ဆက်သွယ်ရန် အချက်အလက်များ။ ရိုးရှင်းသော ဘာသာဖြင့်ရှင်းပြပေးပါမယ်။",
+    en: "We may update these guest terms as the product evolves. The current version always lives on this page.\n\nQuestions about inquiries, accounts, or points: tintwaiyanmin.sg@gmail.com or the contact details in the site footer. We are happy to clarify in plain language.",
+    my: "ထုတ်ကုန် တိုးတက်လာသည့်အတိုင်း ဧည့်သည် စည်းကမ်းများကို ပြင်ဆင်နိုင်သည်။ လက်ရှိဗားရှင်းကို ဤစာမျက်နှာတွင် ထားပါမယ်။\n\nမေးမြန်းမှု၊ အကောင့် သို့မဟုတ် points အကြောင်း မေးခွန်းများ — tintwaiyanmin.sg@gmail.com သို့မဟုတ် ဆိုက်အောက်ခြေ ဆက်သွယ်ရန် အချက်အလက်များ။ ရိုးရှင်းသော ဘာသာဖြင့်ရှင်းပြပေးပါမယ်။",
   },
   privacyTitle: { en: "Privacy policy", my: "ကိုယ်ရေးအချက်အလက် မူဝါဒ" },
   privacySupport: {
@@ -493,8 +494,8 @@ const uiBase = {
   },
   privacySecContactTitle: { en: "Contact", my: "ဆက်သွယ်ရန်" },
   privacySecContactBody: {
-    en: "Privacy questions or requests: hello@anviet.travel. Include the email you used on An Việt so we can find your records.\n\nOffice hours and other channels are listed in the site footer. We treat privacy questions with the same care as travel inquiries.",
-    my: "ကိုယ်ရေးအချက်အလက် မေးခွန်း သို့မဟုတ် တောင်းဆိုချက် — hello@anviet.travel။ မှတ်တမ်းရှာရန် An Việt တွင် သုံးသော အီးမေးလ် ထည့်ပေးပါ။\n\nရုံးချိန်နှင့် အခြားလမ်းကြောင်းများကို ဆိုက် အောက်ခြေတွင် တွေ့နိုင်သည်။ ခရီးမေးမြန်းမှုကဲ့သို့ ကိုယ်ရေးမေးခွန်းများကိုလည်း ဂရုစိုက်ကြည့်ပါမယ်။",
+    en: "Privacy questions or requests: tintwaiyanmin.sg@gmail.com. Include the email you used on An Việt so we can find your records.\n\nOffice hours and other channels are listed in the site footer. We treat privacy questions with the same care as travel inquiries.",
+    my: "ကိုယ်ရေးအချက်အလက် မေးခွန်း သို့မဟုတ် တောင်းဆိုချက် — tintwaiyanmin.sg@gmail.com။ မှတ်တမ်းရှာရန် An Việt တွင် သုံးသော အီးမေးလ် ထည့်ပေးပါ။\n\nရုံးချိန်နှင့် အခြားလမ်းကြောင်းများကို ဆိုက် အောက်ခြေတွင် တွေ့နိုင်သည်။ ခရီးမေးမြန်းမှုကဲ့သို့ ကိုယ်ရေးမေးခွန်းများကိုလည်း ဂရုစိုက်ကြည့်ပါမယ်။",
   },
   authTermsIntro: {
     en: "I agree to be contacted about my inquiries and accept An Việt’s ",

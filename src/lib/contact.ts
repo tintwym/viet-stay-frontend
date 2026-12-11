@@ -1,9 +1,9 @@
-/** Central contact seed — env overrides demo digits/handles for deployments. */
+/** Central contact seed — env overrides digits/handles for deployments. */
 const seed = {
-  email: "hello@anviet.travel",
-  phoneDisplay: "+84 905 112 334",
-  phoneTel: "+84905112334",
-  whatsapp: "84905112334",
+  email: "tintwaiyanmin.sg@gmail.com",
+  phoneDisplay: "+84 354 896 597",
+  phoneTel: "+84354896597",
+  whatsapp: "84354896597",
   telegram: "anviettravel",
 } as const;
 

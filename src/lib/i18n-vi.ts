@@ -13,6 +13,7 @@ export const uiVi: Record<string, string> = {
   alertsTitle: "Thông báo du lịch",
   alertsEmpty: "Không có ngày lễ Việt Nam trong khoảng này.",
   alertsMarkRead: "Đánh dấu đã đọc",
+  alertsDismiss: "Đóng",
   alertKindHoliday: "Ngày lễ",
   alertKindTravel: "Mẹo du lịch",
   alertKindOps: "Thông báo",

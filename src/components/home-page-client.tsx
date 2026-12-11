@@ -14,6 +14,7 @@ import type { TourUpcomingDeparture } from "@/lib/types";
 import type { FeaturedCatalog } from "@/lib/catalog-server";
 import { PackageCard } from "@/components/package-card";
 import { InquiryTrust } from "@/components/inquiry-trust";
+import { TravelAlertsBanner } from "@/components/travel-alerts-banner";
 
 export function HomePageClient({
   initialCatalog,
@@ -87,6 +88,10 @@ export function HomePageClient({
           </div>
         </div>
       </section>
+
+      <div className="relative z-10 -mt-2 pb-6 md:-mt-4 md:pb-8">
+        <TravelAlertsBanner />
+      </div>
 
       <section className="border-y border-[var(--jade)]/10 bg-[var(--jade)]/[0.06]">
         <div className="mx-auto max-w-6xl px-4 py-12 md:px-6 md:py-14 xl:max-w-7xl xl:py-16">
