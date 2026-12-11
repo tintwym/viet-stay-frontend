@@ -90,7 +90,7 @@ function SelectContent({
           data-slot="select-content"
           data-align-trigger={alignItemWithTrigger}
           className={cn(
-            "relative isolate z-[60] max-h-(--available-height) w-(--anchor-width) min-w-36 origin-(--transform-origin) overflow-x-hidden overflow-y-auto rounded-xl border border-[var(--ink-soft)]/12 bg-white p-1 text-[var(--ink)] shadow-[0_18px_50px_-28px_rgba(18,63,54,0.4)] outline-none duration-100",
+            "relative isolate z-[60] flex max-h-(--available-height) w-(--anchor-width) min-w-36 flex-col origin-(--transform-origin) overflow-hidden rounded-xl border border-[var(--ink-soft)]/12 bg-white text-[var(--ink)] shadow-[0_18px_50px_-28px_rgba(18,63,54,0.4)] outline-none duration-100",
             "data-[align-trigger=true]:animate-none data-[side=bottom]:slide-in-from-top-2 data-[side=top]:slide-in-from-bottom-2",
             "data-open:animate-in data-open:fade-in-0 data-open:zoom-in-95 data-closed:animate-out data-closed:fade-out-0 data-closed:zoom-out-95",
             className,
@@ -98,7 +98,9 @@ function SelectContent({
           {...props}
         >
           <SelectScrollUpButton />
-          <SelectPrimitive.List>{children}</SelectPrimitive.List>
+          <SelectPrimitive.List className="max-h-72 min-h-0 flex-1 overflow-y-auto overscroll-contain scroll-pb-2 p-1.5 pb-2">
+            {children}
+          </SelectPrimitive.List>
           <SelectScrollDownButton />
         </SelectPrimitive.Popup>
       </SelectPrimitive.Positioner>
@@ -128,7 +130,7 @@ function SelectItem({
     <SelectPrimitive.Item
       data-slot="select-item"
       className={cn(
-        "relative flex w-full cursor-default items-center gap-1.5 rounded-lg py-2 pr-8 pl-2.5 text-sm outline-hidden select-none",
+        "relative flex w-full cursor-default items-center gap-2 rounded-lg py-2.5 pr-9 pl-3 text-sm outline-hidden select-none",
         "focus:bg-[var(--jade)]/10 focus:text-[var(--jade-deep)] data-highlighted:bg-[var(--jade)]/10 data-highlighted:text-[var(--jade-deep)]",
         "data-disabled:pointer-events-none data-disabled:opacity-50",
         "[&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4",
@@ -141,7 +143,7 @@ function SelectItem({
       </SelectPrimitive.ItemText>
       <SelectPrimitive.ItemIndicator
         render={
-          <span className="pointer-events-none absolute right-2 flex size-4 items-center justify-center" />
+          <span className="pointer-events-none absolute right-2.5 flex size-4 items-center justify-center" />
         }
       >
         <CheckIcon className="pointer-events-none size-4 text-[var(--jade)]" />
