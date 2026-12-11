@@ -4,7 +4,7 @@ import { useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
-import { AlertCircle, Images } from "lucide-react";
+import { AlertCircle, Images, MapPin } from "lucide-react";
 import { AvailabilityCalendar } from "@/components/availability-calendar";
 import { FadeIn } from "@/components/fade-in";
 import { useLocale } from "@/components/locale-provider";
@@ -75,6 +75,11 @@ export function HomestayDetail({ stay }: { stay: Homestay }) {
 
   const nightsLabel = `${nights} ${nights === 1 ? tx(copy.night) : tx(copy.nights)}`;
   const priceEstimate = hasDates ? estimateStayPrice(stay.priceFromUsd, nights) : null;
+
+  const hasCoords = Number.isFinite(stay.lat) && Number.isFinite(stay.lng);
+  const mapHref = hasCoords
+    ? `https://www.openstreetmap.org/?mlat=${stay.lat}&mlon=${stay.lng}#map=16/${stay.lat}/${stay.lng}`
+    : null;
 
   const shown = gallery.slice(0, 5);
   const gridLayout =
@@ -257,6 +262,25 @@ export function HomestayDetail({ stay }: { stay: Homestay }) {
               <p className="mt-3 max-w-none break-words text-base leading-relaxed text-[var(--ink-soft)]">
                 {stay.gettingHere ? tx(stay.gettingHere) : tx(copy.gettingHereSupport)}
               </p>
+              {mapHref ? (
+                <a
+                  href={mapHref}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="mt-4 inline-flex items-center gap-2 rounded-full border border-[var(--jade)]/25 bg-[var(--mist)]/80 px-4 py-2 text-sm font-medium text-[var(--jade-deep)] transition-colors hover:border-[var(--jade)]/45 hover:bg-white"
+                >
+                  <MapPin className="size-4 shrink-0 text-[var(--lantern)]" aria-hidden />
+                  {tx(copy.openInMaps)}
+                </a>
+              ) : null}
+              {stay.grabTip ? (
+                <div className="mt-5 rounded-2xl border border-[var(--ink-soft)]/10 bg-white/70 px-4 py-3 text-sm leading-relaxed text-[var(--ink-soft)]">
+                  <p className="text-xs font-semibold tracking-wide text-[var(--lantern)] uppercase">
+                    {tx(copy.grabTipTitle)}
+                  </p>
+                  <p className="mt-1">{tx(stay.grabTip)}</p>
+                </div>
+              ) : null}
             </FadeIn>
 
             <section

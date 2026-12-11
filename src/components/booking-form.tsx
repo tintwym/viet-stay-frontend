@@ -40,6 +40,7 @@ import {
   nightsBetween,
   rangesOverlap,
 } from "@/lib/dates";
+import { bookingConflictCopy } from "@/lib/booking-query";
 import type { BookingTarget } from "@/lib/types";
 
 type FormState = {
@@ -276,10 +277,16 @@ export function BookingForm() {
         window.scrollTo({ top: 0, behavior: "smooth" });
       } catch (error) {
         const code = error instanceof ApiError ? error.status : 0;
+        const apiMessage = error instanceof ApiError ? error.message : "";
         setApiError(
           tx(
             code === 409
-              ? copy.datesUnavailable
+              ? bookingConflictCopy(apiMessage, {
+                  datesUnavailable: copy.datesUnavailable,
+                  packageInquiryClosed: copy.packageInquiryClosed,
+                  bookingTourSeatsConflict: copy.bookingTourSeatsConflict,
+                  bookingPackageDatesConflict: copy.bookingPackageDatesConflict,
+                })
               : code === 429
                 ? copy.tooManyRequests
                 : copy.formApiError,

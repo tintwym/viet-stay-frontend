@@ -25,6 +25,7 @@ import {
 } from "@/lib/api";
 import { SITE_URL } from "@/lib/site";
 import { useSaved } from "@/lib/saved";
+import { AccountTripCard } from "@/components/account-trip-card";
 import type { GuestBooking, PointLedgerEntry, Redemption, TripPlan } from "@/lib/types";
 
 export default function AccountPage() {
@@ -129,22 +130,6 @@ export default function AccountPage() {
         </section>
       </>
     );
-  }
-
-  const statusLabel = useMemo(
-    () =>
-      ({
-        new: copy.accountStatusNew,
-        replied: copy.accountStatusReplied,
-        confirmed: copy.accountStatusConfirmed,
-        closed: copy.accountStatusClosed,
-      }) as const,
-    [copy],
-  );
-
-  function resolveStatus(item: GuestBooking) {
-    const key = (item.status ?? "new").toLowerCase() as keyof typeof statusLabel;
-    return tx(statusLabel[key] ?? statusLabel.new);
   }
 
   async function onSharePlan(planId: string) {
@@ -273,7 +258,7 @@ export default function AccountPage() {
             <h2 className="font-[family-name:var(--font-display)] text-xl text-[var(--jade-deep)]">
               {tx(copy.accountTripHub)}
             </h2>
-            <p className="mt-1 text-sm text-[var(--ink-soft)]">{tx(copy.accountTrips)}</p>
+            <p className="mt-1 text-sm text-[var(--ink-soft)]">{tx(copy.accountTripHubSupport)}</p>
             {bookings.length === 0 ? (
               <div className="av-empty-panel mt-4 px-5 py-8">
                 <p className="text-sm text-[var(--ink-soft)]">{tx(copy.accountEmptyTrips)}</p>
@@ -285,53 +270,21 @@ export default function AccountPage() {
                 </Link>
               </div>
             ) : (
-              <ul className="mt-4 divide-y divide-[var(--ink-soft)]/10">
+              <ul className="mt-4 space-y-3">
                 {bookings.map((item) => {
                   const title =
                     (item.selection && labels[item.selection]) ||
                     item.selection ||
                     item.interest;
-                  const confirmed = (item.status ?? "new") === "confirmed";
                   return (
-                    <li key={item.id} className="py-4 text-sm">
-                      <div className="flex flex-wrap items-start justify-between gap-2">
-                        <div>
-                          <p className="font-medium text-[var(--ink)]">{title}</p>
-                          <p className="text-[var(--ink-soft)]">
-                            {item.checkIn} → {item.checkOut}
-                            {item.guests
-                              ? ` · ${item.guests} ${tx(item.guests === 1 ? copy.guestOne : copy.guestMany)}`
-                              : ""}
-                          </p>
-                          {item.message ? (
-                            <p className="mt-2 text-[var(--ink-soft)]">
-                              <span className="text-[var(--ink)]">{tx(copy.accountNoteLabel)}: </span>
-                              {item.message}
-                            </p>
-                          ) : null}
-                        </div>
-                        <span className="rounded-full bg-[var(--mist)] px-2.5 py-1 text-xs font-medium capitalize text-[var(--jade-deep)]">
-                          {resolveStatus(item)}
-                          {item.pointsAwarded ? ` · +${item.pointsAwarded}` : ""}
-                        </span>
-                      </div>
-                      {confirmed && item.hostItineraryNotes ? (
-                        <div className="mt-3 rounded-xl bg-[var(--mist)]/50 p-3 text-[var(--ink-soft)]">
-                          <p className="text-xs font-semibold uppercase tracking-wide text-[var(--jade)]">
-                            {tx(copy.accountHostNotes)}
-                          </p>
-                          <p className="mt-1 whitespace-pre-wrap">{item.hostItineraryNotes}</p>
-                        </div>
-                      ) : null}
-                      {item.guestShareToken ? (
-                        <Link
-                          href={`/share/quote/${item.guestShareToken}`}
-                          className="mt-3 inline-flex text-sm font-medium text-[var(--jade)] hover:underline"
-                        >
-                          {tx(copy.shareQuoteTitle)}
-                        </Link>
-                      ) : null}
-                    </li>
+                    <AccountTripCard
+                      key={item.id}
+                      item={item}
+                      title={title}
+                      onReviewSubmitted={() => {
+                        void fetchMyBookings().then(setBookings);
+                      }}
+                    />
                   );
                 })}
               </ul>

@@ -1,3 +1,5 @@
+import { t, type Locale, type LocalizedString } from "@/lib/i18n";
+
 /** Build `/booking` search params from a share quote or deep link preset. */
 export function bookingHrefFromQuote(input: {
   selection?: string | null;
@@ -22,21 +24,47 @@ export function bookingHrefFromQuote(input: {
 export function bookingStatusLabel(
   status: string,
   labels: {
-    new: { en: string; my: string };
-    replied: { en: string; my: string };
-    confirmed: { en: string; my: string };
-    closed: { en: string; my: string };
+    new: LocalizedString;
+    replied: LocalizedString;
+    confirmed: LocalizedString;
+    closed: LocalizedString;
   },
-  locale: "en" | "my" | "vi",
+  locale: Locale,
 ): string {
   const key = status.toLowerCase().replace(/-/g, "_");
-  const map: Record<string, { en: string; my: string }> = {
+  const map: Record<string, LocalizedString> = {
     new: labels.new,
     replied: labels.replied,
     confirmed: labels.confirmed,
     closed: labels.closed,
   };
-  const row = map[key] ?? labels.new;
-  if (locale === "vi") return row.en;
-  return row[locale];
+  return t(map[key] ?? labels.new, locale);
+}
+
+const BOOKING_409_MARKERS = {
+  packageClosed: "not open for inquiries",
+  tourSeats: "Not enough seats left",
+  packageDates: "stay in this package",
+} as const;
+
+/** Map backend 409 inquiry errors to localized guest copy. */
+export function bookingConflictCopy(
+  apiMessage: string,
+  labels: {
+    datesUnavailable: LocalizedString;
+    packageInquiryClosed: LocalizedString;
+    bookingTourSeatsConflict: LocalizedString;
+    bookingPackageDatesConflict: LocalizedString;
+  },
+): LocalizedString {
+  if (apiMessage.includes(BOOKING_409_MARKERS.packageClosed)) {
+    return labels.packageInquiryClosed;
+  }
+  if (apiMessage.includes(BOOKING_409_MARKERS.tourSeats)) {
+    return labels.bookingTourSeatsConflict;
+  }
+  if (apiMessage.includes(BOOKING_409_MARKERS.packageDates)) {
+    return labels.bookingPackageDatesConflict;
+  }
+  return labels.datesUnavailable;
 }

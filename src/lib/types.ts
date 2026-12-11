@@ -29,6 +29,8 @@ export type Tour = {
   imageAlt: LocalizedString;
   inclusions: LocalizedString[];
   itinerary: TourDay[];
+  baseCity?: string | null;
+  seasonNote?: LocalizedString | null;
 };
 
 export type Homestay = {
@@ -55,6 +57,7 @@ export type Homestay = {
   tags: string[];
   hostNotes: LocalizedString;
   gettingHere?: LocalizedString | null;
+  grabTip?: LocalizedString | null;
 };
 
 export type PackageItem = {
@@ -184,6 +187,20 @@ export type GuestBooking = {
   discountUsd: number | null;
   hostItineraryNotes: string | null;
   guestShareToken: string | null;
+  confirmable?: boolean | null;
+  depositRequested?: boolean | null;
+  depositStatus?: string | null;
+  confirmationNumber?: string | null;
+  depositAmountUsd?: number | null;
+  canSubmitReview?: boolean;
+  reviewSubmitted?: boolean;
+};
+
+export type TourUpcomingDeparture = {
+  tourSlug: string;
+  departureId: string;
+  departureDate: string;
+  seatsLeft: number;
 };
 
 export type PublicGuestQuote = {
@@ -197,6 +214,26 @@ export type PublicGuestQuote = {
   status: string;
   hostItineraryNotes: string | null;
   guestMessage: string | null;
+  confirmationNumber: string | null;
+  depositRequested: boolean;
+  depositStatus: string;
+  confirmable: boolean;
+  canPayDeposit: boolean;
+  depositAmountUsd: number;
+  stripeCheckoutAvailable: boolean;
+  depositInstructions: LocalizedString;
+};
+
+export type DepositPublicConfig = {
+  stripeEnabled: boolean;
+  publishableKey: string;
+  depositAmountUsd: number;
+  depositInstructions: LocalizedString;
+};
+
+export type DepositCheckoutResponse = {
+  url: string;
+  stripe: boolean;
 };
 
 export type ShareLink = {

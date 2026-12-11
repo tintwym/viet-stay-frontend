@@ -5,11 +5,27 @@ import Link from "next/link";
 import { useFormatPrice } from "@/components/currency-provider";
 import { useLocale } from "@/components/locale-provider";
 import { SaveButton } from "@/components/save-button";
-import type { Tour } from "@/lib/types";
+import { bookingHrefFromQuote } from "@/lib/booking-query";
+import { formatShortDate } from "@/lib/dates";
+import type { Tour, TourUpcomingDeparture } from "@/lib/types";
 
-export function TourCard({ tour }: { tour: Tour }) {
-  const { copy, tx } = useLocale();
+export function TourCard({
+  tour,
+  upcoming,
+}: {
+  tour: Tour;
+  upcoming?: TourUpcomingDeparture | null;
+}) {
+  const { copy, tx, locale } = useLocale();
   const formatPrice = useFormatPrice();
+  const bookHref =
+    upcoming && upcoming.seatsLeft > 0
+      ? bookingHrefFromQuote({
+          selection: `tour:${tour.slug}`,
+          checkIn: upcoming.departureDate,
+          guests: 2,
+        })
+      : `/tours/${tour.slug}`;
 
   return (
     <div className="relative">
@@ -44,9 +60,29 @@ export function TourCard({ tour }: { tour: Tour }) {
               {tx(copy.from)} {formatPrice(tour.priceFromUsd)}
               <span className="text-white/85">{tx(copy.perPerson)}</span>
             </p>
+            {upcoming ? (
+              <p className="mt-2 text-xs text-white/90">
+                {tx(copy.tourCardNextDeparture)}:{" "}
+                <span className="font-medium text-white">
+                  {formatShortDate(upcoming.departureDate, locale)}
+                </span>
+                {" · "}
+                {upcoming.seatsLeft > 0
+                  ? `${upcoming.seatsLeft} ${tx(copy.tourSeatsLeftLabel)}`
+                  : tx(copy.tourCardDepartureFull)}
+              </p>
+            ) : null}
           </div>
         </div>
       </Link>
+      {upcoming ? (
+        <Link
+          href={bookHref}
+          className="absolute bottom-4 right-4 z-[1] rounded-full bg-white/95 px-3 py-1.5 text-xs font-semibold text-[var(--jade-deep)] shadow-sm hover:bg-white"
+        >
+          {upcoming.seatsLeft > 0 ? tx(copy.tourDepartureBookCta) : tx(copy.bookThisTour)}
+        </Link>
+      ) : null}
       <SaveButton
         itemKey={`tour:${tour.slug}`}
         label={tx(tour.title)}

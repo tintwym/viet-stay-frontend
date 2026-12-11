@@ -229,6 +229,13 @@ const uiBase = {
     en: "Transfer tips from airport, train, or road — hosts can meet you when you share arrival time.",
     my: "လေဆိပ်၊ ရထား သို့မဟုတ် လမ်းမှ ရောက်ရှိနည်း — ရောက်ချိန် ပို့ပေးပါက အိမ်ရှင်များ ဆုံဆည်းနိုင်သည်။",
   },
+  openInMaps: { en: "Open location on map", my: "မြေပုံတွင် နေရာ ဖွင့်" },
+  grabTipTitle: { en: "Grab tip", my: "Grab အကြံပြု" },
+  seasonNoteTitle: { en: "Season & weather", my: "ရာသီနှင့် ရာသီဥတု" },
+  tourFromDaNang: { en: "From Đà Nẵng", my: "ဒါနန်းမှ" },
+  tourHubNorth: { en: "North", my: "မြောက်" },
+  tourHubMekong: { en: "Mekong", my: "မဲခေါင်ဝ" },
+  tourHubCentral: { en: "Central coast", my: "အလယ်ပိုင်း ကမ်း" },
   hostVoice: { en: "Host voice", my: "အိမ်ရှင်သံ" },
   editorialAtmosphere: { en: "Atmosphere", my: "လေထု" },
   whatsappCta: { en: "Chat on WhatsApp", my: "WhatsApp တွင် စကားပြောရန်" },
@@ -409,7 +416,7 @@ const uiBase = {
   },
   termsSecInquiryTitle: { en: "Booking inquiries", my: "ကြိုတင်မေးမြန်းခြင်း" },
   termsSecInquiryBody: {
-    en: "Sending an inquiry is free. You share dates, guest count, and notes; we reply with availability, options, and how to proceed — usually within one business day.\n\nNo card or wallet payment runs on anviet.travel today. If a deposit or payment is needed later, we will explain it clearly on channels you already use with us (email, phone, WhatsApp, or Telegram). You are not obliged to book after an inquiry.",
+    en: "Sending an inquiry is free. You share dates, guest count, and notes; we reply with availability, options, and how to proceed — usually within one business day.\n\nWhen we request a deposit, you may pay by secure card checkout (when enabled) or by bank transfer using instructions on your quote link. We also explain any payment step on email, phone, WhatsApp, or Telegram. You are not obliged to book after an inquiry.",
     my: "မေးမြန်းချက် ပို့ခြင်းသည် အခမဲ့ ဖြစ်သည်။ ရက်၊ ဧည့်သည်အရေအတွက်နှင့် မှတ်ချက်များ ပေးပါ; ရရှိနိုင်မှု၊ ရွေးချယ်စရာများနှင့် ဆက်လက်အဆင့်များကို — ပုံမှန် တစ်ရက်အတွင်း — ပြန်ကြားပါမယ်။\n\nယနေ့ anviet.travel တွင် ကတ်/ပိုက်ဆံအိတ်ဖြင့် ငွေချေခြင်း မရှိသေးပါ။ နောက်ပိုင်း အကြေးငွေ သို့မဟုတ် ငွေချေဖို့ လိုပါက အီးမေးလ်၊ ဖုန်း၊ WhatsApp သို့မဟုတ် Telegram ဖြင့် ရှင်းပြပါမယ်။ မေးမြန်းပြီး မမှာယူခြင်း ရွေးချယ်ခွင့်ရှိပါသည်။",
   },
   termsSecAccountTitle: { en: "Your guest account", my: "သင့်ဧည့်သည် အကောင့်" },
@@ -505,6 +512,14 @@ const uiBase = {
     en: "Those dates are already booked for this stay. Please pick other dates.",
     my: "ဤရက်များတွင် ဤတည်းခိုရာ ယူထားပြီးပါပြီ။ အခြားရက် ရွေးပါ။",
   },
+  bookingPackageDatesConflict: {
+    en: "Those dates conflict with a stay in this package. Please pick other dates.",
+    my: "ဤရက်များသည် ဤပက်ကေ့ချ်အတွင်း တည်းခိုမှုနှင့် ထပ်တယ်။ အခြားရက် ရွေးပါ။",
+  },
+  bookingTourSeatsConflict: {
+    en: "Not enough seats left on this tour departure. Pick another date or message us.",
+    my: "ဤခရီးသွားရက်တွင် နေရာလောက်မရှိတော့ပါ။ အခြားရက် ရွေးပါ သို့မဟုတ် ကျွန်ုပ်တို့ကို စာပို့ပါ။",
+  },
   tooManyRequests: {
     en: "Too many attempts. Please wait a few minutes and try again.",
     my: "အကြိမ်များလွန်းပါတယ်။ မိနစ်အနည်းငယ် စောင့်ပြီး ပြန်ကြိုးစားပါ။",
@@ -585,7 +600,58 @@ const uiBase = {
     en: "No inquiries yet. Book a stay or tour to start earning points.",
     my: "မေးမြန်းမှု မရှိသေးပါ။ Points ရရန် တည်းခို/ခရီး မေးမြန်းပါ။",
   },
-  accountTripHub: { en: "Trip hub", my: "ခရီးစဉ် စင်တာ" },
+  accountTripHub: { en: "My trips", my: "ကျွန်ုပ်၏ ခရီးများ" },
+  accountTripHubSupport: {
+    en: "Each inquiry is a trip card — status, host notes, and your quote link when ready.",
+    my: "မေးမြန်းချက်တိုင်း ခရီးကတ် — အခြေအနေ၊ အိမ်ရှင် မှတ်ချက် နှင့် စာရင်းလင့်ခ်။",
+  },
+  accountMyTripLabel: { en: "My trip", my: "ကျွန်ုပ်၏ ခရီး" },
+  accountTripStepNew: {
+    en: "We received your inquiry — expect a reply within one business day.",
+    my: "မေးမြန်းချက် လက်ခံပြီး — လုပ်ငန်းရက် တစ်ရက်အတွင်း ပြန်ကြားပါမယ်။",
+  },
+  accountTripStepReplied: {
+    en: "We replied — open your quote for details, or message us on WhatsApp.",
+    my: "ပြန်ကြားပြီး — အသေးစိတ် စာရင်းဖွင့်ပါ သို့မဟုတ် WhatsApp ဖြင့် ဆက်သွယ်ပါ။",
+  },
+  accountTripStepConfirmed: {
+    en: "You're confirmed — review host notes below and keep your quote handy.",
+    my: "အတည်ပြုပြီး — အိမ်ရှင် မှတ်ချက် ကြည့်ပြီး စာရင်းသိမ်းထားပါ။",
+  },
+  accountTripStepClosed: {
+    en: "This trip is closed — your quote link stays available if we shared one.",
+    my: "ဤခရီး ပိတ်ထား — စာရင်းလင့်ခ် ရှိလျှင် ဆက်အသုံးပြုနိုင်ပါသည်။",
+  },
+  accountOpenQuoteCta: { en: "Open trip quote", my: "ခရီးစာရင်း ဖွင့်ရန်" },
+  accountContinueBookingCta: { en: "View inquiry", my: "မေးမြန်းချက် ကြည့်ရန်" },
+  accountReviewInvite: {
+    en: "Share feedback on your stay",
+    my: "တည်းခိုမှု အကြံပြုချက် ပေးရန်",
+  },
+  accountReviewModerationHint: {
+    en: "Reviews are moderated before they appear on the listing.",
+    my: "စာရင်းတွင် မဖော်ပြမီ သုံးသပ်ချက် စစ်ဆေးပါသည်။",
+  },
+  accountReviewRating: { en: "Rating (1–5)", my: "အဆင့် (၁–၅)" },
+  accountReviewCountry: { en: "Country", my: "နိုင်ငံ" },
+  accountReviewCountryPlaceholder: { en: "e.g. Myanmar", my: "ဥပမာ မြန်မာ" },
+  accountReviewText: { en: "Your review", my: "သင့်သုံးသပ်ချက်" },
+  accountReviewPlaceholder: {
+    en: "What stood out about your homestay?",
+    my: "homestay တွင် ဘာကြိုက် အထူးသဖြင့်?",
+  },
+  accountReviewSubmit: { en: "Submit for moderation", my: "သုံးသပ်ရန် ပေးပို့" },
+  accountReviewSubmitted: {
+    en: "Thanks — your review is with our team for moderation.",
+    my: "ကျေးဇူးတင်ပါသည် — သုံးသပ်ချက် စစ်ဆေးမှုရောက်ပါပြီ။",
+  },
+  accountReviewFailed: { en: "Could not submit review", my: "သုံးသပ်ချက် မပို့နိုင်ပါ" },
+  accountReviewTextRequired: {
+    en: "Please write a short review.",
+    my: "သုံးသပ်ချက် အတိုအပါး ရေးပါ။",
+  },
+  tourCardNextDeparture: { en: "Next departure", my: "နောက်ထပ် ထွက်ခွာရက်" },
+  tourCardDepartureFull: { en: "Waitlist via inquiry", my: "မေးမြန်းပြီး စာရင်း" },
   accountSavedPlans: { en: "Saved AI plans", my: "သိမ်းထား AI အစီအစဉ်" },
   accountEmptyPlans: {
     en: "No saved plans yet. Build one on the AI planner while signed in.",
@@ -613,6 +679,36 @@ const uiBase = {
   shareQuoteTitle: { en: "Your trip quote", my: "သင်၏ ခရီးစဉ် စာရင်း" },
   shareQuoteFor: { en: "Prepared for", my: "အတွက် ပြင်ဆင်" },
   shareQuoteGuestNote: { en: "Your note", my: "သင့်မှတ်ချက်" },
+  shareQuoteItineraryTitle: {
+    en: "Trip itinerary",
+    my: "ခရီးစဉ် အစီအစဉ်",
+  },
+  shareQuoteCompanionLabel: {
+    en: "Traveling with someone? Add their name (optional)",
+    my: "အတူခရီးသွားသူ ရှိပါသလား — အမည် ထည့်နိုင်ပါသည် (မထည့်လည်းရ)",
+  },
+  shareQuoteCompanionPlaceholder: { en: "Companion's first name", my: "အတူခရီးသွားသူ အမည်" },
+  shareQuoteGreetingWithCompanion: {
+    en: "Prepared for {guest} & {companion}",
+    my: "{guest} နှင့် {companion} အတွက်",
+  },
+  accountShareItineraryCta: {
+    en: "Share with travel companions",
+    my: "ခရီးသွားများ နှင့်မျှဝေရန်",
+  },
+  accountConfirmationLabel: { en: "Confirmation", my: "အတည်ပြုနံပါတ်" },
+  accountDepositPaid: { en: "Deposit paid", my: "အပ်ငွေ ပေးပြီး" },
+  accountDepositPending: { en: "Deposit due", my: "အပ်ငွေ လိုအပ်" },
+  accountPayDepositCta: { en: "Pay deposit", my: "အပ်ငွေ ပေးရန်" },
+  depositManualTitle: { en: "Pay by bank transfer (VietQR)", my: "ဘဏ်လွှဲဖြင့် ပေးရန်" },
+  depositManualHint: {
+    en: "Include your confirmation or guest name in the transfer note.",
+    my: "လွှဲချက်မှတ်ချက်တွင် အတည်ပြုနံပါတ် သို့မဟုတ် အမည် ထည့်ပါ။",
+  },
+  depositCheckoutFailed: {
+    en: "Could not start card checkout",
+    my: "ကတ် ငွေပေးချေမှု မစတင်နိုင်ပါ",
+  },
   accountShareFailed: {
     en: "Could not create link",
     my: "လင့်ခ် မဖန်တီးနိုင်ပါ",

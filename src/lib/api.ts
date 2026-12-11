@@ -2,6 +2,8 @@ import { fetchGuestJson } from "@/lib/api-fetch";
 import type {
   Availability,
   BookingPayload,
+  DepositCheckoutResponse,
+  DepositPublicConfig,
   GuestBooking,
   GuestProfile,
   PointLedgerEntry,
@@ -12,6 +14,7 @@ import type {
   HomestaySearchParams,
   Tour,
   TourDeparturePublic,
+  TourUpcomingDeparture,
   TravelPackage,
   PublicGuestQuote,
   ShareLink,
@@ -61,6 +64,25 @@ export function fetchTour(slug: string) {
 
 export function fetchTourDepartures(slug: string) {
   return request<TourDeparturePublic[]>(`/api/tours/${encodeURIComponent(slug)}/departures`);
+}
+
+export function fetchUpcomingTourDepartures() {
+  return request<TourUpcomingDeparture[]>("/api/tours/departures/upcoming");
+}
+
+export function submitBookingReview(
+  bookingId: string,
+  body: {
+    rating: number;
+    text: { en: string; my: string; vi?: string };
+    country?: string;
+    slug?: string;
+  },
+) {
+  return request<{ reviewId: string; slug: string; published: boolean }>(
+    `/api/me/bookings/${encodeURIComponent(bookingId)}/review`,
+    { method: "POST", body: JSON.stringify(body) },
+  );
 }
 
 export function fetchPackages() {
@@ -196,6 +218,31 @@ export function fetchPublicTripPlan(token: string) {
 
 export function fetchPublicGuestQuote(token: string) {
   return request<PublicGuestQuote>(`/api/share/quote/${encodeURIComponent(token)}`);
+}
+
+export function fetchDepositConfig() {
+  return request<DepositPublicConfig>("/api/deposit/config");
+}
+
+export function startShareQuoteDepositCheckout(token: string) {
+  return request<DepositCheckoutResponse>(
+    `/api/share/quote/${encodeURIComponent(token)}/deposit-checkout`,
+    { method: "POST", body: "{}" },
+  );
+}
+
+export function startMyBookingDepositCheckout(id: string) {
+  return request<DepositCheckoutResponse>(
+    `/api/me/bookings/${encodeURIComponent(id)}/deposit-checkout`,
+    { method: "POST", body: "{}" },
+  );
+}
+
+export function shareMyBooking(id: string) {
+  return request<ShareLink>(`/api/me/bookings/${encodeURIComponent(id)}/share`, {
+    method: "POST",
+    body: "{}",
+  });
 }
 
 export function requestEmailVerification() {

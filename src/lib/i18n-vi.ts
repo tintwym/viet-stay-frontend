@@ -76,6 +76,14 @@ export const uiVi: Record<string, string> = {
   tourSeatsLeftLabel: "chỗ còn",
   tourDepartureFull: "Đã kín chỗ",
   tourDepartureBookCta: "Yêu cầu ngày này",
+  tourCardNextDeparture: "Khởi hành sắp tới",
+  tourCardDepartureFull: "Hết chỗ — gửi yêu cầu",
+  accountTripHubSupport:
+    "Mỗi yêu cầu là một chuyến — trạng thái, ghi chú host và link báo giá.",
+  accountMyTripLabel: "Chuyến của tôi",
+  accountOpenQuoteCta: "Mở báo giá",
+  accountReviewInvite: "Gửi đánh giá sau khi ở",
+  accountReviewSubmitted: "Cảm ơn — đánh giá đang chờ kiểm duyệt.",
   bookThisPackage: "Yêu cầu về gói này",
   packageInquiryClosed: "Tạm dừng yêu cầu cho gói này",
   packageInquiryClosedHint:
@@ -85,6 +93,10 @@ export const uiVi: Record<string, string> = {
   addDatesHint: "Thêm ngày để xem ước tính.",
   availabilityTitle: "Lịch trống",
   datesUnavailable: "Những ngày này đã được đặt. Vui lòng chọn ngày khác.",
+  bookingPackageDatesConflict:
+    "Những ngày này trùng với phần lưu trú trong gói. Vui lòng chọn ngày khác.",
+  bookingTourSeatsConflict:
+    "Không đủ chỗ cho đợt khởi hành này. Chọn ngày khác hoặc nhắn tin cho chúng tôi.",
   reviewsTitle: "Đánh giá",
   reviewsComingSoon:
     "Đánh giá sắp có — chúng tôi chỉ hiển thị phản hồi đã kiểm duyệt.",
@@ -138,4 +150,11 @@ export const uiVi: Record<string, string> = {
   planTitle: "Lịch trình AI",
   planGenerate: "Tạo lịch trình",
   planBookCta: "Tiếp tục gửi yêu cầu",
+  openInMaps: "Mở vị trí trên bản đồ",
+  grabTipTitle: "Mẹo Grab",
+  seasonNoteTitle: "Mùa & thời tiết",
+  tourFromDaNang: "Từ Đà Nẵng",
+  tourHubNorth: "Miền Bắc",
+  tourHubMekong: "Đồng bằng sông Cửu Long",
+  tourHubCentral: "Duyên hải miền Trung",
 };

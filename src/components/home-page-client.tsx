@@ -1,5 +1,6 @@
 "use client";
 
+import { useMemo } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { ErrorBlock, LoadingBlock } from "@/components/loading-block";
@@ -8,7 +9,8 @@ import { HomestayCard } from "@/components/homestay-card";
 import { TourCard } from "@/components/tour-card";
 import { useLocale } from "@/components/locale-provider";
 import { useApiData } from "@/hooks/use-api-data";
-import { fetchHomestays, fetchPackages, fetchTours } from "@/lib/api";
+import { fetchHomestays, fetchPackages, fetchTours, fetchUpcomingTourDepartures } from "@/lib/api";
+import type { TourUpcomingDeparture } from "@/lib/types";
 import type { FeaturedCatalog } from "@/lib/catalog-server";
 import { PackageCard } from "@/components/package-card";
 import { InquiryTrust } from "@/components/inquiry-trust";
@@ -20,8 +22,14 @@ export function HomePageClient({
 }) {
   const { copy, tx } = useLocale();
   const toursState = useApiData(fetchTours, [], initialCatalog?.tours ?? null);
+  const upcomingState = useApiData(fetchUpcomingTourDepartures, []);
   const staysState = useApiData(fetchHomestays, [], initialCatalog?.homestays ?? null);
   const packagesState = useApiData(fetchPackages, [], initialCatalog?.packages ?? null);
+  const upcomingBySlug = useMemo(() => {
+    const map = new Map<string, TourUpcomingDeparture>();
+    (upcomingState.data ?? []).forEach((row) => map.set(row.tourSlug, row));
+    return map;
+  }, [upcomingState.data]);
 
   return (
     <>
@@ -213,7 +221,7 @@ export function HomePageClient({
           <div className="mt-8 grid gap-5 md:grid-cols-2 md:gap-6 xl:grid-cols-3">
             {toursState.data.map((tour, i) => (
               <FadeIn key={tour.slug} delayMs={Math.min(i, 4) * 40}>
-                <TourCard tour={tour} />
+                <TourCard tour={tour} upcoming={upcomingBySlug.get(tour.slug)} />
               </FadeIn>
             ))}
           </div>

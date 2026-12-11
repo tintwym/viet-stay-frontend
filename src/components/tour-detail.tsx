@@ -60,6 +60,14 @@ export function TourDetail({ tour }: { tour: Tour }) {
             <blockquote className="mt-3 max-w-3xl font-[family-name:var(--font-display),family-name:var(--font-myanmar)] text-2xl leading-snug text-[var(--jade-deep)] sm:text-3xl">
               {tx(tour.summary)}
             </blockquote>
+            {tour.seasonNote ? (
+              <div className="mt-6 max-w-2xl rounded-2xl border border-[var(--jade)]/15 bg-white/60 px-4 py-3 text-sm leading-relaxed text-[var(--ink-soft)] backdrop-blur-sm">
+                <p className="text-xs font-semibold tracking-wide text-[var(--lantern)] uppercase">
+                  {tx(copy.seasonNoteTitle)}
+                </p>
+                <p className="mt-1">{tx(tour.seasonNote)}</p>
+              </div>
+            ) : null}
           </FadeIn>
         </div>
       </div>

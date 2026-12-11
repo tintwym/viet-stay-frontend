@@ -1,6 +1,8 @@
 "use client";
 
 import { useMemo, useState } from "react";
+import { useApiData } from "@/hooks/use-api-data";
+import { fetchUpcomingTourDepartures } from "@/lib/api";
 import { FadeIn } from "@/components/fade-in";
 import { useLocale } from "@/components/locale-provider";
 import { TourCard } from "@/components/tour-card";
@@ -11,7 +13,8 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import type { Tour } from "@/lib/types";
+import type { LocalizedString, UiKey } from "@/lib/i18n";
+import type { Tour, TourUpcomingDeparture } from "@/lib/types";
 import { cn } from "@/lib/utils";
 
 const LENGTHS = [
@@ -30,6 +33,15 @@ const SORTS = [
 
 type LengthKey = (typeof LENGTHS)[number]["key"];
 type SortKey = (typeof SORTS)[number]["key"];
+type BaseCityFilter = "all" | "da-nang" | "north" | "mekong" | "central";
+
+const HUB_FILTERS: { key: BaseCityFilter; label: UiKey }[] = [
+  { key: "all", label: "filterAll" },
+  { key: "da-nang", label: "tourFromDaNang" },
+  { key: "north", label: "tourHubNorth" },
+  { key: "mekong", label: "tourHubMekong" },
+  { key: "central", label: "tourHubCentral" },
+];
 
 function Chip({
   active,
@@ -59,7 +71,14 @@ function Chip({
 
 export function TourBrowser({ tours }: { tours: Tour[] }) {
   const { copy, tx } = useLocale();
+  const upcomingState = useApiData(fetchUpcomingTourDepartures, []);
+  const upcomingBySlug = useMemo(() => {
+    const map = new Map<string, TourUpcomingDeparture>();
+    (upcomingState.data ?? []).forEach((row) => map.set(row.tourSlug, row));
+    return map;
+  }, [upcomingState.data]);
   const [region, setRegion] = useState("");
+  const [baseHub, setBaseHub] = useState<BaseCityFilter>("all");
   const [length, setLength] = useState<LengthKey>("any");
   const [sort, setSort] = useState<SortKey>("recommended");
 
@@ -71,20 +90,42 @@ export function TourBrowser({ tours }: { tours: Tour[] }) {
 
   const visible = useMemo(() => {
     const lengthTest = LENGTHS.find((item) => item.key === length)?.test ?? (() => true);
-    const list = tours.filter(
-      (tour) => (!region || tour.region.en === region) && lengthTest(tour.days),
-    );
+    const list = tours.filter((tour) => {
+      const regionOk = !region || tour.region.en === region;
+      const hubOk =
+        baseHub === "all" ||
+        (tour.baseCity != null && tour.baseCity === baseHub);
+      return regionOk && hubOk && lengthTest(tour.days);
+    });
     if (sort === "price-asc") return [...list].sort((a, b) => a.priceFromUsd - b.priceFromUsd);
     if (sort === "price-desc") return [...list].sort((a, b) => b.priceFromUsd - a.priceFromUsd);
     if (sort === "days-asc") return [...list].sort((a, b) => a.days - b.days);
     return list;
-  }, [tours, region, length, sort]);
+  }, [tours, region, baseHub, length, sort]);
 
-  const filtered = region !== "" || length !== "any";
+  const filtered = region !== "" || baseHub !== "all" || length !== "any";
 
   return (
     <div className="space-y-6">
       <div className="space-y-3">
+        <div className="-mx-4 px-4 md:mx-0 md:px-0">
+          <div
+            role="group"
+            aria-label={tx(copy.tourFromDaNang)}
+            className="flex gap-2 overflow-x-auto pb-1 [mask-image:linear-gradient(to_right,#000_calc(100%-2.5rem),transparent)] [scrollbar-width:none] md:flex-wrap md:[mask-image:none] [&::-webkit-scrollbar]:hidden"
+          >
+            {HUB_FILTERS.map((item) => (
+              <Chip
+                key={item.key}
+                active={baseHub === item.key}
+                onClick={() => setBaseHub(item.key)}
+              >
+                {tx(copy[item.label] as LocalizedString)}
+              </Chip>
+            ))}
+            <span className="w-6 shrink-0 md:hidden" aria-hidden />
+          </div>
+        </div>
         <div className="-mx-4 px-4 md:mx-0 md:px-0">
           <div
             role="group"
@@ -161,6 +202,7 @@ export function TourBrowser({ tours }: { tours: Tour[] }) {
               type="button"
               onClick={() => {
                 setRegion("");
+                setBaseHub("all");
                 setLength("any");
               }}
               className="mt-3 font-medium text-[var(--jade-deep)] underline underline-offset-4"
@@ -173,7 +215,7 @@ export function TourBrowser({ tours }: { tours: Tour[] }) {
         <div className="grid gap-5 md:grid-cols-2 md:gap-6 xl:grid-cols-3">
           {visible.map((tour, i) => (
             <FadeIn key={tour.slug} delayMs={Math.min(i, 4) * 40}>
-              <TourCard tour={tour} />
+              <TourCard tour={tour} upcoming={upcomingBySlug.get(tour.slug)} />
             </FadeIn>
           ))}
         </div>
