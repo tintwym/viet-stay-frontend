@@ -109,6 +109,14 @@ export function HomestayDetail({ stay }: { stay: Homestay }) {
               {tx(stay.title)}
             </h1>
             <p className="mt-2 text-sm text-[var(--ink-soft)]">
+              {tx(
+                copy[
+                  stay.stayType === "hotel"
+                    ? "stayTypeBadgeHotel"
+                    : "stayTypeBadgeHomestay"
+                ],
+              )}
+              {" · "}
               {propertyTypeLabel(stay.propertyType, locale)}
             </p>
           </div>

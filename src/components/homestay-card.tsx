@@ -51,18 +51,25 @@ export function HomestayCard({
             sizes="(max-width: 768px) 100vw, (max-width: 1280px) 50vw, 33vw"
             className="object-cover transition-transform duration-[400ms] group-hover:scale-[1.03] motion-reduce:transition-none motion-reduce:group-hover:scale-100"
           />
-          {tags.length > 0 ? (
-            <div className="absolute top-3 left-3 flex flex-wrap gap-1.5">
-              {tags.map((key) => (
-                <span
-                  key={key}
-                  className="rounded-full bg-white/92 px-2.5 py-1 text-xs font-medium text-[var(--jade-deep)] shadow-sm backdrop-blur-sm"
-                >
-                  {tx(copy[key] as { en: string; my: string })}
-                </span>
-              ))}
-            </div>
-          ) : null}
+          <div className="absolute top-3 left-3 flex flex-wrap gap-1.5">
+            <span className="rounded-full bg-[var(--jade-deep)]/90 px-2.5 py-1 text-xs font-medium text-white shadow-sm backdrop-blur-sm">
+              {tx(
+                copy[
+                  stay.stayType === "hotel"
+                    ? "stayTypeBadgeHotel"
+                    : "stayTypeBadgeHomestay"
+                ],
+              )}
+            </span>
+            {tags.map((key) => (
+              <span
+                key={key}
+                className="rounded-full bg-white/92 px-2.5 py-1 text-xs font-medium text-[var(--jade-deep)] shadow-sm backdrop-blur-sm"
+              >
+                {tx(copy[key] as { en: string; my: string })}
+              </span>
+            ))}
+          </div>
         </div>
         <div className="mt-3 px-0.5">
           <div>

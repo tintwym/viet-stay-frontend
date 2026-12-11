@@ -17,11 +17,10 @@ import type { LocalizedString, UiKey } from "@/lib/i18n";
 import type { Tour, TourUpcomingDeparture } from "@/lib/types";
 import { cn } from "@/lib/utils";
 
-const LENGTHS = [
-  { key: "any", label: "tourAnyLength", test: () => true },
-  { key: "short", label: "tourShort", test: (days: number) => days <= 3 },
-  { key: "medium", label: "tourMedium", test: (days: number) => days >= 4 && days <= 5 },
-  { key: "long", label: "tourLong", test: (days: number) => days >= 6 },
+const FORMATS = [
+  { key: "any", label: "filterAll" as const, test: () => true },
+  { key: "day", label: "tourFormatDay" as const, test: (days: number) => days === 1 },
+  { key: "multi", label: "tourFormatMulti" as const, test: (days: number) => days > 1 },
 ] as const;
 
 const SORTS = [
@@ -31,7 +30,7 @@ const SORTS = [
   { key: "days-asc", label: "tourSortShortest" },
 ] as const;
 
-type LengthKey = (typeof LENGTHS)[number]["key"];
+type FormatKey = (typeof FORMATS)[number]["key"];
 type SortKey = (typeof SORTS)[number]["key"];
 type BaseCityFilter = "all" | "da-nang" | "north" | "mekong" | "central";
 
@@ -79,7 +78,7 @@ export function TourBrowser({ tours }: { tours: Tour[] }) {
   }, [upcomingState.data]);
   const [region, setRegion] = useState("");
   const [baseHub, setBaseHub] = useState<BaseCityFilter>("all");
-  const [length, setLength] = useState<LengthKey>("any");
+  const [format, setFormat] = useState<FormatKey>("any");
   const [sort, setSort] = useState<SortKey>("recommended");
 
   const regions = useMemo(() => {
@@ -89,21 +88,21 @@ export function TourBrowser({ tours }: { tours: Tour[] }) {
   }, [tours]);
 
   const visible = useMemo(() => {
-    const lengthTest = LENGTHS.find((item) => item.key === length)?.test ?? (() => true);
+    const formatTest = FORMATS.find((item) => item.key === format)?.test ?? (() => true);
     const list = tours.filter((tour) => {
       const regionOk = !region || tour.region.en === region;
       const hubOk =
         baseHub === "all" ||
         (tour.baseCity != null && tour.baseCity === baseHub);
-      return regionOk && hubOk && lengthTest(tour.days);
+      return regionOk && hubOk && formatTest(tour.days);
     });
     if (sort === "price-asc") return [...list].sort((a, b) => a.priceFromUsd - b.priceFromUsd);
     if (sort === "price-desc") return [...list].sort((a, b) => b.priceFromUsd - a.priceFromUsd);
     if (sort === "days-asc") return [...list].sort((a, b) => a.days - b.days);
     return list;
-  }, [tours, region, baseHub, length, sort]);
+  }, [tours, region, baseHub, format, sort]);
 
-  const filtered = region !== "" || baseHub !== "all" || length !== "any";
+  const filtered = region !== "" || baseHub !== "all" || format !== "any";
 
   return (
     <div className="space-y-6">
@@ -153,11 +152,11 @@ export function TourBrowser({ tours }: { tours: Tour[] }) {
             aria-label={tx(copy.tourLength)}
             className="flex gap-2 overflow-x-auto pb-1 [mask-image:linear-gradient(to_right,#000_calc(100%-2.5rem),transparent)] [scrollbar-width:none] md:flex-wrap md:[mask-image:none] [&::-webkit-scrollbar]:hidden"
           >
-            {LENGTHS.map((item) => (
+            {FORMATS.map((item) => (
               <Chip
                 key={item.key}
-                active={length === item.key}
-                onClick={() => setLength(item.key)}
+                active={format === item.key}
+                onClick={() => setFormat(item.key)}
               >
                 {tx(copy[item.label])}
               </Chip>
@@ -203,7 +202,7 @@ export function TourBrowser({ tours }: { tours: Tour[] }) {
               onClick={() => {
                 setRegion("");
                 setBaseHub("all");
-                setLength("any");
+                setFormat("any");
               }}
               className="mt-3 font-medium text-[var(--jade-deep)] underline underline-offset-4"
             >

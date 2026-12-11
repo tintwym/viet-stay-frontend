@@ -4,6 +4,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
 import { Heart, UserRound } from "lucide-react";
+import { AlertsBell } from "@/components/alerts-bell";
 import { useAuthModal } from "@/components/auth-modal";
 import { BrandMark } from "@/components/brand-mark";
 import { useHeaderSurface } from "@/components/header-surface";
@@ -142,6 +143,9 @@ export function SiteHeader() {
             );
           })}
           {renderSavedLink()}
+          <div className="ml-1">
+            <AlertsBell tone={solid ? "light" : "hero"} />
+          </div>
           {user ? (
             <Link
               href="/account"
@@ -185,6 +189,7 @@ export function SiteHeader() {
         </nav>
 
         <div className="flex items-center gap-1 md:hidden">
+          <AlertsBell tone={solid ? "light" : "hero"} />
           {user ? (
             <Link
               href="/account"

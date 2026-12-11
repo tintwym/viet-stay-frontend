@@ -35,6 +35,12 @@ const StaysMap = dynamic(
   },
 );
 
+export const STAY_TYPES = [
+  { value: "", labelKey: "stayTypeAll" as const },
+  { value: "homestay", labelKey: "stayTypeHomestay" as const },
+  { value: "hotel", labelKey: "stayTypeHotel" as const },
+] as const;
+
 export const FILTER_TAGS = [
   { value: "", labelKey: "filterAll" as const },
   { value: "beach", labelKey: "filterBeach" as const },
@@ -63,6 +69,7 @@ export function StaySearch({ initialStays }: { initialStays: Homestay[] }) {
   const [checkOut, setCheckOut] = useState("");
   const [guests, setGuests] = useState(2);
   const [neighborhood, setNeighborhood] = useState("");
+  const [stayType, setStayType] = useState("");
   const [tag, setTag] = useState("");
   const [q, setQ] = useState("");
   const [hasSearched, setHasSearched] = useState(false);
@@ -96,7 +103,7 @@ export function StaySearch({ initialStays }: { initialStays: Homestay[] }) {
     return params.toString();
   }, [checkIn, checkOut, guests, hasDates]);
 
-  function runSearch(nextTag = tag) {
+  function runSearch(nextTag = tag, nextStayType = stayType) {
     setError(null);
     setHasSearched(true);
     startTransition(async () => {
@@ -105,6 +112,7 @@ export function StaySearch({ initialStays }: { initialStays: Homestay[] }) {
           guests,
           neighborhood: neighborhood || undefined,
           tag: nextTag || undefined,
+          stayType: nextStayType || undefined,
           q: q.trim() || undefined,
           checkIn: hasDates ? checkIn : undefined,
           checkOut: hasDates ? checkOut : undefined,
@@ -117,11 +125,23 @@ export function StaySearch({ initialStays }: { initialStays: Homestay[] }) {
   }
 
   function clearSearch() {
+    setStayType("");
+    setTag("");
     setQ("");
     setCheckIn("");
     setCheckOut("");
     setGuests(2);
     setNeighborhood("");
+    setError(null);
+    setHasSearched(false);
+    startTransition(async () => {
+      try {
+        const data = await fetchHomestays({ guests: 2 });
+        setStays(data);
+      } catch {
+        setError("load");
+      }
+    });
   }
 
   function renderQuery(prefix: string, className?: string, hideLabel = false) {
@@ -289,31 +309,64 @@ export function StaySearch({ initialStays }: { initialStays: Homestay[] }) {
         </div>
       </form>
 
-      <div className="-mx-4 px-4 md:mx-0 md:px-0">
-        <div className="flex gap-2 overflow-x-auto pb-1 [mask-image:linear-gradient(to_right,#000_calc(100%-2.5rem),transparent)] [scrollbar-width:none] md:flex-wrap md:[mask-image:none] [&::-webkit-scrollbar]:hidden">
-          {FILTER_TAGS.map((item) => {
-            const active = tag === item.value;
-            return (
-              <button
-                key={item.value || "all"}
-                type="button"
-                aria-pressed={active}
-                onClick={() => {
-                  setTag(item.value);
-                  runSearch(item.value);
-                }}
-                className={cn(
-                  "h-9 shrink-0 rounded-full border px-4 text-sm font-medium transition-colors md:h-8 md:px-3 md:text-xs",
-                  active
-                    ? "border-[var(--jade)] bg-[var(--jade)] text-white"
-                    : "border-[var(--ink-soft)]/20 bg-white text-[var(--ink-soft)] hover:border-[var(--jade)]/40",
-                )}
-              >
-                {tx(copy[item.labelKey])}
-              </button>
-            );
-          })}
-          <span className="w-6 shrink-0 md:hidden" aria-hidden />
+      <div className="space-y-2">
+        <div className="-mx-4 px-4 md:mx-0 md:px-0">
+          <div
+            role="group"
+            aria-label={tx(copy.stayTypeAll)}
+            className="flex gap-2 overflow-x-auto pb-1 [mask-image:linear-gradient(to_right,#000_calc(100%-2.5rem),transparent)] [scrollbar-width:none] md:flex-wrap md:[mask-image:none] [&::-webkit-scrollbar]:hidden"
+          >
+            {STAY_TYPES.map((item) => {
+              const active = stayType === item.value;
+              return (
+                <button
+                  key={item.value || "stay-all"}
+                  type="button"
+                  aria-pressed={active}
+                  onClick={() => {
+                    setStayType(item.value);
+                    runSearch(tag, item.value);
+                  }}
+                  className={cn(
+                    "h-9 shrink-0 rounded-full border px-4 text-sm font-medium transition-colors md:h-8 md:px-3 md:text-xs",
+                    active
+                      ? "border-[var(--jade)] bg-[var(--jade)] text-white"
+                      : "border-[var(--ink-soft)]/20 bg-white text-[var(--ink-soft)] hover:border-[var(--jade)]/40",
+                  )}
+                >
+                  {tx(copy[item.labelKey])}
+                </button>
+              );
+            })}
+            <span className="w-6 shrink-0 md:hidden" aria-hidden />
+          </div>
+        </div>
+        <div className="-mx-4 px-4 md:mx-0 md:px-0">
+          <div className="flex gap-2 overflow-x-auto pb-1 [mask-image:linear-gradient(to_right,#000_calc(100%-2.5rem),transparent)] [scrollbar-width:none] md:flex-wrap md:[mask-image:none] [&::-webkit-scrollbar]:hidden">
+            {FILTER_TAGS.map((item) => {
+              const active = tag === item.value;
+              return (
+                <button
+                  key={item.value || "all"}
+                  type="button"
+                  aria-pressed={active}
+                  onClick={() => {
+                    setTag(item.value);
+                    runSearch(item.value, stayType);
+                  }}
+                  className={cn(
+                    "h-9 shrink-0 rounded-full border px-4 text-sm font-medium transition-colors md:h-8 md:px-3 md:text-xs",
+                    active
+                      ? "border-[var(--jade)] bg-[var(--jade)] text-white"
+                      : "border-[var(--ink-soft)]/20 bg-white text-[var(--ink-soft)] hover:border-[var(--jade)]/40",
+                  )}
+                >
+                  {tx(copy[item.labelKey])}
+                </button>
+              );
+            })}
+            <span className="w-6 shrink-0 md:hidden" aria-hidden />
+          </div>
         </div>
       </div>
 

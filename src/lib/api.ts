@@ -10,6 +10,7 @@ import type {
   Redemption,
   Review,
   BookingTarget,
+  AppAlert,
   Homestay,
   HomestaySearchParams,
   Tour,
@@ -101,12 +102,21 @@ export function fetchHomestays(params: HomestaySearchParams = {}) {
   if (params.neighborhood) query.set("neighborhood", params.neighborhood);
   if (params.tag) query.set("tag", params.tag);
   if (params.q) query.set("q", params.q);
+  if (params.stayType) query.set("stayType", params.stayType);
   if (params.checkIn && params.checkOut) {
     query.set("checkIn", params.checkIn);
     query.set("checkOut", params.checkOut);
   }
   const suffix = query.toString() ? `?${query.toString()}` : "";
   return request<Homestay[]>(`/api/homestays${suffix}`);
+}
+
+export function fetchAlerts(params: { from?: string; to?: string } = {}) {
+  const query = new URLSearchParams();
+  if (params.from) query.set("from", params.from);
+  if (params.to) query.set("to", params.to);
+  const suffix = query.toString() ? `?${query.toString()}` : "";
+  return request<AppAlert[]>(`/api/alerts${suffix}`);
 }
 
 export function fetchHomestay(slug: string) {

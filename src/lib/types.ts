@@ -46,6 +46,8 @@ export type Homestay = {
   beds: number;
   bathrooms: number;
   propertyType: "apartment" | "house" | "room" | string;
+  /** Guest category: local-feel stay vs hotel-style. */
+  stayType?: "homestay" | "hotel" | string | null;
   lat: number;
   lng: number;
   image: string;
@@ -58,6 +60,16 @@ export type Homestay = {
   hostNotes: LocalizedString;
   gettingHere?: LocalizedString | null;
   grabTip?: LocalizedString | null;
+};
+
+export type AppAlert = {
+  id: string;
+  kind: "holiday" | "travel" | "ops" | string;
+  title: LocalizedString;
+  body: LocalizedString;
+  startDate: string;
+  endDate: string;
+  severity: "info" | "warn" | string;
 };
 
 export type PackageItem = {
@@ -100,6 +112,7 @@ export type HomestaySearchParams = {
   q?: string;
   checkIn?: string;
   checkOut?: string;
+  stayType?: "homestay" | "hotel" | string;
 };
 
 export type DateRange = { start: string; end: string };
