@@ -16,10 +16,12 @@ const TABS = [
 ];
 
 function shouldHideTabBar(pathname: string) {
-  // Stay detail has its own sticky inquire bar.
-  if (pathname.startsWith("/homestays/") && pathname !== "/homestays") {
-    return true;
-  }
+  // Detail / booking surfaces use a single sticky inquire CTA instead.
+  if (pathname.startsWith("/homestays/") && pathname !== "/homestays") return true;
+  if (pathname.startsWith("/tours/") && pathname !== "/tours") return true;
+  if (pathname.startsWith("/packages/") && pathname !== "/packages") return true;
+  if (pathname === "/booking" || pathname.startsWith("/booking/")) return true;
+  if (pathname.startsWith("/share/")) return true;
   return false;
 }
 

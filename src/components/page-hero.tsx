@@ -48,10 +48,10 @@ export function PageHero({
           <p className="mb-2 text-xs font-semibold tracking-[0.18em] text-[var(--lantern)] uppercase md:mb-3">
             An Việt
           </p>
-          <h1 className="max-w-2xl font-[family-name:var(--font-display),family-name:var(--font-myanmar)] text-[2rem] leading-[1.15] text-white [text-shadow:0_1px_12px_rgba(12,40,34,0.35)] md:max-w-3xl md:text-5xl md:leading-[1.1] xl:text-[3.25rem]">
+          <h1 className="max-w-2xl font-[family-name:var(--font-display),family-name:var(--font-myanmar)] text-[2rem] leading-[1.28] text-white [overflow-wrap:anywhere] [text-shadow:0_1px_12px_rgba(12,40,34,0.35)] md:max-w-3xl md:text-5xl md:leading-[1.1] xl:text-[3.25rem]">
             {title}
           </h1>
-          <p className="mt-2.5 max-w-md text-sm text-white/95 [text-shadow:0_1px_8px_rgba(12,40,34,0.28)] md:mt-3 md:max-w-xl md:text-lg">
+          <p className="mt-2.5 max-w-md text-sm leading-relaxed text-white/95 [text-shadow:0_1px_8px_rgba(12,40,34,0.28)] md:mt-3 md:max-w-xl md:text-lg">
             {support}
           </p>
         </FadeIn>

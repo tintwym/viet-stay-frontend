@@ -6,6 +6,7 @@ import { FadeIn } from "@/components/fade-in";
 import { useDarkHeroHeader } from "@/components/header-surface";
 import { useFormatPrice } from "@/components/currency-provider";
 import { useLocale } from "@/components/locale-provider";
+import { MobileStickyCta } from "@/components/mobile-sticky-cta";
 import { SaveButton } from "@/components/save-button";
 import { WhatsAppCta } from "@/components/whatsapp-cta";
 import type { TravelPackage } from "@/lib/types";
@@ -23,6 +24,7 @@ export function PackageDetail({
 
   const bookingHref = `/booking?for=package:${pkg.slug}`;
   const inquiryOpen = pkg.inquiryOpen !== false;
+  const priceMeta = `${pkg.daysHint} ${tx(copy.days)} · ${tx(copy.from)} ${formatPrice(pkg.priceFromUsd)}`;
 
   return (
     <>
@@ -44,7 +46,7 @@ export function PackageDetail({
             ← {tx(copy.backToPackages)}
           </Link>
           <p className="text-xs tracking-[0.14em] text-white/75 uppercase">{tx(pkg.region)}</p>
-          <h1 className="mt-2 max-w-3xl font-[family-name:var(--font-display),family-name:var(--font-myanmar)] text-4xl text-white sm:text-5xl">
+          <h1 className="mt-2 max-w-3xl font-[family-name:var(--font-display),family-name:var(--font-myanmar)] text-[2rem] leading-[1.28] text-white [overflow-wrap:anywhere] sm:text-5xl sm:leading-[1.1]">
             {tx(pkg.title)}
           </h1>
           <SaveButton
@@ -157,6 +159,17 @@ export function PackageDetail({
           </aside>
         </div>
       </section>
+
+      <MobileStickyCta
+        title={tx(pkg.title)}
+        meta={
+          inquiryOpen ? priceMeta : tx(copy.packageInquiryClosed)
+        }
+        href={inquiryOpen ? bookingHref : "/packages"}
+        ctaLabel={
+          inquiryOpen ? tx(copy.bookThisPackage) : tx(copy.backToPackages)
+        }
+      />
     </>
   );
 }

@@ -228,7 +228,7 @@ export function HomestayDetail({ stay }: { stay: Homestay }) {
         </div>
       </div>
 
-      <section className="mx-auto max-w-6xl px-4 py-12 pb-28 md:px-6 md:py-16 md:pb-16">
+      <section className="mx-auto max-w-6xl px-4 py-12 md:px-6 md:py-16">
         {/* Tablet: stacked inquire card · Desktop: side sticky */}
         <div className="grid gap-10 md:gap-12 lg:grid-cols-[1.35fr_0.85fr]">
           <div>
@@ -412,10 +412,14 @@ export function HomestayDetail({ stay }: { stay: Homestay }) {
         </div>
       </section>
 
+      <div
+        className="h-[calc(4.25rem+env(safe-area-inset-bottom))] shrink-0 md:hidden"
+        aria-hidden
+      />
       <div className="fixed inset-x-0 bottom-0 z-30 border-t border-[var(--ink-soft)]/15 bg-white px-4 py-3 shadow-[0_-12px_40px_-20px_rgba(18,63,54,0.28)] md:hidden pb-[max(0.75rem,env(safe-area-inset-bottom))]">
         <div className="mx-auto flex max-w-6xl items-center gap-3">
           <div className="min-w-0 flex-1">
-            <p className="truncate text-sm font-semibold text-[var(--ink)]">
+            <p className="truncate text-sm font-semibold leading-snug text-[var(--ink)] [overflow-wrap:anywhere]">
               {hasDates && priceEstimate ? (
                 <>
                   {formatPrice(priceEstimate.totalUsd)}

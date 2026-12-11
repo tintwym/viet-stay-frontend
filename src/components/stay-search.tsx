@@ -433,7 +433,7 @@ export function StaySearch({ initialStays }: { initialStays: Homestay[] }) {
       {!error && stays.length > 0 && view === "list" ? (
         <div
           className={cn(
-            "grid gap-6 md:grid-cols-2 xl:grid-cols-3",
+            "grid gap-4 sm:gap-5 md:grid-cols-2 md:gap-6 xl:grid-cols-3",
             pending && "opacity-60 transition-opacity",
           )}
           aria-busy={pending}

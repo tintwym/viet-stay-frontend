@@ -7,6 +7,7 @@ import { useDarkHeroHeader } from "@/components/header-surface";
 import { ItineraryTimeline } from "@/components/itinerary-timeline";
 import { useFormatPrice } from "@/components/currency-provider";
 import { useLocale } from "@/components/locale-provider";
+import { MobileStickyCta } from "@/components/mobile-sticky-cta";
 import { SaveButton } from "@/components/save-button";
 import { TourDeparturesList } from "@/components/tour-departures-list";
 import { WhatsAppCta } from "@/components/whatsapp-cta";
@@ -16,6 +17,8 @@ export function TourDetail({ tour }: { tour: Tour }) {
   const { copy, tx } = useLocale();
   const formatPrice = useFormatPrice();
   useDarkHeroHeader();
+  const bookingHref = `/booking?for=tour:${tour.slug}`;
+  const priceMeta = `${tour.days} ${tx(copy.days)} · ${tx(copy.from)} ${formatPrice(tour.priceFromUsd)}${tx(copy.perPerson)}`;
 
   return (
     <>
@@ -39,7 +42,7 @@ export function TourDetail({ tour }: { tour: Tour }) {
           <p className="text-xs tracking-[0.14em] text-white/75 uppercase">
             {tx(tour.region)}
           </p>
-          <h1 className="mt-2 max-w-3xl font-[family-name:var(--font-display),family-name:var(--font-myanmar)] text-4xl text-white sm:text-5xl">
+          <h1 className="mt-2 max-w-3xl font-[family-name:var(--font-display),family-name:var(--font-myanmar)] text-[2rem] leading-[1.28] text-white [overflow-wrap:anywhere] sm:text-5xl sm:leading-[1.1]">
             {tx(tour.title)}
           </h1>
           <SaveButton
@@ -129,7 +132,7 @@ export function TourDetail({ tour }: { tour: Tour }) {
                   ))}
                 </ul>
                 <Link
-                  href={`/booking?for=tour:${tour.slug}`}
+                  href={bookingHref}
                   className="mt-6 inline-flex h-11 w-full items-center justify-center rounded-full bg-[var(--jade)] text-sm font-medium text-white transition hover:bg-[var(--jade-deep)]"
                 >
                   {tx(copy.bookThisTour)}
@@ -148,6 +151,13 @@ export function TourDetail({ tour }: { tour: Tour }) {
           </aside>
         </div>
       </section>
+
+      <MobileStickyCta
+        title={tx(tour.title)}
+        meta={priceMeta}
+        href={bookingHref}
+        ctaLabel={tx(copy.bookThisTour)}
+      />
     </>
   );
 }

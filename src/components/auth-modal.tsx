@@ -288,7 +288,7 @@ function AuthModal({
             onSubmit={onSubmit}
             className="flex min-h-0 flex-1 flex-col overflow-y-auto px-5 py-5"
           >
-            <div className="space-y-3.5">
+            <div className="space-y-4">
               {mode === "register" ? (
                 <>
                   <Field

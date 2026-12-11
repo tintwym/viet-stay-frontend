@@ -33,7 +33,7 @@ export function TourCard({
         href={`/tours/${tour.slug}`}
         className="group block overflow-hidden rounded-2xl outline-none transition-transform duration-200 hover:-translate-y-0.5 focus-visible:ring-2 focus-visible:ring-[var(--jade)] motion-reduce:transition-none motion-reduce:hover:translate-y-0"
       >
-        <div className="relative aspect-[4/3] overflow-hidden">
+        <div className="relative aspect-[5/4] overflow-hidden md:aspect-[4/3]">
           <Image
             src={tour.image}
             alt={tx(tour.imageAlt)}
@@ -42,26 +42,26 @@ export function TourCard({
             className="object-cover transition-transform duration-[400ms] group-hover:scale-[1.03] motion-reduce:transition-none motion-reduce:group-hover:scale-100"
           />
           <div className="absolute inset-0 bg-gradient-to-t from-[var(--jade-deep)]/90 via-[var(--jade-deep)]/35 to-transparent" />
-          <div className="absolute inset-x-0 bottom-0 p-4 text-white">
-            <p className="text-xs tracking-wide text-[color-mix(in_oklab,var(--lagoon)_55%,white)] uppercase drop-shadow">
+          <div className="absolute inset-x-0 bottom-0 p-3.5 text-white md:p-4">
+            <p className="text-[11px] tracking-wide text-[color-mix(in_oklab,var(--lagoon)_55%,white)] uppercase drop-shadow md:text-xs">
               {tx(tour.region)}
               <span className="text-white/75">
                 {" "}
                 · {tour.days} {tx(copy.days)}
               </span>
             </p>
-            <h3 className="mt-1 font-[family-name:var(--font-display),family-name:var(--font-myanmar)] text-2xl leading-tight">
+            <h3 className="mt-1 font-[family-name:var(--font-display),family-name:var(--font-myanmar)] text-[1.35rem] leading-[1.28] [overflow-wrap:anywhere] md:text-2xl md:leading-tight">
               {tx(tour.title)}
             </h3>
-            <p className="mt-2 line-clamp-2 text-sm text-white/85">
+            <p className="mt-1.5 line-clamp-2 text-xs leading-relaxed text-white/85 md:mt-2 md:text-sm">
               {tx(tour.summary)}
             </p>
-            <p className="mt-3 text-sm font-medium text-[var(--lantern)]">
+            <p className="mt-2 text-sm font-medium text-[var(--lantern)] md:mt-3">
               {tx(copy.from)} {formatPrice(tour.priceFromUsd)}
               <span className="text-white/85">{tx(copy.perPerson)}</span>
             </p>
             {upcoming ? (
-              <p className="mt-2 text-xs text-white/90">
+              <p className="mt-1.5 text-[11px] leading-relaxed text-white/90 md:mt-2 md:text-xs">
                 {tx(copy.tourCardNextDeparture)}:{" "}
                 <span className="font-medium text-white">
                   {formatShortDate(upcoming.departureDate, locale)}

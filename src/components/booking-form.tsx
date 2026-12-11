@@ -404,10 +404,14 @@ export function BookingForm() {
   const emailMissing = status === "error" && !form.email.trim();
 
   const sectionClass =
-    "space-y-3.5 rounded-2xl border border-[var(--ink-soft)]/10 bg-[var(--mist)]/40 p-4 sm:space-y-4 sm:p-5";
+    "space-y-4 rounded-2xl border border-[var(--ink-soft)]/10 bg-[var(--mist)]/40 p-4 sm:space-y-4 sm:p-5";
 
   return (
-    <form onSubmit={onSubmit} className="space-y-5" noValidate>
+    <form
+      onSubmit={onSubmit}
+      className="space-y-6 pb-[calc(5.5rem+env(safe-area-inset-bottom))] md:space-y-5 md:pb-0"
+      noValidate
+    >
       {selectedLabel || stayEstimate ? (
         <div className="rounded-2xl border border-[var(--jade)]/18 bg-[var(--mist)]/70 p-4 sm:p-5">
           <p className="text-xs font-semibold tracking-[0.14em] text-[var(--lantern)] uppercase">
@@ -664,8 +668,8 @@ export function BookingForm() {
         </p>
       ) : null}
 
-      <div className="flex flex-col gap-3 md:flex-row md:items-center md:justify-between">
-        <p className="order-2 text-center text-xs text-[var(--ink-soft)] md:order-1 md:text-left">
+      <div className="hidden flex-col gap-3 md:flex md:flex-row md:items-center md:justify-between">
+        <p className="text-xs text-[var(--ink-soft)]">
           {tx(copy.inquiryBadge)}
         </p>
         <Button
@@ -674,10 +678,29 @@ export function BookingForm() {
           size="pill"
           disabled={pending || datesTaken}
           aria-busy={pending}
-          className="order-1 w-full md:order-2 md:w-auto"
+          className="w-auto"
         >
           {pending ? tx(copy.formSending) : tx(copy.formSubmit)}
         </Button>
+      </div>
+
+      {/* Mobile: one sticky primary submit — tab bar is hidden on /booking */}
+      <div className="fixed inset-x-0 bottom-0 z-30 border-t border-[var(--ink-soft)]/15 bg-white px-4 py-3 shadow-[0_-12px_40px_-20px_rgba(18,63,54,0.28)] md:hidden pb-[max(0.75rem,env(safe-area-inset-bottom))]">
+        <div className="mx-auto flex max-w-2xl flex-col gap-2">
+          <p className="text-center text-[11px] leading-relaxed text-[var(--ink-soft)]">
+            {tx(copy.inquiryBadge)}
+          </p>
+          <Button
+            type="submit"
+            variant="marketing"
+            size="pill"
+            disabled={pending || datesTaken}
+            aria-busy={pending}
+            className="h-12 w-full"
+          >
+            {pending ? tx(copy.formSending) : tx(copy.formSubmit)}
+          </Button>
+        </div>
       </div>
     </form>
   );

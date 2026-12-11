@@ -110,12 +110,21 @@
     scroll-behavior: smooth;
   }
   html[lang="my"] {
-    line-height: 1.65;
+    line-height: 1.7;
   }
   html[lang="my"] h1,
   html[lang="my"] h2,
-  html[lang="my"] h3 {
+  html[lang="my"] h3,
+  html[lang="my"] [class*="font-display"] {
     line-height: 1.35;
+    overflow-wrap: anywhere;
+  }
+  @media (max-width: 767px) {
+    html[lang="my"] h1,
+    html[lang="my"] h2,
+    html[lang="my"] h3 {
+      line-height: 1.4;
+    }
   }
   @media (prefers-reduced-motion: reduce) {
     html {
