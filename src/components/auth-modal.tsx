@@ -349,6 +349,7 @@ function AuthModal({
                 hideLabel={tx(copy.authHidePassword)}
                 error={fieldErrors.password}
               />
+              <p className="text-xs text-[var(--ink-soft)]">{tx(copy.authTrustLine)}</p>
 
               {mode === "register" ? (
                 <>

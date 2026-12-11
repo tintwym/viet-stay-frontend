@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useState, useSyncExternalStore } from "react";
 import {
+  clearLegacyGuestToken,
   fetchMe,
   guestLogin,
   guestLogout,
@@ -14,6 +15,7 @@ import type { SavedKey } from "@/lib/saved";
 const TOKEN_KEY = "anviet-guest-token";
 const listeners = new Set<() => void>();
 
+/** Legacy localStorage token — still sent as Bearer until migrated off. */
 export function getGuestToken() {
   if (typeof window === "undefined") return null;
   return window.localStorage.getItem(TOKEN_KEY);
@@ -34,23 +36,23 @@ export function subscribeGuestToken(listener: () => void) {
 }
 
 export function useGuestSession() {
-  const token = useSyncExternalStore(subscribeGuestToken, getGuestToken, () => null);
+  const legacyToken = useSyncExternalStore(subscribeGuestToken, getGuestToken, () => null);
   const [user, setUser] = useState<GuestProfile | null>(null);
-  const [loading, setLoading] = useState(Boolean(token));
+  const [loading, setLoading] = useState(true);
 
   const refresh = useCallback(async () => {
-    const current = getGuestToken();
-    if (!current) {
-      setUser(null);
-      setLoading(false);
-      return null;
-    }
     setLoading(true);
     try {
       const profile = await fetchMe();
       setUser(profile);
+      // Cookie session works — drop XSS-readable token storage.
+      if (getGuestToken()) {
+        clearLegacyGuestToken();
+        setGuestToken(null);
+      }
       return profile;
     } catch {
+      clearLegacyGuestToken();
       setGuestToken(null);
       setUser(null);
       return null;
@@ -61,11 +63,12 @@ export function useGuestSession() {
 
   useEffect(() => {
     void refresh();
-  }, [token, refresh]);
+  }, [legacyToken, refresh]);
 
   const login = useCallback(async (email: string, password: string) => {
     const result = await guestLogin({ email, password });
-    setGuestToken(result.token);
+    clearLegacyGuestToken();
+    setGuestToken(null);
     setUser(result.user);
     return result.user;
   }, []);
@@ -78,7 +81,8 @@ export function useGuestSession() {
         password,
         phone: phone || undefined,
       });
-      setGuestToken(result.token);
+      clearLegacyGuestToken();
+      setGuestToken(null);
       setUser(result.user);
       return result.user;
     },
@@ -91,12 +95,13 @@ export function useGuestSession() {
     } catch {
       /* ignore */
     }
+    clearLegacyGuestToken();
     setGuestToken(null);
     setUser(null);
   }, []);
 
   const syncSaved = useCallback(async (keys: SavedKey[]) => {
-    if (!getGuestToken()) return;
+    if (!user) return;
     const items = keys.map((key) => {
       const colon = key.indexOf(":");
       const kind = key.slice(0, colon);
@@ -104,7 +109,16 @@ export function useGuestSession() {
       return { kind, slug };
     });
     await putSavedRemote(items);
-  }, []);
+  }, [user]);
 
-  return { token, user, loading, login, register, logout, refresh, syncSaved };
+  return {
+    token: legacyToken,
+    user,
+    loading,
+    login,
+    register,
+    logout,
+    refresh,
+    syncSaved,
+  };
 }

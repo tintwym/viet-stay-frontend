@@ -482,9 +482,10 @@ export function BookingForm() {
             </Select>
           </div>
         </div>
-        <div className="grid grid-cols-2 gap-3 md:grid-cols-3 md:gap-4">
+        <div className="grid gap-3 md:grid-cols-3 md:gap-4">
           <DateRangeFields
             idPrefix="booking"
+            className="md:col-span-2"
             checkIn={form.checkIn}
             checkOut={form.checkOut}
             startLabel={isStay ? copy.formCheckIn : copy.tripStart}
@@ -498,7 +499,7 @@ export function BookingForm() {
               });
             }}
           />
-          <div className="col-span-2 flex min-w-0 flex-col gap-1.5 md:col-span-1">
+          <div className="flex min-w-0 flex-col gap-1.5">
             <Label htmlFor="guests">{tx(copy.formGuests)}</Label>
             <GuestStepper
               id="guests"

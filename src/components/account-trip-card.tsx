@@ -140,7 +140,37 @@ export function AccountTripCard({ item, title, onReviewSubmitted }: Props) {
       ) : null}
 
       <div className="mt-4 flex flex-wrap gap-2">
-        {item.guestShareToken ? (
+        {item.depositRequested && item.depositStatus !== "paid" ? (
+          <Button
+            type="button"
+            variant="marketing"
+            size="pill"
+            disabled={depositPending}
+            onClick={() => {
+              setDepositError(null);
+              startDeposit(async () => {
+                try {
+                  const result = await startMyBookingDepositCheckout(item.id);
+                  if (result.stripe && result.url) {
+                    window.location.href = result.url;
+                    return;
+                  }
+                  if (item.guestShareToken) {
+                    window.location.href = `/share/quote/${item.guestShareToken}`;
+                    return;
+                  }
+                  setDepositError(tx(copy.depositCheckoutFailed));
+                } catch (err) {
+                  setDepositError(
+                    err instanceof Error ? err.message : tx(copy.depositCheckoutFailed),
+                  );
+                }
+              });
+            }}
+          >
+            {tx(copy.accountPayDepositCta)}
+          </Button>
+        ) : item.guestShareToken ? (
           <Link
             href={`/share/quote/${item.guestShareToken}`}
             className="inline-flex h-10 items-center rounded-full bg-[var(--jade)] px-5 text-sm font-medium text-white hover:bg-[var(--jade-deep)]"
@@ -176,37 +206,6 @@ export function AccountTripCard({ item, title, onReviewSubmitted }: Props) {
             {tx(copy.accountShareItineraryCta)}
           </Button>
         ) : null}
-        {item.depositRequested && item.depositStatus !== "paid" ? (
-          <Button
-            type="button"
-            variant="marketing"
-            size="pill"
-            disabled={depositPending}
-            onClick={() => {
-              setDepositError(null);
-              startDeposit(async () => {
-                try {
-                  const result = await startMyBookingDepositCheckout(item.id);
-                  if (result.stripe && result.url) {
-                    window.location.href = result.url;
-                    return;
-                  }
-                  if (item.guestShareToken) {
-                    window.location.href = `/share/quote/${item.guestShareToken}`;
-                    return;
-                  }
-                  setDepositError(tx(copy.depositCheckoutFailed));
-                } catch (err) {
-                  setDepositError(
-                    err instanceof Error ? err.message : tx(copy.depositCheckoutFailed),
-                  );
-                }
-              });
-            }}
-          >
-            {tx(copy.accountPayDepositCta)}
-          </Button>
-        ) : null}
         <a
           href={waHref}
           target="_blank"
@@ -216,6 +215,9 @@ export function AccountTripCard({ item, title, onReviewSubmitted }: Props) {
           {tx(copy.whatsappCta)}
         </a>
       </div>
+      {item.guestShareToken || item.depositRequested ? (
+        <p className="mt-2 text-xs text-[var(--ink-soft)]">{tx(copy.accountQuoteLinkSafety)}</p>
+      ) : null}
       {shareNote ? (
         <p className="mt-2 text-sm text-[var(--jade)]" role="status">
           {shareNote}

@@ -161,10 +161,11 @@ export function StaySearch({ initialStays }: { initialStays: Homestay[] }) {
     );
   }
 
-  function renderDates(prefix: string) {
+  function renderDates(prefix: string, className?: string) {
     return (
       <DateRangeFields
         idPrefix={prefix}
+        className={className}
         checkIn={checkIn}
         checkOut={checkOut}
         onChange={(next) => {
@@ -259,7 +260,7 @@ export function StaySearch({ initialStays }: { initialStays: Homestay[] }) {
             >
               <div className="flex-1 space-y-4 overflow-y-auto px-5 py-4">
                 {renderQuery("sheet", undefined, true)}
-                <div className="grid grid-cols-2 gap-3">{renderDates("sheet")}</div>
+                {renderDates("sheet")}
                 {renderGuests("sheet")}
                 {renderNeighborhood("sheet")}
               </div>
@@ -292,12 +293,12 @@ export function StaySearch({ initialStays }: { initialStays: Homestay[] }) {
           runSearch();
         }}
       >
-        <div className="grid grid-cols-4 items-end gap-3 xl:grid-cols-[minmax(0,1.35fr)_repeat(4,minmax(0,0.95fr))_auto]">
-          {renderQuery("inline", "col-span-4 xl:col-span-1")}
-          {renderDates("inline")}
+        <div className="grid grid-cols-2 items-end gap-3 xl:grid-cols-[minmax(0,1.35fr)_minmax(0,1.6fr)_repeat(2,minmax(0,0.95fr))_auto]">
+          {renderQuery("inline", "col-span-2 xl:col-span-1")}
+          {renderDates("inline", "col-span-2 min-w-0 xl:col-span-1")}
           {renderGuests("inline")}
           {renderNeighborhood("inline")}
-          <div className="col-span-4 flex justify-end xl:col-span-1">
+          <div className="col-span-2 flex justify-end xl:col-span-1">
             <Button
               type="submit"
               disabled={pending}

@@ -24,6 +24,7 @@ export function DateRangeFields({
   endLabel,
   required,
   fieldClassName,
+  className,
 }: {
   idPrefix: string;
   checkIn: string;
@@ -33,6 +34,8 @@ export function DateRangeFields({
   endLabel?: LocalizedString;
   required?: boolean;
   fieldClassName?: string;
+  /** Wrapper layout — defaults to a responsive 1→2 column grid so date text is not crushed. */
+  className?: string;
 }) {
   const { copy, tx } = useLocale();
   const today = useToday();
@@ -44,7 +47,12 @@ export function DateRangeFields({
       : undefined;
 
   return (
-    <>
+    <div
+      className={cn(
+        "grid min-w-0 grid-cols-1 gap-3 min-[420px]:grid-cols-2 min-[420px]:gap-4",
+        className,
+      )}
+    >
       <div className={cn("flex min-w-0 flex-col gap-1.5", fieldClassName)}>
         <Label htmlFor={`${idPrefix}-checkIn`}>
           {tx(startLabel ?? copy.formCheckIn)}
@@ -85,6 +93,6 @@ export function DateRangeFields({
           className="shadow-none"
         />
       </div>
-    </>
+    </div>
   );
 }

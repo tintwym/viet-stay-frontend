@@ -190,9 +190,10 @@ export function PlanWorkspace() {
         onSubmit={onSubmit}
         className="av-marketing-surface h-fit space-y-5 p-5 sm:p-6 lg:sticky lg:top-24"
       >
-        <div className="grid grid-cols-2 gap-3 md:gap-4">
+        <div className="grid gap-3 sm:grid-cols-2 md:gap-4">
           <DateRangeFields
             idPrefix="plan"
+            className="sm:col-span-2"
             checkIn={tripIn}
             checkOut={tripOut}
             startLabel={copy.tripStart}
@@ -203,11 +204,11 @@ export function PlanWorkspace() {
               setCheckOut(next.checkOut);
             }}
           />
-          <div className="col-span-2 flex min-w-0 flex-col gap-1.5 sm:col-span-1">
+          <div className="flex min-w-0 flex-col gap-1.5">
             <Label htmlFor="plan-guests">{tx(copy.formGuests)}</Label>
             <GuestStepper id="plan-guests" value={guests} onChange={setGuests} />
           </div>
-          <div className="col-span-2 flex min-w-0 flex-col gap-1.5 sm:col-span-1">
+          <div className="flex min-w-0 flex-col gap-1.5">
             <Label htmlFor="plan-budget">{tx(copy.planBudget)}</Label>
             <Input
               id="plan-budget"

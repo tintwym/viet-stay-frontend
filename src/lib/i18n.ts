@@ -808,6 +808,14 @@ const uiBase = {
     en: "At least 8 characters.",
     my: "အနည်းဆုံး စာလုံး ၈ လုံး။",
   },
+  authTrustLine: {
+    en: "Passwords are hashed on our servers. We never email your password.",
+    my: "စကားဝှက်များကို ဆာဗာတွင် hash သိမ်းသည်။ စကားဝှက်ကို အီးမေးလ် မပို့ပါ။",
+  },
+  accountQuoteLinkSafety: {
+    en: "Only open quote or deposit links from An Việt or your email.",
+    my: "quote / deposit လင့်များကို An Việt သို့မဟုတ် သင့်အီးမေးလ်မှသာ ဖွင့်ပါ။",
+  },
   authConfirmPassword: { en: "Confirm password", my: "စကားဝှက် ထပ်ရိုက်ရန်" },
   authPasswordMismatch: {
     en: "Passwords do not match.",

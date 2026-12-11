@@ -33,15 +33,22 @@ export type { GuestProfile };
 
 export { ApiError } from "@/lib/api-error";
 
+/** Legacy Bearer from localStorage (pre-cookie). Cleared after cookie session works. */
 function guestAuthHeader(): Record<string, string> {
   if (typeof window === "undefined") return {};
   const token = window.localStorage.getItem(GUEST_TOKEN_KEY);
   return token ? { Authorization: `Bearer ${token}` } : {};
 }
 
+export function clearLegacyGuestToken() {
+  if (typeof window === "undefined") return;
+  window.localStorage.removeItem(GUEST_TOKEN_KEY);
+}
+
 async function request<T>(path: string, init?: RequestInit): Promise<T> {
   return fetchGuestJson<T>(`${API_URL}${path}`, {
     ...init,
+    credentials: "include",
     headers: {
       "Content-Type": "application/json",
       ...guestAuthHeader(),
