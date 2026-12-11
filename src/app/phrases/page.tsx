@@ -1,0 +1,42 @@
+"use client";
+
+import { PageHero } from "@/components/page-hero";
+import { useLocale } from "@/components/locale-provider";
+import { TRAVEL_PHRASES } from "@/lib/travel-phrases";
+
+export default function PhrasesPage() {
+  const { locale, copy, tx } = useLocale();
+
+  return (
+    <>
+      <PageHero
+        title={tx(copy.phrasesTitle)}
+        support={tx(copy.phrasesSupport)}
+        image="/images/hoi-an.jpg"
+        imageAlt="Red lanterns glowing at night in Hoi An"
+        compact
+      />
+      <section className="relative z-10 mx-auto -mt-8 max-w-3xl space-y-3 px-4 pb-16 sm:-mt-10 sm:px-6 sm:pb-20">
+        {TRAVEL_PHRASES.map((phrase) => {
+          const primary = locale === "my" ? phrase.my : locale === "vi" ? phrase.vi : phrase.en;
+          const secondary =
+            locale === "my" ? phrase.vi : locale === "vi" ? phrase.my : phrase.vi;
+          const tertiary =
+            locale === "en" ? phrase.my : phrase.en;
+          return (
+            <article
+              key={phrase.id}
+              className="rounded-2xl border border-[var(--line)] bg-white/80 px-4 py-3.5 shadow-[0_8px_24px_-18px_rgba(18,63,54,0.35)]"
+            >
+              <p className="text-base font-semibold text-[var(--ink)]">{primary}</p>
+              <p className="mt-1 font-[family-name:var(--font-myanmar)] text-lg text-[var(--jade)]">
+                {secondary}
+              </p>
+              <p className="mt-0.5 text-sm text-[var(--ink-soft)]">{tertiary}</p>
+            </article>
+          );
+        })}
+      </section>
+    </>
+  );
+}

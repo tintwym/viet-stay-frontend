@@ -41,6 +41,12 @@ export function SiteFooter() {
             <Link href="/booking" className="hover:text-white">
               {tx(copy.navBooking)}
             </Link>
+            <Link href="/phrases" className="hover:text-white">
+              {tx(copy.phrasesTitle)}
+            </Link>
+            <Link href="/travel-tips" className="hover:text-white">
+              {tx(copy.travelTipsTitle)}
+            </Link>
             <Link href="/terms" className="hover:text-white">
               {tx(copy.footerTerms)}
             </Link>

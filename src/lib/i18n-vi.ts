@@ -176,4 +176,19 @@ export const uiVi: Record<string, string> = {
   tourHubNorth: "Miền Bắc",
   tourHubMekong: "Đồng bằng sông Cửu Long",
   tourHubCentral: "Duyên hải miền Trung",
+  phrasesTitle: "Câu giao tiếp",
+  phrasesSupport:
+    "Câu ngắn tiếng Anh · Myanmar · Việt cho quán cafe, Grab và bãi biển.",
+  travelTipsTitle: "Mẹo du lịch",
+  travelTipsSupport:
+    "Visa, chuyến bay và tiền bạc cho khách Myanmar đến Đà Nẵng.",
+  travelTipsVisaTitle: "Visa ngắn gọn",
+  travelTipsVisaBody:
+    "Quy định thay đổi — luôn kiểm tra cổng e-visa Việt Nam hoặc đại sứ quán trước khi bay.\n\nNhiều hộ chiếu Myanmar dùng e-visa du lịch. Nộp sớm, khớp đúng tên hộ chiếu, giữ PDF phê duyệt khi nhập cảnh Đà Nẵng (DAD), Hà Nội (HAN) hoặc TP.HCM (SGN).\n\nChúng tôi không phải đại lý visa; nhắn nếu cần checklist theo ngày của bạn.",
+  travelTipsFlightTitle: "Chuyến bay & đến nơi",
+  travelTipsFlightBody:
+    "Lộ trình phổ biến: Yangon (RGN) → Bangkok hoặc Singapore → Đà Nẵng (DAD), hoặc qua Hà Nội / TP.HCM rồi bay nội địa ngắn.\n\nTừ DAD, Grab/taxi tới Mỹ Khê / Hải Châu thường 15–25 phút. Ghi số hiệu chuyến bay trong yêu cầu để chúng tôi gợi ý giờ nhận phòng hợp lý.\n\nĐến muộn: chọn chỗ gần sân bay hoặc nhờ host đón có phí.",
+  travelTipsMoneyTitle: "Tiền mặt tại chỗ",
+  travelTipsMoneyBody:
+    "Giá trên An Việt hiện USD (có thể xem VND / MMK). Đặt cọc thẻ hoặc VietQR hiện trên link báo giá khi chúng tôi yêu cầu.\n\nMuốn KBZPay / Wave / AYA từ Myanmar? Nhắn WhatsApp hoặc Telegram kèm mã xác nhận.\n\nMang ít tiền mặt VND cho quán và Grab; ATM phổ biến ở Hải Châu và An Thượng.",
 };

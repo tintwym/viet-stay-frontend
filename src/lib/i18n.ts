@@ -418,6 +418,31 @@ const uiBase = {
   },
   footerTerms: { en: "Terms of service", my: "ဝန်ဆောင်မှု စည်းကမ်းများ" },
   footerPrivacy: { en: "Privacy policy", my: "ကိုယ်ရေးအချက်အလက် မူဝါဒ" },
+  phrasesTitle: { en: "Travel phrases", my: "ခရီးသွား စကားစုများ" },
+  phrasesSupport: {
+    en: "Short English · Myanmar · Vietnamese lines for cafes, Grab, and the beach.",
+    my: "ကော်ဖီဆိုင်၊ Grab နှင့် ကမ်းခြေအတွက် အင်္ဂလိပ် · မြန်မာ · ဗီယက်နမ် စကားတိုများ။",
+  },
+  travelTipsTitle: { en: "Travel tips", my: "ခရီးသွား အကြံပြုချက်များ" },
+  travelTipsSupport: {
+    en: "Visa, flights, and money notes for Myanmar guests heading to Da Nang.",
+    my: "ဒါနန်းသို့ သွားမည့် မြန်မာဧည့်သည်များအတွက် ဗီဇာ၊ လေယာဉ်နှင့် ငွေ အကြံပြုချက်များ။",
+  },
+  travelTipsVisaTitle: { en: "Visa snapshot", my: "ဗီဇာ အကျဉ်း" },
+  travelTipsVisaBody: {
+    en: "Rules change — always confirm with the Vietnam e-visa site or your embassy before you fly.\n\nMany Myanmar passport holders use Vietnam’s e-visa for tourism. Apply early, match your passport name exactly, and keep a PDF of the approval for immigration at Da Nang (DAD), Hanoi (HAN), or Ho Chi Minh City (SGN).\n\nWe are not a visa agency; message us if you want a plain-language checklist for your dates.",
+    my: "စည်းမျဉ်းများ ပြောင်းတတ်သည် — ပျံသန်းမီ Vietnam e-visa site သို့မဟုတ် သံရုံးနှင့် အတည်ပြုပါ။\n\nမြန်မာ နိုင်ငံကူးလက်မှတ်များ များသောအားဖြင့် ခရီးသွား e-visa သုံးသည်။ စောစော လျှောက်ပါ၊ နာမည် တိကျစွာ ထည့်ပါ၊ ဒါနန်း (DAD) / ဟာနွိုင်း (HAN) / ဟိုချီမင်း (SGN) တွင် PDF ထားပါ။\n\nကျွန်ုပ်တို့ ဗီဇာအေဂျင်စီ မဟုတ် — ရက်များအတွက် စစ်ဆေးစာရင်း လိုရင် စာပို့ပါ။",
+  },
+  travelTipsFlightTitle: { en: "Flights & arrival", my: "လေယာဉ်နှင့် ရောက်ရှိခြင်း" },
+  travelTipsFlightBody: {
+    en: "Common paths: Yangon (RGN) → Bangkok or Singapore → Da Nang (DAD), or via Hanoi / Ho Chi Minh City with a short domestic hop.\n\nFrom DAD, Grab or taxi to My Khe / Hai Chau usually takes 15–25 minutes. Share your flight number in the inquiry so we can suggest a realistic check-in time.\n\nLate arrivals: choose a near-airport stay or ask the host for paid pickup.",
+    my: "အသုံးများသော လမ်း: ရန်ကုန် (RGN) → ဘန်ကောက် သို့မဟုတ် စင်္ကာပူ → ဒါနန်း (DAD)၊ သို့မဟုတ် ဟာနွိုင်း / ဟိုချီမင်းမှ ပြည်တွင်းလေယာဉ်တို။\n\nDAD မှ မီခေ / ဟိုင်ချောင်သို့ Grab ဖြင့် များသောအားဖြင့် ၁၅–၂၅ မိနစ်။ မေးမြန်းချက်တွင် လေယာဉ်နံပါတ် ထည့်ပါ — check-in အချိန် အကြံပေးနိုင်သည်။\n\nညနက်ရောက်ရင် လေဆိပ်အနီး တည်းခို သို့မဟုတ် အိမ်ရှင်ထံမှ ခေါ်ယူ တောင်းပါ။",
+  },
+  travelTipsMoneyTitle: { en: "Money on the ground", my: "နေရာတွင် ငွေ" },
+  travelTipsMoneyBody: {
+    en: "Prices on An Việt are shown in USD (with optional VND / MMK display). Card and VietQR deposits appear on your quote when we request them.\n\nPrefer KBZPay / Wave / AYA from Myanmar? Tell us on WhatsApp or Telegram with your confirmation number — we send transfer steps.\n\nCarry some VND cash for cafes and Grab; ATMs are common in Hai Chau and An Thuong.",
+    my: "An Việt တွင် စျေးနှုန်းများကို USD (VND / MMK ပြသနိုင်) ဖြင့် ပြသည်။ အပ်ငွေ တောင်းပါက quote ပေါ်တွင် ကတ် / VietQR ပေါ်မည်။\n\nKBZPay / Wave / AYA ကို နှစ်သက်ရင် confirmation နံပါတ်နှင့် WhatsApp သို့မဟုတ် Telegram မှ ဆက်သွယ်ပါ။\n\nကော်ဖီဆိုင်နှင့် Grab အတွက် VND ငွေသား အနည်းငယ် ယူပါ — ဟိုင်ချောင်နှင့် အန်ထွောင်တွင် ATM များရှိသည်။",
+  },
   legalUpdated: {
     en: "Last updated December 2025. We post changes on this page.",
     my: "နောက်ဆုံး ပြင်ဆင်ချက် — ဒီဇင်ဘာ ၂၀၂၅။ ပြောင်းလဲမှုများကို ဤစာမျက်နှာတွင် ဖြန့်ဖြူးပါမယ်။",
