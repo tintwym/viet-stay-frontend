@@ -588,9 +588,18 @@ const uiBase = {
   currencyLabel: { en: "Display currency", my: "ပြသမည့် ငွေကြေး" },
   currencyUsd: { en: "USD", my: "USD" },
   currencyVnd: { en: "VND", my: "VND" },
+  currencyMmk: { en: "MMK", my: "MMK" },
   fxDisclaimer: {
-    en: "VND uses an indicative rate — not a live FX quote.",
-    my: "VND သည် ခန့်မှန်းလဲနှုန်း သာ — တိုက်ရိုက် FX မဟုတ်။",
+    en: "VND and MMK use indicative rates — not live FX quotes.",
+    my: "VND နှင့် MMK သည် ခန့်မှန်းလဲနှုန်း သာ — တိုက်ရိုက် FX မဟုတ်။",
+  },
+  myanmarPayTitle: {
+    en: "Paying from Myanmar",
+    my: "မြန်မာမှ ငွေပေးချေခြင်း",
+  },
+  myanmarPayHint: {
+    en: "After we request a deposit, you can pay by card (when Stripe is on) or bank/VietQR on your quote. Prefer KBZPay / Wave / AYA? Message us on WhatsApp or Telegram with your confirmation number — we’ll send transfer steps.",
+    my: "အပ်ငွေ တောင်းပြီးနောက် quote ပေါ်က ကတ် (Stripe ဖွင့်ထားရင်) သို့မဟုတ် ဘဏ်/VietQR ဖြင့် ပေးနိုင်သည်။ KBZPay / Wave / AYA ကို နှစ်သက်ရင် confirmation နံပါတ်နှင့် WhatsApp သို့မဟုတ် Telegram မှ ဆက်သွယ်ပါ — လွှဲနည်း ပို့ပေးမည်။",
   },
   bookingSummaryTitle: { en: "Trip summary", my: "ခရီးအကျဉ်း" },
 

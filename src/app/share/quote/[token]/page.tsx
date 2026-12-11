@@ -179,6 +179,11 @@ export default function SharedQuotePage() {
             </div>
           ) : null}
 
+          <div className="mt-5 rounded-xl border border-[var(--line)] bg-white/70 p-4">
+            <p className="text-sm font-medium text-[var(--jade-deep)]">{tx(copy.myanmarPayTitle)}</p>
+            <p className="mt-1 text-sm text-[var(--ink-soft)]">{tx(copy.myanmarPayHint)}</p>
+          </div>
+
           <Link
             href={bookingHref}
             className="mt-6 inline-flex h-11 w-full items-center justify-center rounded-full border border-[var(--jade)]/30 text-sm font-medium text-[var(--jade-deep)] hover:bg-[var(--mist)]"

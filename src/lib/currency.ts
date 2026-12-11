@@ -1,18 +1,26 @@
 import type { Locale } from "@/lib/i18n";
 
-/** Indicative rate for display only — not live FX. */
+/** Indicative rates for display only — not live FX. */
 export const INDICATIVE_USD_VND_RATE = 25_500;
+/** Rough market-style display rate for Myanmar guests. */
+export const INDICATIVE_USD_MMK_RATE = 4_800;
 
-export type DisplayCurrency = "USD" | "VND";
+export type DisplayCurrency = "USD" | "VND" | "MMK";
 
 export const CURRENCY_COOKIE = "anviet-currency";
 
 export function parseDisplayCurrency(raw: string | undefined): DisplayCurrency {
-  return raw === "VND" ? "VND" : "USD";
+  if (raw === "VND") return "VND";
+  if (raw === "MMK") return "MMK";
+  return "USD";
 }
 
 export function convertUsdToVnd(usd: number): number {
   return Math.round(usd * INDICATIVE_USD_VND_RATE);
+}
+
+export function convertUsdToMmk(usd: number): number {
+  return Math.round(usd * INDICATIVE_USD_MMK_RATE);
 }
 
 export function intlLocale(locale: Locale): string {
@@ -33,6 +41,13 @@ export function formatMoney(
       currency: "VND",
       maximumFractionDigits: 0,
     }).format(convertUsdToVnd(amountUsd));
+  }
+  if (currency === "MMK") {
+    return new Intl.NumberFormat(intlLocale(locale), {
+      style: "currency",
+      currency: "MMK",
+      maximumFractionDigits: 0,
+    }).format(convertUsdToMmk(amountUsd));
   }
   return new Intl.NumberFormat(intlLocale(locale), {
     style: "currency",

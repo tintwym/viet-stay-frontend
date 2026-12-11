@@ -70,6 +70,7 @@ export type AppAlert = {
   startDate: string;
   endDate: string;
   severity: "info" | "warn" | string;
+  enabled?: boolean | null;
 };
 
 export type PackageItem = {

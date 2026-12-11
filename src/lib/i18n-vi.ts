@@ -129,8 +129,12 @@ export const uiVi: Record<string, string> = {
   currencyLabel: "Tiền tệ hiển thị",
   currencyUsd: "USD",
   currencyVnd: "VND",
+  currencyMmk: "MMK",
   fxDisclaimer:
-    "Tỷ giá VND chỉ mang tính tham khảo, không phải tỷ giá giao dịch trực tiếp.",
+    "Tỷ giá VND và MMK chỉ mang tính tham khảo, không phải tỷ giá giao dịch trực tiếp.",
+  myanmarPayTitle: "Thanh toán từ Myanmar",
+  myanmarPayHint:
+    "Sau khi chúng tôi yêu cầu đặt cọc, bạn có thể trả bằng thẻ (khi bật Stripe) hoặc chuyển khoản/VietQR trên link báo giá. Muốn KBZPay / Wave / AYA? Nhắn WhatsApp hoặc Telegram kèm mã xác nhận — chúng tôi gửi hướng dẫn.",
   bookingSummaryTitle: "Tóm tắt yêu cầu",
   trustAria: "Cách hoạt động của yêu cầu",
   trustKicker: "Trước khi gửi",

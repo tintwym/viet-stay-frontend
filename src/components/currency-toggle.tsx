@@ -2,7 +2,15 @@
 
 import { useCurrency } from "@/components/currency-provider";
 import { useLocale } from "@/components/locale-provider";
+import type { DisplayCurrency } from "@/lib/currency";
 import { cn } from "@/lib/utils";
+
+const OPTIONS: { code: DisplayCurrency; labelKey: "currencyUsd" | "currencyVnd" | "currencyMmk" }[] =
+  [
+    { code: "USD", labelKey: "currencyUsd" },
+    { code: "VND", labelKey: "currencyVnd" },
+    { code: "MMK", labelKey: "currencyMmk" },
+  ];
 
 export function CurrencyToggle({
   className,
@@ -27,38 +35,25 @@ export function CurrencyToggle({
       role="group"
       aria-label={tx(copy.currencyLabel)}
     >
-      <button
-        type="button"
-        onClick={() => setCurrency("USD")}
-        className={cn(
-          "min-w-[2.5rem] rounded-full px-2 py-1 text-xs font-medium leading-none transition-colors",
-          currency === "USD"
-            ? hero
-              ? "bg-white text-[var(--jade-deep)]"
-              : "bg-[var(--jade)] text-white"
-            : hero
-              ? "text-white/80 hover:text-white"
-              : "text-[var(--ink-soft)] hover:text-[var(--ink)]",
-        )}
-      >
-        {tx(copy.currencyUsd)}
-      </button>
-      <button
-        type="button"
-        onClick={() => setCurrency("VND")}
-        className={cn(
-          "min-w-[2.5rem] rounded-full px-2 py-1 text-xs font-medium leading-none transition-colors",
-          currency === "VND"
-            ? hero
-              ? "bg-white text-[var(--jade-deep)]"
-              : "bg-[var(--jade)] text-white"
-            : hero
-              ? "text-white/80 hover:text-white"
-              : "text-[var(--ink-soft)] hover:text-[var(--ink)]",
-        )}
-      >
-        {tx(copy.currencyVnd)}
-      </button>
+      {OPTIONS.map(({ code, labelKey }) => (
+        <button
+          key={code}
+          type="button"
+          onClick={() => setCurrency(code)}
+          className={cn(
+            "min-w-[2.5rem] rounded-full px-2 py-1 text-xs font-medium leading-none transition-colors",
+            currency === code
+              ? hero
+                ? "bg-white text-[var(--jade-deep)]"
+                : "bg-[var(--jade)] text-white"
+              : hero
+                ? "text-white/80 hover:text-white"
+                : "text-[var(--ink-soft)] hover:text-[var(--ink)]",
+          )}
+        >
+          {tx(copy[labelKey])}
+        </button>
+      ))}
     </div>
   );
 }
