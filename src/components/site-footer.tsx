@@ -51,49 +51,47 @@ export function SiteFooter() {
 
   return (
     <footer className="mt-auto border-t border-[var(--jade)]/10 bg-[var(--jade-deep)] text-white">
-      <div className="h-1 bg-[linear-gradient(90deg,var(--lantern),transparent_55%)]" />
-      <div className="mx-auto grid max-w-6xl gap-10 px-4 py-10 md:grid-cols-2 md:gap-12 md:px-6 md:py-14 xl:max-w-7xl xl:grid-cols-3 xl:gap-14">
-        <div className="max-w-md md:col-span-2 xl:col-span-1">
-          <p className="font-[family-name:var(--font-display),family-name:var(--font-myanmar)] text-2xl">
+      <div className="h-px bg-[linear-gradient(90deg,var(--lantern),transparent_55%)]" />
+      <div className="mx-auto grid max-w-6xl items-start gap-8 px-4 py-7 md:grid-cols-[minmax(0,1.1fr)_minmax(0,0.9fr)_minmax(0,1.15fr)] md:gap-8 md:px-6 md:py-8 xl:max-w-7xl">
+        <div className="max-w-sm">
+          <p className="font-[family-name:var(--font-display),family-name:var(--font-myanmar)] text-xl leading-none">
             {copy.brandMark}
           </p>
-          <p className="mt-3 text-sm leading-relaxed text-white/75">
+          <p className="mt-2 text-sm leading-relaxed text-white/75">
             {tx(copy.footerTagline)}
           </p>
         </div>
 
         <div>
-          <p className="text-xs font-semibold tracking-[0.16em] text-[var(--lantern-on-dark)] uppercase">
+          <p className="text-[11px] font-semibold tracking-[0.14em] text-[var(--lantern-on-dark)] uppercase">
             {tx(copy.footerExplore)}
           </p>
-          <nav className="mt-4 grid grid-cols-1 gap-3 text-sm text-white/85 sm:grid-cols-2 sm:gap-x-6 sm:gap-y-3">
+          <nav className="mt-2.5 grid grid-cols-2 gap-x-3 gap-y-1.5 text-sm text-white/85">
             {EXPLORE_LINKS.map(({ href, labelKey, icon: Icon }) => (
               <Link
                 key={href}
                 href={href}
-                className="inline-flex min-h-9 items-center gap-2.5 rounded-lg px-1 transition-colors hover:bg-white/5 hover:text-white"
+                className="inline-flex min-h-8 items-center gap-2 rounded-md transition-colors hover:text-white"
               >
-                <span className="flex size-8 shrink-0 items-center justify-center rounded-full bg-white/8 ring-1 ring-white/12">
-                  <Icon
-                    className="size-3.5 text-[var(--lantern-on-dark)]"
-                    aria-hidden
-                  />
-                </span>
+                <Icon
+                  className="size-3.5 shrink-0 text-[var(--lantern-on-dark)]"
+                  aria-hidden
+                />
                 <span className="leading-snug">{tx(copy[labelKey])}</span>
               </Link>
             ))}
           </nav>
         </div>
 
-        <div className="md:col-span-2 xl:col-span-1">
-          <p className="text-xs font-semibold tracking-[0.16em] text-[var(--lantern-on-dark)] uppercase">
+        <div>
+          <p className="text-[11px] font-semibold tracking-[0.14em] text-[var(--lantern-on-dark)] uppercase">
             {tx(copy.footerContact)}
           </p>
-          <p className="mt-3 text-sm leading-relaxed text-white/70">
+          <p className="mt-2 text-sm leading-snug text-white/70">
             {tx(copy.footerContactHint)}
           </p>
 
-          <ul className="mt-5 space-y-3 text-sm text-white/85">
+          <ul className="mt-3 space-y-2 text-sm text-white/85">
             <li className="flex items-center gap-2.5">
               <Mail className="size-4 shrink-0 text-[var(--lantern-on-dark)]" aria-hidden />
               <a href={`mailto:${CONTACT.email}`} className="min-w-0 truncate hover:text-white">
@@ -141,7 +139,7 @@ export function SiteFooter() {
 
           <Link
             href="/booking"
-            className="mt-6 inline-flex h-10 items-center rounded-full bg-white/10 px-4 text-sm font-medium text-white ring-1 ring-white/20 transition hover:bg-white/15"
+            className="mt-4 inline-flex h-9 items-center rounded-full bg-white/10 px-3.5 text-sm font-medium text-white ring-1 ring-white/20 transition hover:bg-white/15"
           >
             {tx(copy.footerInquiryCta)}
           </Link>
@@ -149,7 +147,7 @@ export function SiteFooter() {
       </div>
 
       <div className="border-t border-white/10">
-        <div className="mx-auto flex max-w-6xl flex-col gap-3 px-4 py-4 text-xs text-white/70 md:flex-row md:items-center md:justify-between md:px-6 xl:max-w-7xl">
+        <div className="mx-auto flex max-w-6xl flex-col gap-2 px-4 py-3 text-xs text-white/70 md:flex-row md:items-center md:justify-between md:px-6 xl:max-w-7xl">
           <p>
             © 2026 {copy.brandMark}. {tx(copy.footerRights)}
           </p>

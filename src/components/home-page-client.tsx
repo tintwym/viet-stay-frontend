@@ -95,13 +95,13 @@ export function HomePageClient({
       </div>
 
       <section className="border-y border-[var(--jade)]/10 bg-[var(--jade)]/[0.06]">
-        <div className="mx-auto max-w-6xl px-4 py-12 md:px-6 md:py-14 xl:max-w-7xl xl:py-16">
+        <div className="mx-auto max-w-6xl px-4 py-10 md:px-6 md:py-12 xl:max-w-7xl">
           <FadeIn>
             <h2 className="font-[family-name:var(--font-display),family-name:var(--font-myanmar)] text-3xl text-[var(--ink)] md:text-4xl">
               {tx(copy.howItWorks)}
             </h2>
           </FadeIn>
-          <div className="mt-8 grid gap-10 md:grid-cols-3 md:gap-8 xl:gap-12">
+          <div className="mt-6 grid gap-8 md:grid-cols-3 md:gap-6">
             {[
               { title: copy.step1Title, body: copy.step1Body },
               { title: copy.step2Title, body: copy.step2Body },
@@ -123,7 +123,7 @@ export function HomePageClient({
         </div>
       </section>
 
-      <section className="mx-auto max-w-6xl px-4 py-14 md:px-6 md:py-16 xl:max-w-7xl xl:py-20">
+      <section className="mx-auto max-w-6xl px-4 py-10 md:px-6 md:py-12 xl:max-w-7xl">
         <FadeIn>
           <div className="flex flex-wrap items-end justify-between gap-4">
             <div>
@@ -160,7 +160,7 @@ export function HomePageClient({
         ) : null}
       </section>
 
-      <section className="mx-auto max-w-6xl px-4 py-14 md:px-6 md:py-20 xl:max-w-7xl">
+      <section className="mx-auto max-w-6xl px-4 py-10 md:px-6 md:py-12 xl:max-w-7xl">
         <FadeIn>
           <div className="flex flex-wrap items-end justify-between gap-4">
             <div>
@@ -197,7 +197,7 @@ export function HomePageClient({
         ) : null}
       </section>
 
-      <section className="mx-auto max-w-6xl px-4 py-14 md:px-6 md:py-16 xl:max-w-7xl xl:py-20">
+      <section className="mx-auto max-w-6xl px-4 py-10 md:px-6 md:py-12 xl:max-w-7xl">
         <FadeIn>
           <div className="flex flex-wrap items-end justify-between gap-4">
             <div>
@@ -235,7 +235,7 @@ export function HomePageClient({
       </section>
 
       <section className="border-t border-[var(--jade)]/10 bg-[color-mix(in_oklab,var(--mist)_94%,var(--jade)_6%)]">
-        <div className="mx-auto max-w-6xl px-4 py-12 md:px-6 md:py-14 xl:max-w-7xl">
+        <div className="mx-auto max-w-6xl px-4 py-10 md:px-6 md:py-12 xl:max-w-7xl">
           <FadeIn>
             <div className="mx-auto max-w-xl">
               <InquiryTrust />

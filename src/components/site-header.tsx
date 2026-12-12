@@ -106,7 +106,7 @@ export function SiteHeader() {
           : "bg-transparent",
       )}
     >
-      <div className="mx-auto flex max-w-6xl items-center justify-between gap-1.5 px-3 py-2.5 sm:gap-3 sm:px-4 sm:py-3 md:gap-4 md:px-6 md:py-3.5 xl:max-w-7xl">
+      <div className="mx-auto flex max-w-6xl items-center justify-between gap-1.5 px-4 py-2.5 sm:gap-3 sm:py-3 md:gap-4 md:px-6 md:py-3 xl:max-w-7xl">
         <Link
           href="/"
           className={cn(
