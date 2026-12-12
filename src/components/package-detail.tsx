@@ -24,7 +24,9 @@ export function PackageDetail({
 
   const bookingHref = `/booking?for=package:${pkg.slug}`;
   const inquiryOpen = pkg.inquiryOpen !== false;
-  const priceMeta = `${pkg.daysHint} ${tx(copy.days)} · ${tx(copy.from)} ${formatPrice(pkg.priceFromUsd)}`;
+  const daysLabel = tx(pkg.daysHint === 1 ? copy.dayOne : copy.days);
+  const nightsLabel = tx(pkg.nightsHint === 1 ? copy.nightOne : copy.nights);
+  const priceMeta = `${pkg.daysHint} ${daysLabel} · ${tx(copy.from)} ${formatPrice(pkg.priceFromUsd)}`;
 
   return (
     <>
@@ -37,16 +39,19 @@ export function PackageDetail({
           sizes="100vw"
           className="object-cover"
         />
-        <div className="absolute inset-0 bg-gradient-to-b from-[var(--jade-deep)]/55 via-[var(--jade-deep)]/32 to-[var(--mist)]" />
+        <div className="av-hero-scrim absolute inset-0" />
+        <div className="av-hero-scrim-edge absolute inset-0" />
         <div className="animate-mist-reveal relative mx-auto flex min-h-[50vh] max-w-6xl flex-col justify-end px-4 pb-12 pt-28 sm:min-h-[56vh] sm:px-6 sm:pb-14 xl:max-w-7xl">
           <Link
             href="/packages"
-            className="mb-4 w-fit text-sm text-white/80 hover:text-white"
+            className="av-photo-card-muted mb-4 w-fit text-sm hover:text-white"
           >
             ← {tx(copy.backToPackages)}
           </Link>
-          <p className="text-xs tracking-[0.14em] text-white/75 uppercase">{tx(pkg.region)}</p>
-          <h1 className="mt-2 max-w-3xl font-[family-name:var(--font-display),family-name:var(--font-myanmar)] text-[2rem] leading-[1.28] text-white [overflow-wrap:anywhere] sm:text-5xl sm:leading-[1.1]">
+          <p className="av-hero-eyebrow text-xs font-semibold tracking-[0.14em] uppercase">
+            {tx(pkg.region)}
+          </p>
+          <h1 className="av-hero-title mt-2 max-w-3xl font-[family-name:var(--font-display),family-name:var(--font-myanmar)] text-[2rem] leading-[1.28] [overflow-wrap:anywhere] sm:text-5xl sm:leading-[1.1]">
             {tx(pkg.title)}
           </h1>
           <SaveButton
@@ -77,7 +82,7 @@ export function PackageDetail({
             <FadeIn>
               <p className="leading-relaxed text-[var(--ink-soft)]">{tx(pkg.summary)}</p>
               <p className="mt-4 text-sm font-medium text-[var(--jade-deep)]">
-                {pkg.daysHint} {tx(copy.days)} · {pkg.nightsHint} {tx(copy.nights)} · {tx(copy.from)}{" "}
+                {pkg.daysHint} {daysLabel} · {pkg.nightsHint} {nightsLabel} · {tx(copy.from)}{" "}
                 {formatPrice(pkg.priceFromUsd)}
               </p>
             </FadeIn>
@@ -108,7 +113,7 @@ export function PackageDetail({
             </FadeIn>
           </div>
 
-          <aside className="h-fit space-y-6 lg:sticky lg:top-8">
+          <aside className="h-fit space-y-6 lg:sticky lg:top-28">
             <FadeIn delayMs={100}>
               <div className="rounded-3xl border border-[var(--ink-soft)]/10 bg-white/80 p-6 backdrop-blur">
                 <h2 className="font-[family-name:var(--font-display),family-name:var(--font-myanmar)] text-2xl text-[var(--ink)]">

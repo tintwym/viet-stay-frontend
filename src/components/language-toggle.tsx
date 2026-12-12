@@ -29,7 +29,7 @@ export function LanguageToggle({
         type="button"
         onClick={() => setLocale("en")}
         className={cn(
-          "min-w-[2.25rem] rounded-full px-2.5 py-1 text-xs font-medium leading-none transition-colors",
+          "min-w-[1.9rem] rounded-full px-1.5 py-1 text-[11px] font-medium leading-none transition-colors sm:min-w-[2.25rem] sm:px-2.5 sm:text-xs",
           locale === "en"
             ? hero
               ? "bg-white text-[var(--jade-deep)]"
@@ -45,7 +45,7 @@ export function LanguageToggle({
         type="button"
         onClick={() => setLocale("vi")}
         className={cn(
-          "min-w-[2rem] rounded-full px-2 py-1 text-xs font-medium leading-none transition-colors",
+          "min-w-[1.75rem] rounded-full px-1.5 py-1 text-[11px] font-medium leading-none transition-colors sm:min-w-[2rem] sm:px-2 sm:text-xs",
           locale === "vi"
             ? hero
               ? "bg-white text-[var(--jade-deep)]"
@@ -61,7 +61,7 @@ export function LanguageToggle({
         type="button"
         onClick={() => setLocale("my")}
         className={cn(
-          "min-w-[2.5rem] rounded-full px-2 py-1 text-xs font-medium leading-none transition-colors",
+          "min-w-[2.1rem] rounded-full px-1.5 py-1 text-[11px] font-medium leading-none transition-colors sm:min-w-[2.5rem] sm:px-2 sm:text-xs",
           locale === "my"
             ? hero
               ? "bg-white text-[var(--jade-deep)]"

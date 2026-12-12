@@ -24,12 +24,12 @@ export function GuestStepper({
   const unit = clamped === 1 ? copy.guestOne : copy.guestMany;
 
   const buttonClass =
-    "flex size-9 shrink-0 items-center justify-center rounded-full border border-[var(--ink-soft)]/20 text-[var(--jade-deep)] transition-colors hover:border-[var(--jade)]/45 hover:bg-[var(--jade)]/8 disabled:cursor-not-allowed disabled:opacity-35 disabled:hover:bg-transparent";
+    "flex size-10 shrink-0 items-center justify-center rounded-full bg-[var(--jade)]/10 text-[var(--jade-deep)] transition-colors hover:bg-[var(--jade)]/18 active:scale-[0.97] disabled:cursor-not-allowed disabled:opacity-35 disabled:hover:bg-[var(--jade)]/10 md:size-9";
 
   return (
     <div
       className={cn(
-        "flex h-11 w-full min-w-0 items-center justify-between gap-2 rounded-xl border border-[var(--ink-soft)]/18 bg-white/92 px-1",
+        "flex w-full min-w-0 items-center justify-between gap-3 py-1",
         className,
       )}
     >
@@ -40,14 +40,17 @@ export function GuestStepper({
         disabled={clamped <= min}
         aria-label={tx(copy.fewerGuests)}
       >
-        <Minus className="size-4" aria-hidden />
+        <Minus className="size-4" strokeWidth={2.25} aria-hidden />
       </button>
       <output
         id={id}
         aria-live="polite"
-        className="min-w-0 truncate text-center text-base text-[var(--ink)] md:text-sm"
+        className="min-w-[4.5rem] text-center tabular-nums"
       >
-        {clamped} {tx(unit)}
+        <span className="block text-xl font-semibold tracking-tight text-[var(--ink)] md:text-lg">
+          {clamped}
+        </span>
+        <span className="block text-xs text-[var(--ink-soft)]">{tx(unit)}</span>
       </output>
       <button
         type="button"
@@ -56,7 +59,7 @@ export function GuestStepper({
         disabled={clamped >= max}
         aria-label={tx(copy.moreGuests)}
       >
-        <Plus className="size-4" aria-hidden />
+        <Plus className="size-4" strokeWidth={2.25} aria-hidden />
       </button>
     </div>
   );

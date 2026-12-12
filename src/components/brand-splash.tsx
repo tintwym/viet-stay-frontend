@@ -12,8 +12,9 @@ export function BrandSplash() {
 
   useEffect(() => {
     const seen = sessionStorage.getItem(SPLASH_KEY);
-    const minMs = seen ? 280 : 520;
-    const hardCapMs = 1_100;
+    // Keep first paint brief — friends reviewing should not wait on branding.
+    const minMs = seen ? 180 : 360;
+    const hardCapMs = 720;
 
     const finish = () => {
       setLeaving(true);
@@ -62,10 +63,12 @@ export function BrandSplash() {
         priority
         className="animate-brand-pulse object-contain"
       />
-      <p className="mt-5 font-[family-name:var(--font-display)] text-3xl tracking-tight text-[var(--mist)]">
+      <p className="mt-5 font-[family-name:var(--font-display)] text-3xl tracking-tight text-white">
         An Việt
       </p>
-      <p className="mt-2 text-sm text-white/55">Discover Vietnam. Stay like home.</p>
+      <p className="mt-2 text-sm text-[color-mix(in_oklab,var(--mist)_72%,transparent)]">
+        Discover Vietnam. Stay like home.
+      </p>
     </div>
   );
 }

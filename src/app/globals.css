@@ -49,14 +49,18 @@
 }
 
 :root {
-  /* Ha Long dawn — jade water, mist air, ink type, lantern gold accent */
+  /* Ha Long dawn — jade water, mist air, ink type, soft brass accent */
   --mist: #f3f7f5;
   --ink: #182320;
-  --ink-soft: #5b6964;
+  /* Cool gray-green body — darker than before so type sits on mist */
+  --ink-soft: #455650;
   --jade: #1d6d5c;
   --jade-deep: #123f36;
   --lagoon: #2f7f90;
-  --lantern: #ca8a2c;
+  /* Antique brass (was harsh orange) — reads with jade, not against it */
+  --lantern: #a8843a;
+  /* Champagne on photo heroes / dark jade */
+  --lantern-on-dark: #e8d09a;
 
   --background: var(--mist);
   --foreground: var(--ink);
@@ -101,13 +105,24 @@
   body {
     @apply bg-background text-foreground antialiased;
     overflow-x: clip;
+    background-color: var(--mist);
     background-image:
-      radial-gradient(ellipse 80% 50% at 10% -10%, #d8e9e2 0%, transparent 55%),
-      radial-gradient(ellipse 60% 40% at 100% 0%, #dbe9ee 0%, transparent 50%);
+      radial-gradient(ellipse 90% 55% at 8% -8%, #d2e8df 0%, transparent 58%),
+      radial-gradient(ellipse 70% 48% at 96% 4%, #d5e6ef 0%, transparent 52%),
+      linear-gradient(180deg, #eef5f2 0%, var(--mist) 28%, #eef4f6 72%, var(--mist) 100%);
+    background-attachment: fixed;
   }
   html {
     @apply font-sans;
     scroll-behavior: smooth;
+    scroll-padding-top: 5.75rem;
+    font-size: 16.5px;
+  }
+  @media (max-width: 767px) {
+    html {
+      font-size: 16px;
+      scroll-padding-top: 4.75rem;
+    }
   }
   html[lang="my"] {
     line-height: 1.7;
@@ -192,6 +207,98 @@
 
 .animate-mist-reveal {
   animation: mist-reveal 0.65s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+/* Photo heroes: dark band under fixed header + solid copy zone, then mist blend. */
+.av-hero-scrim {
+  background: linear-gradient(
+    180deg,
+    color-mix(in oklab, var(--jade-deep) 88%, black) 0%,
+    color-mix(in oklab, var(--jade-deep) 72%, transparent) 18%,
+    color-mix(in oklab, var(--jade-deep) 58%, transparent) 42%,
+    color-mix(in oklab, var(--jade-deep) 78%, transparent) 68%,
+    color-mix(in oklab, var(--jade-deep) 55%, var(--mist)) 88%,
+    var(--mist) 100%
+  );
+}
+
+.av-hero-scrim-edge {
+  background: radial-gradient(
+    ellipse 90% 55% at 50% 0%,
+    transparent 25%,
+    color-mix(in oklab, var(--jade-deep) 42%, transparent) 100%
+  );
+}
+
+.av-hero-title {
+  color: #fff;
+  text-shadow:
+    0 1px 2px rgba(12, 40, 34, 0.7),
+    0 8px 28px rgba(12, 40, 34, 0.45);
+}
+
+.av-hero-support {
+  color: color-mix(in oklab, white 94%, var(--mist));
+  text-shadow:
+    0 1px 2px rgba(12, 40, 34, 0.65),
+    0 6px 22px rgba(12, 40, 34, 0.4);
+}
+
+.av-hero-eyebrow {
+  color: var(--lantern-on-dark);
+  text-shadow: 0 1px 12px rgba(12, 40, 34, 0.5);
+}
+
+/* Myanmar glyphs are thinner on photo heroes — boost weight + ink halo */
+html[lang="my"] .av-hero-title {
+  font-weight: 600;
+  text-shadow:
+    0 0 1px rgba(12, 40, 34, 0.9),
+    0 2px 4px rgba(12, 40, 34, 0.75),
+    0 12px 36px rgba(12, 40, 34, 0.5);
+}
+
+html[lang="my"] .av-hero-support {
+  font-weight: 500;
+  text-shadow:
+    0 0 1px rgba(12, 40, 34, 0.85),
+    0 2px 4px rgba(12, 40, 34, 0.65),
+    0 10px 28px rgba(12, 40, 34, 0.42);
+}
+
+/* Catalog photo cards — opaque bottom plate so bright sky/water never wash out type */
+.av-photo-card-scrim {
+  background: linear-gradient(
+    180deg,
+    transparent 0%,
+    transparent 28%,
+    color-mix(in oklab, var(--jade-deep) 45%, transparent) 48%,
+    color-mix(in oklab, var(--jade-deep) 88%, black) 72%,
+    color-mix(in oklab, var(--jade-deep) 96%, black) 100%
+  );
+}
+
+.av-photo-card-copy {
+  color: #fff;
+  background: linear-gradient(
+    180deg,
+    transparent 0%,
+    color-mix(in oklab, var(--jade-deep) 72%, black) 28%,
+    color-mix(in oklab, var(--jade-deep) 94%, black) 100%
+  );
+  text-shadow:
+    0 1px 2px rgba(8, 28, 24, 0.85),
+    0 6px 18px rgba(8, 28, 24, 0.45);
+}
+
+.av-photo-card-meta {
+  color: color-mix(in oklab, white 90%, var(--lantern-on-dark));
+  text-shadow: 0 1px 2px rgba(8, 28, 24, 0.85);
+}
+
+.av-photo-card-muted {
+  color: rgba(255, 255, 255, 0.94);
+  text-shadow: 0 1px 2px rgba(8, 28, 24, 0.75);
 }
 
 @media (prefers-reduced-motion: reduce) {

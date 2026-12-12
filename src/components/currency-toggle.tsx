@@ -41,7 +41,7 @@ export function CurrencyToggle({
           type="button"
           onClick={() => setCurrency(code)}
           className={cn(
-            "min-w-[2.5rem] rounded-full px-2 py-1 text-xs font-medium leading-none transition-colors",
+            "min-w-[2.1rem] rounded-full px-1.5 py-1 text-[11px] font-medium leading-none transition-colors sm:min-w-[2.5rem] sm:px-2 sm:text-xs",
             currency === code
               ? hero
                 ? "bg-white text-[var(--jade-deep)]"

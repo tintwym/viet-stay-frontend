@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
-import { Heart, UserRound } from "lucide-react";
+import { Heart, Layers, Sparkles, UserRound } from "lucide-react";
 import { useAuthModal } from "@/components/auth-modal";
 import { BrandMark } from "@/components/brand-mark";
 import { useHeaderSurface } from "@/components/header-surface";
@@ -24,23 +24,34 @@ export function SiteHeader() {
   const [scrolled, setScrolled] = useState(false);
 
   useEffect(() => {
-    const onScroll = () => setScrolled(window.scrollY > 40);
+    const onScroll = () => setScrolled(window.scrollY > 12);
     onScroll();
     window.addEventListener("scroll", onScroll, { passive: true });
     return () => window.removeEventListener("scroll", onScroll);
   }, []);
 
-  const links = [
+  const primaryLinks = [
     { href: "/", label: tx(copy.navHome) },
     { href: "/tours", label: tx(copy.navTours) },
     { href: "/homestays", label: tx(copy.navHomestays) },
-    { href: "/packages", label: tx(copy.navPackages) },
-    { href: "/plan", label: tx(copy.navPlan) },
     { href: "/booking", label: tx(copy.navBooking) },
   ];
 
-  // Listing/marketing pages with PageHero, plus tour detail (opts in via context).
-  // Tour 404 stays solid — it has no dark hero image.
+  const featureLinks = [
+    {
+      href: "/packages",
+      label: tx(copy.navPackages),
+      icon: Layers,
+    },
+    {
+      href: "/plan",
+      label: tx(copy.navPlan),
+      icon: Sparkles,
+    },
+  ];
+
+  // Photo-hero marketing pages use a transparent white header until scroll.
+  // Detail tours/packages opt in via useDarkHeroHeader(); 404s stay solid.
   const hasDarkHero =
     pageDarkHero ||
     pathname === "/" ||
@@ -49,10 +60,12 @@ export function SiteHeader() {
     pathname === "/packages" ||
     pathname === "/booking" ||
     pathname === "/plan" ||
+    pathname === "/phrases" ||
+    pathname === "/travel-tips" ||
     pathname === "/terms" ||
     pathname === "/privacy" ||
-    pathname === "/auth" ||
-    pathname === "/account";
+    pathname === "/account" ||
+    pathname.startsWith("/share/");
   const solid = scrolled || !hasDarkHero;
 
   function isActive(href: string) {
@@ -101,33 +114,33 @@ export function SiteHeader() {
           : "bg-transparent",
       )}
     >
-      <div className="mx-auto flex max-w-6xl items-center justify-between gap-4 px-4 py-3.5 md:px-6 md:py-4 xl:max-w-7xl">
+      <div className="mx-auto flex max-w-6xl items-center justify-between gap-2 px-4 py-3 sm:gap-4 md:px-6 md:py-3.5 xl:max-w-7xl">
         <Link
           href="/"
           className={cn(
-            "inline-flex items-center gap-2 font-[family-name:var(--font-display),family-name:var(--font-myanmar)] text-2xl tracking-tight md:text-[1.7rem]",
+            "inline-flex min-w-0 shrink-0 items-center gap-2 whitespace-nowrap font-[family-name:var(--font-display),family-name:var(--font-myanmar)] text-[1.35rem] tracking-tight sm:text-2xl md:text-[1.65rem]",
             solid ? "text-[var(--jade-deep)]" : "text-white drop-shadow-sm",
           )}
         >
           <BrandMark
-            size={34}
+            size={32}
             tone={solid ? "color" : "onDark"}
             priority
-            className={cn(!solid && "drop-shadow-sm")}
+            className={cn("shrink-0", !solid && "drop-shadow-sm")}
           />
-          <span>{copy.brandMark}</span>
+          <span className="hidden min-[360px]:inline truncate">{copy.brandMark}</span>
         </Link>
 
         {/* Desktop / tablet: full nav · Mobile: bottom tabs handle primary links */}
-        <nav className="hidden items-center gap-1 md:flex">
-          {links.map((link) => {
+        <nav className="hidden items-center gap-0.5 lg:gap-1 md:flex">
+          {primaryLinks.map((link) => {
             const active = isActive(link.href);
             return (
               <Link
                 key={link.href}
                 href={link.href}
                 className={cn(
-                  "rounded-full px-3 py-1.5 text-sm transition-colors",
+                  "rounded-full px-2.5 py-1.5 text-sm transition-colors xl:px-3",
                   solid
                     ? active
                       ? "bg-[var(--jade)]/15 text-[var(--jade-deep)]"
@@ -141,6 +154,39 @@ export function SiteHeader() {
               </Link>
             );
           })}
+
+          <span
+            className={cn(
+              "mx-1 hidden h-5 w-px xl:mx-1.5 xl:block",
+              solid ? "bg-[var(--ink-soft)]/20" : "bg-white/25",
+            )}
+            aria-hidden
+          />
+
+          {featureLinks.map((link) => {
+            const active = isActive(link.href);
+            const Icon = link.icon;
+            return (
+              <Link
+                key={link.href}
+                href={link.href}
+                className={cn(
+                  "inline-flex items-center gap-1.5 rounded-full px-2.5 py-1.5 text-sm font-medium transition-colors xl:px-3",
+                  solid
+                    ? active
+                      ? "bg-[var(--lantern)]/18 text-[var(--jade-deep)] ring-1 ring-[var(--lantern)]/35"
+                      : "text-[var(--jade-deep)] ring-1 ring-[var(--jade)]/18 hover:bg-[var(--jade)]/8 hover:ring-[var(--jade)]/30"
+                    : active
+                      ? "bg-white/22 text-white ring-1 ring-white/45"
+                      : "text-white ring-1 ring-white/30 hover:bg-white/12 hover:ring-white/50",
+                )}
+              >
+                <Icon className="size-3.5 shrink-0 opacity-90" aria-hidden />
+                <span className="whitespace-nowrap">{link.label}</span>
+              </Link>
+            );
+          })}
+
           {renderSavedLink()}
           {user ? (
             <Link
@@ -184,7 +230,8 @@ export function SiteHeader() {
           />
         </nav>
 
-        <div className="flex items-center gap-1 md:hidden">
+        <div className="flex shrink-0 items-center gap-0.5 md:hidden">
+          {renderSavedLink()}
           {user ? (
             <Link
               href="/account"

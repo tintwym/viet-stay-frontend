@@ -634,8 +634,9 @@ export function BookingForm() {
             className="font-medium text-[var(--jade-deep)] underline-offset-2 hover:underline"
           >
             {tx(copy.navSignIn)}
-          </button>{" "}
-          {tx(copy.authSupport)}
+          </button>
+          {" — "}
+          {tx(copy.bookingSignInHint)}
         </p>
       )}
 

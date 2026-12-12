@@ -41,7 +41,7 @@ export function HomestayCard({
     <div className="relative">
       <Link
         href={`/homestays/${stay.slug}${query ? `?${query}` : ""}`}
-        className="group block overflow-hidden rounded-2xl outline-none transition-transform duration-200 hover:-translate-y-0.5 focus-visible:ring-2 focus-visible:ring-[var(--jade)] motion-reduce:transition-none motion-reduce:hover:translate-y-0"
+        className="group block scroll-mt-28 overflow-hidden rounded-2xl outline-none transition-transform duration-200 hover:-translate-y-0.5 focus-visible:ring-2 focus-visible:ring-[var(--jade)] motion-reduce:transition-none motion-reduce:hover:translate-y-0"
       >
         <div className="relative aspect-[5/4] overflow-hidden rounded-2xl md:aspect-[4/3]">
           <Image

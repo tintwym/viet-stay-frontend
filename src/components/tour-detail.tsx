@@ -18,7 +18,8 @@ export function TourDetail({ tour }: { tour: Tour }) {
   const formatPrice = useFormatPrice();
   useDarkHeroHeader();
   const bookingHref = `/booking?for=tour:${tour.slug}`;
-  const priceMeta = `${tour.days} ${tx(copy.days)} · ${tx(copy.from)} ${formatPrice(tour.priceFromUsd)}${tx(copy.perPerson)}`;
+  const daysLabel = tx(tour.days === 1 ? copy.dayOne : copy.days);
+  const priceMeta = `${tour.days} ${daysLabel} · ${tx(copy.from)} ${formatPrice(tour.priceFromUsd)}${tx(copy.perPerson)}`;
 
   return (
     <>
@@ -31,18 +32,19 @@ export function TourDetail({ tour }: { tour: Tour }) {
           sizes="100vw"
           className="object-cover"
         />
-        <div className="absolute inset-0 bg-gradient-to-b from-[var(--jade-deep)]/55 via-[var(--jade-deep)]/35 to-[var(--mist)]" />
+        <div className="av-hero-scrim absolute inset-0" />
+        <div className="av-hero-scrim-edge absolute inset-0" />
         <div className="animate-mist-reveal relative mx-auto flex min-h-[52vh] max-w-6xl flex-col justify-end px-4 pb-12 pt-28 sm:min-h-[58vh] sm:px-6 sm:pb-16 xl:max-w-7xl">
           <Link
             href="/tours"
-            className="mb-4 w-fit text-sm text-white/80 hover:text-white"
+            className="av-photo-card-muted mb-4 w-fit text-sm hover:text-white"
           >
             ← {tx(copy.backToTours)}
           </Link>
-          <p className="text-xs tracking-[0.14em] text-white/75 uppercase">
+          <p className="av-hero-eyebrow text-xs font-semibold tracking-[0.14em] uppercase">
             {tx(tour.region)}
           </p>
-          <h1 className="mt-2 max-w-3xl font-[family-name:var(--font-display),family-name:var(--font-myanmar)] text-[2rem] leading-[1.28] text-white [overflow-wrap:anywhere] sm:text-5xl sm:leading-[1.1]">
+          <h1 className="av-hero-title mt-2 max-w-3xl font-[family-name:var(--font-display),family-name:var(--font-myanmar)] text-[2rem] leading-[1.28] [overflow-wrap:anywhere] sm:text-5xl sm:leading-[1.1]">
             {tx(tour.title)}
           </h1>
           <SaveButton
@@ -80,7 +82,7 @@ export function TourDetail({ tour }: { tour: Tour }) {
           <div>
             <FadeIn>
               <p className="text-sm font-medium tracking-wide text-[var(--jade-deep)]">
-                {tour.days} {tx(copy.days)} · {tx(copy.from)} {formatPrice(tour.priceFromUsd)}
+                {tour.days} {daysLabel} · {tx(copy.from)} {formatPrice(tour.priceFromUsd)}
                 {tx(copy.perPerson)}
               </p>
               <p className="mt-3 text-xs text-[var(--ink-soft)]">{tx(copy.itinerarySupport)}</p>
@@ -113,7 +115,7 @@ export function TourDetail({ tour }: { tour: Tour }) {
             </aside>
           </div>
 
-          <aside className="h-fit space-y-8 lg:sticky lg:top-8">
+          <aside className="h-fit space-y-8 lg:sticky lg:top-28">
             <TourDeparturesList tourSlug={tour.slug} tourDays={tour.days} />
             <FadeIn delayMs={120}>
               <div className="rounded-3xl border border-[var(--ink-soft)]/10 bg-white/80 p-6 backdrop-blur">

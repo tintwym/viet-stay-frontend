@@ -105,52 +105,46 @@ export function TourBrowser({ tours }: { tours: Tour[] }) {
   const filtered = region !== "" || baseHub !== "all" || format !== "any";
 
   return (
-    <div className="space-y-6">
-      <div className="space-y-3">
-        <div className="-mx-4 px-4 md:mx-0 md:px-0">
-          <div
-            role="group"
-            aria-label={tx(copy.tourFromDaNang)}
-            className="flex gap-2 overflow-x-auto pb-1 [mask-image:linear-gradient(to_right,#000_calc(100%-2.5rem),transparent)] [scrollbar-width:none] md:flex-wrap md:[mask-image:none] [&::-webkit-scrollbar]:hidden"
-          >
-            {HUB_FILTERS.map((item) => (
-              <Chip
-                key={item.key}
-                active={baseHub === item.key}
-                onClick={() => setBaseHub(item.key)}
-              >
-                {tx(copy[item.label] as LocalizedString)}
-              </Chip>
-            ))}
-            <span className="w-6 shrink-0 md:hidden" aria-hidden />
-          </div>
-        </div>
-        <div className="-mx-4 px-4 md:mx-0 md:px-0">
-          <div
-            role="group"
-            aria-label={tx(copy.tourRegion)}
-            className="flex gap-2 overflow-x-auto pb-1 [mask-image:linear-gradient(to_right,#000_calc(100%-2.5rem),transparent)] [scrollbar-width:none] md:flex-wrap md:[mask-image:none] [&::-webkit-scrollbar]:hidden"
-          >
-            <Chip active={region === ""} onClick={() => setRegion("")}>
-              {tx(copy.tourAllRegions)}
+    <div className="space-y-7">
+      <div className="space-y-4 rounded-2xl border border-[var(--ink-soft)]/12 bg-white/85 p-4 shadow-sm md:p-5">
+        <div
+          role="group"
+          aria-label={tx(copy.tourFromDaNang)}
+          className="flex gap-2 overflow-x-auto pb-0.5 [scrollbar-width:none] md:flex-wrap [&::-webkit-scrollbar]:hidden"
+        >
+          {HUB_FILTERS.map((item) => (
+            <Chip
+              key={item.key}
+              active={baseHub === item.key}
+              onClick={() => setBaseHub(item.key)}
+            >
+              {tx(copy[item.label] as LocalizedString)}
             </Chip>
-            {regions.map((item) => (
-              <Chip
-                key={item.en}
-                active={region === item.en}
-                onClick={() => setRegion(item.en)}
-              >
-                {tx(item)}
-              </Chip>
-            ))}
-            <span className="w-6 shrink-0 md:hidden" aria-hidden />
-          </div>
+          ))}
         </div>
-        <div className="-mx-4 px-4 md:mx-0 md:px-0">
+        <div
+          role="group"
+          aria-label={tx(copy.tourRegion)}
+          className="flex gap-2 overflow-x-auto pb-0.5 [scrollbar-width:none] md:flex-wrap [&::-webkit-scrollbar]:hidden"
+        >
+          <Chip active={region === ""} onClick={() => setRegion("")}>
+            {tx(copy.tourAllRegions)}
+          </Chip>
+          {regions.map((item) => (
+            <Chip
+              key={item.en}
+              active={region === item.en}
+              onClick={() => setRegion(item.en)}
+            >
+              {tx(item)}
+            </Chip>
+          ))}
+        </div>
+        <div className="flex flex-col gap-3 border-t border-[var(--ink-soft)]/10 pt-4 sm:flex-row sm:items-center sm:justify-between">
           <div
             role="group"
             aria-label={tx(copy.tourLength)}
-            className="flex gap-2 overflow-x-auto pb-1 [mask-image:linear-gradient(to_right,#000_calc(100%-2.5rem),transparent)] [scrollbar-width:none] md:flex-wrap md:[mask-image:none] [&::-webkit-scrollbar]:hidden"
+            className="flex gap-2 overflow-x-auto pb-0.5 [scrollbar-width:none] md:flex-wrap [&::-webkit-scrollbar]:hidden"
           >
             {FORMATS.map((item) => (
               <Chip
@@ -161,37 +155,34 @@ export function TourBrowser({ tours }: { tours: Tour[] }) {
                 {tx(copy[item.label])}
               </Chip>
             ))}
-            <span className="w-6 shrink-0 md:hidden" aria-hidden />
+          </div>
+          <div className="flex shrink-0 items-center gap-2">
+            <label htmlFor="tour-sort" className="text-sm text-[var(--ink-soft)]">
+              {tx(copy.tourSort)}
+            </label>
+            <Select
+              items={SORTS.map((item) => ({ value: item.key, label: tx(copy[item.label]) }))}
+              value={sort}
+              onValueChange={(value) => value && setSort(value as SortKey)}
+            >
+              <SelectTrigger id="tour-sort" className="h-9 w-auto min-w-[11rem] rounded-full shadow-none">
+                <SelectValue />
+              </SelectTrigger>
+              <SelectContent>
+                {SORTS.map((item) => (
+                  <SelectItem key={item.key} value={item.key}>
+                    {tx(copy[item.label])}
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
           </div>
         </div>
       </div>
 
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <p className="text-sm text-[var(--ink-soft)]" aria-live="polite">
-          {visible.length} {tx(copy.toursFound)}
-        </p>
-        <div className="flex items-center gap-2">
-          <label htmlFor="tour-sort" className="text-sm text-[var(--ink-soft)]">
-            {tx(copy.tourSort)}
-          </label>
-          <Select
-            items={SORTS.map((item) => ({ value: item.key, label: tx(copy[item.label]) }))}
-            value={sort}
-            onValueChange={(value) => value && setSort(value as SortKey)}
-          >
-            <SelectTrigger id="tour-sort" className="h-9 w-auto min-w-[11rem] rounded-full shadow-none">
-              <SelectValue />
-            </SelectTrigger>
-            <SelectContent>
-              {SORTS.map((item) => (
-                <SelectItem key={item.key} value={item.key}>
-                  {tx(copy[item.label])}
-                </SelectItem>
-              ))}
-            </SelectContent>
-          </Select>
-        </div>
-      </div>
+      <p className="text-sm text-[var(--ink-soft)]" aria-live="polite">
+        {visible.length} {tx(copy.toursFound)}
+      </p>
 
       {visible.length === 0 ? (
         <div className="rounded-3xl border border-[var(--ink-soft)]/10 bg-white/80 px-5 py-10 text-center text-sm text-[var(--ink-soft)]">

@@ -25,25 +25,31 @@ export function PackageCard({ pkg }: { pkg: TravelPackage }) {
             sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
             className="object-cover transition-transform duration-[400ms] group-hover:scale-[1.03] motion-reduce:transition-none motion-reduce:group-hover:scale-100"
           />
-          <div className="absolute inset-0 bg-gradient-to-t from-[var(--jade-deep)]/92 via-[var(--jade-deep)]/38 to-transparent" />
-          <div className="absolute left-4 top-4 rounded-full border border-white/35 bg-white/15 px-2.5 py-0.5 text-[10px] font-semibold tracking-[0.14em] text-white uppercase backdrop-blur">
+          <div className="av-photo-card-scrim absolute inset-0" />
+          <div className="absolute left-4 top-4 rounded-full border border-white/40 bg-[var(--jade-deep)]/55 px-2.5 py-0.5 text-[10px] font-semibold tracking-[0.14em] text-white uppercase shadow-sm backdrop-blur-sm">
             {tx(copy.packageCombo)}
           </div>
-          <div className="absolute inset-x-0 bottom-0 p-4 text-white">
-            <p className="text-xs tracking-wide text-[color-mix(in_oklab,var(--lagoon)_55%,white)] uppercase drop-shadow">
+          <div className="av-photo-card-copy absolute inset-x-0 bottom-0 px-4 pt-12 pb-4">
+            <p className="av-photo-card-meta text-xs font-semibold tracking-wide uppercase">
               {tx(pkg.region)}
-              <span className="text-white/75">
+              <span className="font-medium opacity-90">
                 {" "}
-                · {pkg.daysHint} {tx(copy.days)} · {pkg.nightsHint} {tx(copy.nights)}
+                · {pkg.daysHint}{" "}
+                {tx(pkg.daysHint === 1 ? copy.dayOne : copy.days)} · {pkg.nightsHint}{" "}
+                {tx(pkg.nightsHint === 1 ? copy.nightOne : copy.nights)}
               </span>
             </p>
-            <h3 className="mt-1 font-[family-name:var(--font-display),family-name:var(--font-myanmar)] text-2xl leading-tight">
+            <h3 className="mt-1 font-[family-name:var(--font-display),family-name:var(--font-myanmar)] text-2xl leading-tight [overflow-wrap:anywhere]">
               {tx(pkg.title)}
             </h3>
-            <p className="mt-2 line-clamp-2 text-sm text-white/85">{tx(pkg.summary)}</p>
-            <p className="mt-3 text-sm font-medium text-[var(--lantern)]">
+            <p className="av-photo-card-muted mt-2 line-clamp-2 text-sm leading-relaxed">
+              {tx(pkg.summary)}
+            </p>
+            <p className="mt-3 text-sm font-semibold text-[var(--lantern-on-dark)] [text-shadow:0_1px_2px_rgba(8,28,24,0.75)]">
               {tx(copy.from)} {formatPrice(pkg.priceFromUsd)}
-              <span className="text-white/85">{tx(copy.perPerson)}</span>
+              <span className="av-photo-card-muted font-medium">
+                {tx(copy.perPerson)}
+              </span>
             </p>
           </div>
         </div>

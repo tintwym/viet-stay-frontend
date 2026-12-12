@@ -19,7 +19,7 @@ export default function ToursPage() {
         image="/images/sapa.jpg"
         imageAlt="Rice terraces in Sa Pa, Vietnam"
       />
-      <section className="mx-auto max-w-6xl px-4 py-12 md:px-6 md:py-14 xl:max-w-7xl">
+      <section className="mx-auto max-w-6xl px-4 py-8 md:px-6 md:py-10 xl:max-w-7xl">
         {state.status === "loading" ? <LoadingBlock /> : null}
         {state.status === "error" ? (
           <ErrorBlock onRetry={state.reload} />

@@ -43,16 +43,16 @@ export function HomePageClient({
           sizes="100vw"
           className="object-cover"
         />
-        <div className="absolute inset-0 bg-[linear-gradient(180deg,color-mix(in_oklab,var(--jade-deep)_72%,transparent)_0%,color-mix(in_oklab,var(--jade-deep)_42%,transparent)_42%,color-mix(in_oklab,var(--mist)_62%,transparent)_78%,var(--mist)_100%)]" />
-        <div className="absolute inset-0 bg-[radial-gradient(ellipse_80%_55%_at_50%_0%,transparent_35%,color-mix(in_oklab,var(--jade-deep)_28%,transparent)_100%)]" />
+        <div className="av-hero-scrim absolute inset-0" />
+        <div className="av-hero-scrim-edge absolute inset-0" />
         <div className="relative mx-auto flex min-h-[100svh] max-w-6xl flex-col justify-end px-4 pb-[max(5.5rem,calc(env(safe-area-inset-bottom)+4.25rem))] pt-28 md:px-6 md:pb-24 xl:max-w-7xl xl:pb-28">
-          <p className="animate-hero-rise text-xs font-semibold tracking-[0.18em] text-[var(--lantern)] uppercase">
+          <p className="av-hero-eyebrow animate-hero-rise text-xs font-semibold tracking-[0.18em] uppercase">
             {copy.brandMark}
           </p>
-          <h1 className="animate-hero-rise-delay mt-3 max-w-xl font-[family-name:var(--font-display),family-name:var(--font-myanmar)] text-[1.85rem] leading-[1.28] text-white [overflow-wrap:anywhere] [text-shadow:0_1px_14px_rgba(12,40,34,0.4)] md:mt-4 md:max-w-2xl md:text-5xl md:leading-[1.1] xl:text-[3.25rem]">
+          <h1 className="av-hero-title animate-hero-rise-delay mt-3 max-w-xl font-[family-name:var(--font-display),family-name:var(--font-myanmar)] text-[1.85rem] leading-[1.28] [overflow-wrap:anywhere] md:mt-4 md:max-w-2xl md:text-5xl md:leading-[1.1] xl:text-[3.25rem]">
             {tx(copy.heroHeadline)}
           </h1>
-          <p className="animate-hero-rise-delay-2 mt-3 max-w-sm text-sm leading-relaxed text-white/95 [text-shadow:0_1px_8px_rgba(12,40,34,0.28)] md:mt-4 md:max-w-lg md:text-lg">
+          <p className="av-hero-support animate-hero-rise-delay-2 mt-3 max-w-sm text-sm leading-relaxed md:mt-4 md:max-w-lg md:text-lg">
             {tx(copy.heroSupport)}
           </p>
           {/* Mobile: two primary CTAs only — Packages / Plan live in sections + tab bar */}
