@@ -3,6 +3,7 @@
 import { useParams } from "next/navigation";
 import { useEffect, useState } from "react";
 import { ErrorBlock, LoadingBlock } from "@/components/loading-block";
+import { PageContainer } from "@/components/page-container";
 import { PageHero } from "@/components/page-hero";
 import { TripPlanView } from "@/components/trip-plan-view";
 import { useLocale } from "@/components/locale-provider";
@@ -35,11 +36,13 @@ export default function SharedPlanPage() {
         imageAlt="Ha Long Bay"
         compact
       />
-      <section className="relative z-10 mx-auto -mt-8 max-w-3xl px-4 pb-20 sm:px-6">
-        <div className="av-marketing-surface p-6 sm:p-8">
-          <TripPlanView plan={plan} />
+      <PageContainer as="section" pull>
+        <div className="max-w-3xl">
+          <div className="av-marketing-surface p-6 sm:p-8">
+            <TripPlanView plan={plan} />
+          </div>
         </div>
-      </section>
+      </PageContainer>
     </>
   );
 }

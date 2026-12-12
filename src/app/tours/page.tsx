@@ -1,6 +1,7 @@
 "use client";
 
 import { ErrorBlock, LoadingBlock } from "@/components/loading-block";
+import { PageContainer } from "@/components/page-container";
 import { PageHero } from "@/components/page-hero";
 import { TourBrowser } from "@/components/tour-browser";
 import { useLocale } from "@/components/locale-provider";
@@ -19,7 +20,7 @@ export default function ToursPage() {
         image="/images/sapa.jpg"
         imageAlt="Rice terraces in Sa Pa, Vietnam"
       />
-      <section className="mx-auto max-w-6xl px-4 py-8 md:px-6 md:py-10 xl:max-w-7xl">
+      <PageContainer as="section" pull>
         {state.status === "loading" ? <LoadingBlock /> : null}
         {state.status === "error" ? (
           <ErrorBlock onRetry={state.reload} />
@@ -30,7 +31,7 @@ export default function ToursPage() {
         {state.status === "success" && state.data.length > 0 ? (
           <TourBrowser tours={state.data} />
         ) : null}
-      </section>
+      </PageContainer>
     </>
   );
 }

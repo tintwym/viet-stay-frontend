@@ -4,6 +4,7 @@ import { Suspense } from "react";
 import { BookingForm } from "@/components/booking-form";
 import { InquiryTrust } from "@/components/inquiry-trust";
 import { FadeIn } from "@/components/fade-in";
+import { PageContainer } from "@/components/page-container";
 import { PageHero } from "@/components/page-hero";
 import { useLocale } from "@/components/locale-provider";
 
@@ -19,18 +20,20 @@ function BookingContent() {
         imageAlt="Green Mekong Delta waterways"
         compact
       />
-      <section className="relative z-10 mx-auto -mt-8 max-w-2xl px-4 pb-8 sm:-mt-10 sm:px-6 sm:pb-20">
-        <FadeIn>
-          <div className="space-y-5">
-            <div className="hidden sm:block">
-              <InquiryTrust />
+      <PageContainer as="section" pull>
+        <div className="max-w-2xl space-y-5">
+          <FadeIn>
+            <div className="space-y-5">
+              <div className="hidden sm:block">
+                <InquiryTrust />
+              </div>
+              <div className="av-marketing-surface p-5 sm:p-8">
+                <BookingForm />
+              </div>
             </div>
-            <div className="av-marketing-surface p-5 sm:p-8">
-              <BookingForm />
-            </div>
-          </div>
-        </FadeIn>
-      </section>
+          </FadeIn>
+        </div>
+      </PageContainer>
     </>
   );
 }

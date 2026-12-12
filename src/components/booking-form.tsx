@@ -7,6 +7,7 @@ import { CheckCircle2, MessageCircle } from "lucide-react";
 import { useAuthModal } from "@/components/auth-modal";
 import { DateRangeFields } from "@/components/date-range-fields";
 import { useLocale } from "@/components/locale-provider";
+import { avPageClass } from "@/components/page-container";
 import { Button } from "@/components/ui/button";
 import { GuestStepper } from "@/components/ui/guest-stepper";
 import { Input } from "@/components/ui/input";
@@ -686,21 +687,23 @@ export function BookingForm() {
       </div>
 
       {/* Mobile: one sticky primary submit — tab bar is hidden on /booking */}
-      <div className="fixed inset-x-0 bottom-0 z-30 border-t border-[var(--ink-soft)]/15 bg-white px-4 py-3 shadow-[0_-12px_40px_-20px_rgba(18,63,54,0.28)] md:hidden pb-[max(0.75rem,env(safe-area-inset-bottom))]">
-        <div className="mx-auto flex max-w-2xl flex-col gap-2">
-          <p className="text-center text-[11px] leading-relaxed text-[var(--ink-soft)]">
-            {tx(copy.inquiryBadge)}
-          </p>
-          <Button
-            type="submit"
-            variant="marketing"
-            size="pill"
-            disabled={pending || datesTaken}
-            aria-busy={pending}
-            className="h-12 w-full"
-          >
-            {pending ? tx(copy.formSending) : tx(copy.formSubmit)}
-          </Button>
+      <div className="fixed inset-x-0 bottom-0 z-30 border-t border-[var(--ink-soft)]/15 bg-white py-3 shadow-[0_-12px_40px_-20px_rgba(18,63,54,0.28)] md:hidden pb-[max(0.75rem,env(safe-area-inset-bottom))]">
+        <div className={avPageClass}>
+          <div className="mx-auto flex max-w-2xl flex-col gap-2">
+            <p className="text-center text-[11px] leading-relaxed text-[var(--ink-soft)]">
+              {tx(copy.inquiryBadge)}
+            </p>
+            <Button
+              type="submit"
+              variant="marketing"
+              size="pill"
+              disabled={pending || datesTaken}
+              aria-busy={pending}
+              className="h-12 w-full"
+            >
+              {pending ? tx(copy.formSending) : tx(copy.formSubmit)}
+            </Button>
+          </div>
         </div>
       </div>
     </form>

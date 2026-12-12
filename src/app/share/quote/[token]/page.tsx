@@ -4,6 +4,7 @@ import { useParams, useSearchParams } from "next/navigation";
 import { useEffect, useMemo, useState, useTransition } from "react";
 import Link from "next/link";
 import { ErrorBlock, LoadingBlock } from "@/components/loading-block";
+import { PageContainer } from "@/components/page-container";
 import { PageHero } from "@/components/page-hero";
 import { useLocale } from "@/components/locale-provider";
 import { fetchPublicGuestQuote, startShareQuoteDepositCheckout } from "@/lib/api";
@@ -88,7 +89,8 @@ export default function SharedQuotePage() {
         imageAlt="Ha Long Bay"
         compact
       />
-      <section className="relative z-10 mx-auto -mt-8 max-w-lg px-4 pb-20 sm:px-6">
+      <PageContainer as="section" pull>
+        <div className="max-w-lg">
         <div className="av-marketing-surface p-6 sm:p-8">
           <span className="inline-flex rounded-full border border-[var(--jade)]/20 bg-[var(--mist)] px-2.5 py-0.5 text-xs font-semibold tracking-[0.12em] text-[var(--jade-deep)] uppercase">
             {statusText}
@@ -191,7 +193,8 @@ export default function SharedQuotePage() {
             {tx(copy.navBooking)}
           </Link>
         </div>
-      </section>
+        </div>
+      </PageContainer>
     </>
   );
 }

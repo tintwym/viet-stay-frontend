@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { useLocale } from "@/components/locale-provider";
+import { avPageClass } from "@/components/page-container";
 import { fetchAlerts } from "@/lib/api";
 import type { AppAlert } from "@/lib/types";
 import { cn } from "@/lib/utils";
@@ -78,14 +79,11 @@ export function TravelAlertsBanner({ limit = 2 }: { limit?: number }) {
   if (visible.length === 0) return null;
 
   return (
-    <section
-      aria-label={tx(copy.alertsTitle)}
-      className="mx-auto max-w-6xl px-4 pb-2 md:px-6 xl:max-w-7xl"
-    >
+    <section aria-label={tx(copy.alertsTitle)} className={cn(avPageClass, "pb-2")}>
       <h2 className="font-[family-name:var(--font-display),family-name:var(--font-myanmar)] text-2xl text-[var(--jade-deep)] md:text-[1.75rem]">
         {tx(copy.alertsTitle)}
       </h2>
-      <ul className="mt-4 grid gap-3 md:grid-cols-2">
+      <ul className="mt-4 grid w-full gap-3 md:grid-cols-2">
         {visible.map((alert) => {
           const kind =
             alert.kind === "holiday"

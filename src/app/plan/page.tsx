@@ -1,5 +1,6 @@
 "use client";
 
+import { PageContainer } from "@/components/page-container";
 import { PageHero } from "@/components/page-hero";
 import { PlanWorkspace } from "@/components/plan-workspace";
 import { FadeIn } from "@/components/fade-in";
@@ -17,11 +18,11 @@ export default function PlanPage() {
         imageAlt="Ha Long Bay limestone islands"
         compact
       />
-      <section className="relative z-10 mx-auto -mt-6 max-w-6xl px-4 pb-16 sm:-mt-8 sm:px-6 sm:pb-20">
+      <PageContainer as="section" pull>
         <FadeIn>
           <PlanWorkspace />
         </FadeIn>
-      </section>
+      </PageContainer>
     </>
   );
 }

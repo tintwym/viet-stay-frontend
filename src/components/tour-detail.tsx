@@ -8,10 +8,12 @@ import { ItineraryTimeline } from "@/components/itinerary-timeline";
 import { useFormatPrice } from "@/components/currency-provider";
 import { useLocale } from "@/components/locale-provider";
 import { MobileStickyCta } from "@/components/mobile-sticky-cta";
+import { avPageClass } from "@/components/page-container";
 import { SaveButton } from "@/components/save-button";
 import { TourDeparturesList } from "@/components/tour-departures-list";
 import { WhatsAppCta } from "@/components/whatsapp-cta";
 import type { Tour } from "@/lib/types";
+import { cn } from "@/lib/utils";
 
 export function TourDetail({ tour }: { tour: Tour }) {
   const { copy, tx } = useLocale();
@@ -34,7 +36,7 @@ export function TourDetail({ tour }: { tour: Tour }) {
         />
         <div className="av-hero-scrim absolute inset-0" />
         <div className="av-hero-scrim-edge absolute inset-0" />
-        <div className="animate-mist-reveal relative mx-auto flex min-h-[52vh] max-w-6xl flex-col justify-end px-4 pb-12 pt-28 sm:min-h-[58vh] sm:px-6 sm:pb-16 xl:max-w-7xl">
+        <div className={cn(avPageClass, "animate-mist-reveal relative flex min-h-[52vh] flex-col justify-end pb-12 pt-28 sm:min-h-[58vh] sm:pb-16")}>
           <Link
             href="/tours"
             className="av-photo-card-muted mb-4 w-fit text-sm hover:text-white"
@@ -57,7 +59,7 @@ export function TourDetail({ tour }: { tour: Tour }) {
       </section>
 
       <div className="border-y border-[var(--jade)]/10 bg-[linear-gradient(90deg,color-mix(in_oklab,var(--mist)_90%,white),color-mix(in_oklab,var(--lagoon)_10%,var(--mist)))]">
-        <div className="mx-auto max-w-6xl px-4 py-8 sm:px-6">
+        <div className={cn(avPageClass, "py-8")}>
           <FadeIn>
             <p className="text-xs font-semibold tracking-[0.14em] text-[var(--lantern)] uppercase">
               {tx(copy.editorialAtmosphere)}
@@ -77,7 +79,7 @@ export function TourDetail({ tour }: { tour: Tour }) {
         </div>
       </div>
 
-      <section className="mx-auto max-w-6xl px-4 py-12 sm:px-6 sm:py-16">
+      <section className={cn(avPageClass, "py-12 sm:py-16")}>
         <div className="grid gap-12 lg:grid-cols-[minmax(0,1fr)_15rem_minmax(0,22rem)]">
           <div>
             <FadeIn>

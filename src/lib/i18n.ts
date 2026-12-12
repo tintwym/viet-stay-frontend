@@ -113,6 +113,7 @@ const uiBase = {
     my: "အနည်းဆုံး တစ်ခုတော့ ရွေးပေးပါ။",
   },
   heroCtaPlan: { en: "Plan with AI", my: "AI နဲ့ စီစဉ်မယ်" },
+  heroCtaPackages: { en: "Packages", my: "ပေါင်းစပ်ခရီး" },
   heroHeadline: {
     en: "Vietnam, planned with quiet clarity.",
     my: "ဗီယက်နမ်ခရီး — ရိုးရိုးရှင်းရှင်း စီစဉ်ပေးမယ်။",

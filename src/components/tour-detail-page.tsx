@@ -5,8 +5,10 @@ import { useParams } from "next/navigation";
 import { ErrorBlock, LoadingBlock, NotFoundBlock } from "@/components/loading-block";
 import { TourDetail } from "@/components/tour-detail";
 import { useLocale } from "@/components/locale-provider";
+import { avPageClass } from "@/components/page-container";
 import { useApiData } from "@/hooks/use-api-data";
 import { fetchTour } from "@/lib/api";
+import { cn } from "@/lib/utils";
 
 export function TourDetailBody() {
   const { copy, tx } = useLocale();
@@ -24,7 +26,7 @@ export function TourDetailBody() {
 
   if (state.status === "error" && state.notFound) {
     return (
-      <div className="px-4 pt-28 pb-16">
+      <div className={cn(avPageClass, "pt-28 pb-16")}>
         <NotFoundBlock backHref="/tours" backLabel={tx(copy.backToTours)} />
       </div>
     );
@@ -32,14 +34,16 @@ export function TourDetailBody() {
 
   if (state.status === "error") {
     return (
-      <div className="mx-auto max-w-lg px-4 pt-28 pb-16 text-center">
-        <ErrorBlock onRetry={state.reload} />
-        <Link
-          href="/tours"
-          className="mt-4 inline-block text-sm font-medium text-[var(--jade)]"
-        >
-          ← {tx(copy.backToTours)}
-        </Link>
+      <div className={cn(avPageClass, "pt-28 pb-16 text-center")}>
+        <div className="mx-auto max-w-lg">
+          <ErrorBlock onRetry={state.reload} />
+          <Link
+            href="/tours"
+            className="mt-4 inline-block text-sm font-medium text-[var(--jade)]"
+          >
+            ← {tx(copy.backToTours)}
+          </Link>
+        </div>
       </div>
     );
   }

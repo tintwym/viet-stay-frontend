@@ -3,6 +3,7 @@
 import { useMemo } from "react";
 import Image from "next/image";
 import Link from "next/link";
+import { Layers, Sparkles } from "lucide-react";
 import { ErrorBlock, LoadingBlock } from "@/components/loading-block";
 import { FadeIn } from "@/components/fade-in";
 import { HomestayCard } from "@/components/homestay-card";
@@ -14,7 +15,13 @@ import type { TourUpcomingDeparture } from "@/lib/types";
 import type { FeaturedCatalog } from "@/lib/catalog-server";
 import { PackageCard } from "@/components/package-card";
 import { InquiryTrust } from "@/components/inquiry-trust";
+import {
+  avPageAfterHeroClass,
+  avPageClass,
+  PageContainer,
+} from "@/components/page-container";
 import { TravelAlertsBanner } from "@/components/travel-alerts-banner";
+import { cn } from "@/lib/utils";
 
 export function HomePageClient({
   initialCatalog,
@@ -45,7 +52,7 @@ export function HomePageClient({
         />
         <div className="av-hero-scrim absolute inset-0" />
         <div className="av-hero-scrim-edge absolute inset-0" />
-        <div className="relative mx-auto flex min-h-[100svh] max-w-6xl flex-col justify-end px-4 pb-[max(5.5rem,calc(env(safe-area-inset-bottom)+4.25rem))] pt-28 md:px-6 md:pb-24 xl:max-w-7xl xl:pb-28">
+        <div className={cn(avPageClass, "relative flex min-h-[100svh] flex-col justify-end pb-[max(5.5rem,calc(env(safe-area-inset-bottom)+4.25rem))] pt-28 md:pb-24 xl:pb-28")}>
           <p className="av-hero-eyebrow animate-hero-rise text-xs font-semibold tracking-[0.18em] uppercase">
             {copy.brandMark}
           </p>
@@ -55,34 +62,38 @@ export function HomePageClient({
           <p className="av-hero-support animate-hero-rise-delay-2 mt-3 max-w-sm text-sm leading-relaxed md:mt-4 md:max-w-lg md:text-lg">
             {tx(copy.heroSupport)}
           </p>
-          {/* Mobile: two primary CTAs only — Packages / Plan live in sections + tab bar */}
-          <div className="animate-hero-rise-delay-2 mt-6 flex flex-col gap-2.5 sm:flex-row sm:flex-wrap sm:items-center md:mt-8 md:gap-3">
-            <Link
-              href="/homestays"
-              className="inline-flex h-12 items-center justify-center rounded-full bg-white px-6 text-sm font-medium text-[var(--jade-deep)] shadow-[0_10px_30px_-18px_rgba(12,40,34,0.55)] transition hover:bg-white/90 sm:h-11"
+          {/* Left: Stay + Tours · Right (md+): Packages + Plan — width matches headline */}
+          <div className="animate-hero-rise-delay-2 mt-6 flex w-full max-w-xl flex-col gap-3 sm:mt-8 md:max-w-2xl md:flex-row md:items-center md:justify-between md:gap-4">
+            <div className="flex flex-col gap-2.5 sm:flex-row sm:flex-wrap sm:items-center sm:gap-3">
+              <Link
+                href="/homestays"
+                className="inline-flex h-12 items-center justify-center rounded-full bg-white px-6 text-sm font-medium text-[var(--jade-deep)] shadow-[0_10px_30px_-18px_rgba(12,40,34,0.55)] transition hover:bg-white/90 sm:h-11"
+              >
+                {tx(copy.heroCtaHomestays)}
+              </Link>
+              <Link
+                href="/tours"
+                className="inline-flex h-12 items-center justify-center rounded-full border border-white/55 bg-[var(--jade-deep)]/35 px-6 text-sm font-medium text-white backdrop-blur-sm transition hover:bg-[var(--jade-deep)]/55 sm:h-11"
+              >
+                {tx(copy.heroCtaTours)}
+              </Link>
+            </div>
+            <div
+              className="inline-flex w-fit max-w-full shrink-0 flex-wrap items-center gap-1 rounded-full bg-white/12 p-1 ring-1 ring-white/25 backdrop-blur-sm"
+              aria-label="Featured tools"
             >
-              {tx(copy.heroCtaHomestays)}
-            </Link>
-            <Link
-              href="/tours"
-              className="inline-flex h-12 items-center justify-center rounded-full border border-white/55 bg-[var(--jade-deep)]/35 px-6 text-sm font-medium text-white backdrop-blur-sm transition hover:bg-[var(--jade-deep)]/55 sm:h-11"
-            >
-              {tx(copy.heroCtaTours)}
-            </Link>
-            <div className="hidden items-center gap-x-4 sm:ml-0.5 sm:flex">
               <Link
                 href="/packages"
-                className="text-sm font-medium text-white/85 underline-offset-4 hover:text-white hover:underline"
+                className="inline-flex h-10 items-center gap-1.5 rounded-full px-3.5 text-sm font-semibold text-white transition hover:bg-white/15 sm:h-9"
               >
-                {tx(copy.navPackages)}
+                <Layers className="size-3.5 shrink-0 opacity-90" aria-hidden />
+                {tx(copy.heroCtaPackages)}
               </Link>
-              <span className="text-white/35" aria-hidden>
-                ·
-              </span>
               <Link
                 href="/plan"
-                className="text-sm font-medium text-white/85 underline-offset-4 hover:text-white hover:underline"
+                className="inline-flex h-10 items-center gap-1.5 rounded-full bg-white px-3.5 text-sm font-semibold text-[var(--jade-deep)] shadow-sm transition hover:bg-white/90 sm:h-9"
               >
+                <Sparkles className="size-3.5 shrink-0 opacity-90" aria-hidden />
                 {tx(copy.heroCtaPlan)}
               </Link>
             </div>
@@ -90,12 +101,12 @@ export function HomePageClient({
         </div>
       </section>
 
-      <div className="relative z-10 -mt-2 pb-6 md:-mt-4 md:pb-8">
+      <div className={cn("relative z-10", avPageAfterHeroClass)}>
         <TravelAlertsBanner />
       </div>
 
       <section className="av-bay-band border-y border-[var(--lagoon)]/12">
-        <div className="mx-auto max-w-6xl px-4 py-10 md:px-6 md:py-12 xl:max-w-7xl">
+        <PageContainer className="py-10 md:py-12">
           <FadeIn>
             <h2 className="font-[family-name:var(--font-display),family-name:var(--font-myanmar)] text-3xl text-[var(--ink)] md:text-4xl">
               {tx(copy.howItWorks)}
@@ -120,10 +131,10 @@ export function HomePageClient({
               </FadeIn>
             ))}
           </div>
-        </div>
+        </PageContainer>
       </section>
 
-      <section className="mx-auto max-w-6xl px-4 py-10 md:px-6 md:py-12 xl:max-w-7xl">
+      <PageContainer as="section" className="py-10 md:py-12">
         <FadeIn>
           <div className="flex flex-wrap items-end justify-between gap-4">
             <div>
@@ -158,9 +169,9 @@ export function HomePageClient({
             ))}
           </div>
         ) : null}
-      </section>
+      </PageContainer>
 
-      <section className="mx-auto max-w-6xl px-4 py-10 md:px-6 md:py-12 xl:max-w-7xl">
+      <PageContainer as="section" className="py-10 md:py-12">
         <FadeIn>
           <div className="flex flex-wrap items-end justify-between gap-4">
             <div>
@@ -195,9 +206,9 @@ export function HomePageClient({
             ))}
           </div>
         ) : null}
-      </section>
+      </PageContainer>
 
-      <section className="mx-auto max-w-6xl px-4 py-10 md:px-6 md:py-12 xl:max-w-7xl">
+      <PageContainer as="section" className="py-10 md:py-12">
         <FadeIn>
           <div className="flex flex-wrap items-end justify-between gap-4">
             <div>
@@ -232,16 +243,16 @@ export function HomePageClient({
             ))}
           </div>
         ) : null}
-      </section>
+      </PageContainer>
 
       <section className="av-bay-band-soft border-t border-[var(--lagoon)]/12">
-        <div className="mx-auto max-w-6xl px-4 py-10 md:px-6 md:py-12 xl:max-w-7xl">
+        <PageContainer className="py-10 md:py-12">
           <FadeIn>
-            <div className="mx-auto max-w-xl">
+            <div className="max-w-xl">
               <InquiryTrust />
             </div>
           </FadeIn>
-        </div>
+        </PageContainer>
       </section>
     </>
   );

@@ -138,13 +138,14 @@
   html {
     @apply font-sans;
     scroll-behavior: smooth;
-    scroll-padding-top: 5.75rem;
+    /* Fixed header (h-14 / 3.75rem) + comfortable gap for in-page targets */
+    scroll-padding-top: 6.5rem;
     font-size: 16.5px;
   }
   @media (max-width: 767px) {
     html {
       font-size: 16px;
-      scroll-padding-top: 4.75rem;
+      scroll-padding-top: 5.5rem;
     }
   }
   h1,
@@ -354,6 +355,68 @@ html[lang="my"] .av-hero-support {
       color-mix(in oklab, var(--mist) 88%, var(--lagoon)) 0%,
       var(--mist-lagoon) 100%
     );
+}
+
+/*
+ * Shared page shell — keep header, heroes, and body content on one grid.
+ * Must live in @layer components so Tailwind/Lightning keeps the rules.
+ * Do not mix max-w-6xl-only / sm:px-6 variants; always use these tokens.
+ */
+@layer components {
+  .av-page {
+    width: 100%;
+    max-width: 72rem; /* max-w-6xl */
+    margin-inline: auto;
+    padding-inline: 1rem; /* px-4 */
+  }
+
+  @media (min-width: 768px) {
+    .av-page {
+      padding-inline: 1.5rem; /* md:px-6 */
+    }
+  }
+
+  @media (min-width: 1280px) {
+    .av-page {
+      max-width: 80rem; /* xl:max-w-7xl */
+    }
+  }
+
+  /* Soft rise after a photo PageHero — keep title/content clear of header/scrim */
+  .av-page-pull {
+    position: relative;
+    z-index: 10;
+    margin-top: -1rem; /* -mt-4 */
+    padding-top: 2rem; /* pt-8 */
+    padding-bottom: 4rem; /* pb-16 */
+  }
+
+  @media (min-width: 768px) {
+    .av-page-pull {
+      margin-top: -1.5rem; /* md:-mt-6 */
+      padding-top: 2.5rem; /* md:pt-10 */
+      padding-bottom: 5rem; /* md:pb-20 */
+    }
+  }
+
+  /* Pages without a photo hero — clear fixed header + breathing room */
+  .av-page-pad-top {
+    padding-top: 8rem; /* pt-32 — header 3.5rem + ~4.5rem air */
+    padding-bottom: 4rem;
+  }
+
+  @media (min-width: 640px) {
+    .av-page-pad-top {
+      padding-top: 9rem; /* sm:pt-36 */
+    }
+  }
+
+  @media (min-width: 768px) {
+    .av-page-pad-top {
+      padding-top: 10rem; /* md:pt-40 */
+      padding-bottom: 5rem;
+    }
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {

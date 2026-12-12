@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { avPageClass } from "@/components/page-container";
 import { cn } from "@/lib/utils";
 
 type Props = {
@@ -21,11 +22,11 @@ export function MobileStickyCta({ title, meta, href, ctaLabel, className }: Prop
       />
       <div
         className={cn(
-          "fixed inset-x-0 bottom-0 z-30 border-t border-[var(--ink-soft)]/15 bg-white px-4 py-3 shadow-[0_-12px_40px_-20px_rgba(18,63,54,0.28)] md:hidden pb-[max(0.75rem,env(safe-area-inset-bottom))]",
+          "fixed inset-x-0 bottom-0 z-30 border-t border-[var(--ink-soft)]/15 bg-white py-3 shadow-[0_-12px_40px_-20px_rgba(18,63,54,0.28)] md:hidden pb-[max(0.75rem,env(safe-area-inset-bottom))]",
           className,
         )}
       >
-        <div className="mx-auto flex max-w-6xl items-center gap-3">
+        <div className={cn(avPageClass, "flex items-center gap-3")}>
           <div className="min-w-0 flex-1">
             <p className="truncate text-sm font-semibold leading-snug text-[var(--ink)] [overflow-wrap:anywhere]">
               {title}

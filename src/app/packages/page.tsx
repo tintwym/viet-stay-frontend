@@ -4,6 +4,7 @@ import Link from "next/link";
 import { ErrorBlock, LoadingBlock } from "@/components/loading-block";
 import { FadeIn } from "@/components/fade-in";
 import { PackageCard } from "@/components/package-card";
+import { PageContainer } from "@/components/page-container";
 import { PageHero } from "@/components/page-hero";
 import { useLocale } from "@/components/locale-provider";
 import { useApiData } from "@/hooks/use-api-data";
@@ -22,7 +23,7 @@ export default function PackagesPage() {
         imageAlt="Ha Long Bay in coastal mist"
         compact
       />
-      <section className="relative z-10 mx-auto -mt-8 max-w-6xl px-4 pb-16 sm:-mt-10 sm:px-6 sm:pb-20">
+      <PageContainer as="section" pull>
         {state.status === "loading" ? <LoadingBlock /> : null}
         {state.status === "error" ? <ErrorBlock onRetry={state.reload} /> : null}
         {state.status === "success" && state.data.length === 0 ? (
@@ -53,7 +54,7 @@ export default function PackagesPage() {
             {tx(copy.navBooking)} →
           </Link>
         </FadeIn>
-      </section>
+      </PageContainer>
     </>
   );
 }

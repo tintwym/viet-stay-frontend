@@ -2,6 +2,7 @@
 
 import Image from "next/image";
 import { FadeIn } from "@/components/fade-in";
+import { avPageClass } from "@/components/page-container";
 import { cn } from "@/lib/utils";
 
 export function PageHero({
@@ -38,10 +39,11 @@ export function PageHero({
       <div className="av-hero-scrim-edge absolute inset-0" />
       <div
         className={cn(
-          "relative mx-auto flex max-w-6xl flex-col justify-end px-4 pt-32 md:px-6 md:pt-36 xl:max-w-7xl",
+          avPageClass,
+          "relative flex flex-col justify-end pt-36 md:pt-40",
           compact
-            ? "min-h-[34vh] pb-10 md:min-h-[42vh] md:pb-12 xl:min-h-[40vh]"
-            : "min-h-[42vh] pb-12 md:min-h-[50vh] md:pb-16 xl:min-h-[48vh]",
+            ? "min-h-[34vh] pb-12 md:min-h-[42vh] md:pb-14 xl:min-h-[40vh]"
+            : "min-h-[42vh] pb-14 md:min-h-[50vh] md:pb-16 xl:min-h-[48vh]",
         )}
       >
         <FadeIn>

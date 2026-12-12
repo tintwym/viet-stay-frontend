@@ -5,8 +5,10 @@ import { useParams } from "next/navigation";
 import { ErrorBlock, LoadingBlock, NotFoundBlock } from "@/components/loading-block";
 import { HomestayDetail } from "@/components/homestay-detail";
 import { useLocale } from "@/components/locale-provider";
+import { avPageClass } from "@/components/page-container";
 import { useApiData } from "@/hooks/use-api-data";
 import { fetchHomestay } from "@/lib/api";
+import { cn } from "@/lib/utils";
 
 export function HomestayDetailBody() {
   const { copy, tx } = useLocale();
@@ -24,7 +26,7 @@ export function HomestayDetailBody() {
 
   if (state.status === "error" && state.notFound) {
     return (
-      <div className="px-4 pt-28 pb-16">
+      <div className={cn(avPageClass, "pt-28 pb-16")}>
         <NotFoundBlock
           backHref="/homestays"
           backLabel={tx(copy.backToHomestays)}
@@ -35,14 +37,16 @@ export function HomestayDetailBody() {
 
   if (state.status === "error") {
     return (
-      <div className="mx-auto max-w-lg px-4 pt-28 pb-16 text-center">
-        <ErrorBlock onRetry={state.reload} />
-        <Link
-          href="/homestays"
-          className="mt-4 inline-block text-sm font-medium text-[var(--jade)]"
-        >
-          ← {tx(copy.backToHomestays)}
-        </Link>
+      <div className={cn(avPageClass, "pt-28 pb-16 text-center")}>
+        <div className="mx-auto max-w-lg">
+          <ErrorBlock onRetry={state.reload} />
+          <Link
+            href="/homestays"
+            className="mt-4 inline-block text-sm font-medium text-[var(--jade)]"
+          >
+            ← {tx(copy.backToHomestays)}
+          </Link>
+        </div>
       </div>
     );
   }

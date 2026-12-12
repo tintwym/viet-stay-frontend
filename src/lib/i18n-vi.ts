@@ -29,6 +29,7 @@ export const uiVi: Record<string, string> = {
   heroCtaTours: "Xem tour",
   heroCtaHomestays: "Tìm chỗ ở Đà Nẵng",
   heroCtaPlan: "Lên kế hoạch với AI",
+  heroCtaPackages: "Gói combo",
   featuredTours: "Tour nổi bật",
   featuredHomestays: "Chỗ ở tại Đà Nẵng",
   viewAll: "Xem tất cả",

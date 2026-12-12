@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { PageContainer } from "@/components/page-container";
 import { SavedList } from "@/components/saved-list";
 
 export const metadata: Metadata = {
@@ -9,8 +10,8 @@ export const metadata: Metadata = {
 
 export default function SavedPage() {
   return (
-    <section className="mx-auto max-w-6xl px-4 pt-24 pb-16 sm:pt-28 md:px-6 md:pb-20 xl:max-w-7xl">
+    <PageContainer as="section" padTop>
       <SavedList />
-    </section>
+    </PageContainer>
   );
 }

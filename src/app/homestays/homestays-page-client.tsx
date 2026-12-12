@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { ErrorBlock, LoadingBlock } from "@/components/loading-block";
+import { PageContainer } from "@/components/page-container";
 import { PageHero } from "@/components/page-hero";
 import { StaySearch } from "@/components/stay-search";
 import { useLocale } from "@/components/locale-provider";
@@ -43,7 +44,7 @@ export function HomestaysPageClient({
         imageAlt="Sunlit beach shoreline near Da Nang"
         compact
       />
-      <section className="relative z-10 mx-auto -mt-6 max-w-6xl px-4 pb-16 md:-mt-10 md:px-6 md:pb-20 xl:max-w-7xl xl:-mt-12">
+      <PageContainer as="section" pull>
         {error ? (
           <ErrorBlock
             onRetry={() => {
@@ -57,7 +58,7 @@ export function HomestaysPageClient({
         ) : null}
         {!error && stays === null ? <LoadingBlock /> : null}
         {!error && stays ? <StaySearch initialStays={stays} /> : null}
-      </section>
+      </PageContainer>
     </>
   );
 }

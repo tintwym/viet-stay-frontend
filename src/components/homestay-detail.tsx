@@ -15,6 +15,7 @@ import { WhatsAppCta } from "@/components/whatsapp-cta";
 import { useFormatPrice } from "@/components/currency-provider";
 import { StayPriceBreakdown } from "@/components/stay-price-breakdown";
 import { StayReviews } from "@/components/stay-reviews";
+import { avPageClass } from "@/components/page-container";
 import { useApiData } from "@/hooks/use-api-data";
 import { fetchHomestayAvailability, fetchHomestayReviews } from "@/lib/api";
 import { formatDateRange, isISODate, nightsBetween, rangesOverlap } from "@/lib/dates";
@@ -93,7 +94,7 @@ export function HomestayDetail({ stay }: { stay: Homestay }) {
 
   return (
     <>
-      <section className="mx-auto max-w-6xl px-4 pt-24 sm:px-6 sm:pt-28">
+      <section className={cn(avPageClass, "pt-24 sm:pt-28")}>
         <Link
           href="/homestays"
           className="text-sm text-[var(--ink-soft)] hover:text-[var(--jade-deep)]"
@@ -216,7 +217,8 @@ export function HomestayDetail({ stay }: { stay: Homestay }) {
       </section>
 
       <div className="border-y border-[var(--jade)]/10 bg-[linear-gradient(90deg,color-mix(in_oklab,var(--mist)_92%,white),color-mix(in_oklab,var(--lagoon)_8%,var(--mist)))]">
-        <div className="mx-auto max-w-3xl px-4 py-8 sm:px-6">
+        <div className={cn(avPageClass, "py-8")}>
+          <div className="max-w-3xl">
           <FadeIn>
             <p className="text-xs font-semibold tracking-[0.14em] text-[var(--lantern)] uppercase">
               {tx(copy.hostVoice)}
@@ -225,10 +227,11 @@ export function HomestayDetail({ stay }: { stay: Homestay }) {
               {tx(stay.hostNotes)}
             </blockquote>
           </FadeIn>
+          </div>
         </div>
       </div>
 
-      <section className="mx-auto max-w-6xl px-4 py-12 md:px-6 md:py-16">
+      <section className={cn(avPageClass, "py-12 md:py-16")}>
         {/* Tablet: stacked inquire card · Desktop: side sticky */}
         <div className="grid gap-10 md:gap-12 lg:grid-cols-[1.35fr_0.85fr]">
           <div>
@@ -416,8 +419,8 @@ export function HomestayDetail({ stay }: { stay: Homestay }) {
         className="h-[calc(4.25rem+env(safe-area-inset-bottom))] shrink-0 md:hidden"
         aria-hidden
       />
-      <div className="fixed inset-x-0 bottom-0 z-30 border-t border-[var(--ink-soft)]/15 bg-white px-4 py-3 shadow-[0_-12px_40px_-20px_rgba(18,63,54,0.28)] md:hidden pb-[max(0.75rem,env(safe-area-inset-bottom))]">
-        <div className="mx-auto flex max-w-6xl items-center gap-3">
+      <div className="fixed inset-x-0 bottom-0 z-30 border-t border-[var(--ink-soft)]/15 bg-white py-3 shadow-[0_-12px_40px_-20px_rgba(18,63,54,0.28)] md:hidden pb-[max(0.75rem,env(safe-area-inset-bottom))]">
+        <div className={cn(avPageClass, "flex items-center gap-3")}>
           <div className="min-w-0 flex-1">
             <p className="truncate text-sm font-semibold leading-snug text-[var(--ink)] [overflow-wrap:anywhere]">
               {hasDates && priceEstimate ? (

@@ -19,7 +19,9 @@ import {
   Sparkles,
 } from "lucide-react";
 import { useLocale } from "@/components/locale-provider";
+import { avPageClass } from "@/components/page-container";
 import { CONTACT } from "@/lib/contact";
+import { cn } from "@/lib/utils";
 
 const EXPLORE_LINKS: {
   href: string;
@@ -52,7 +54,7 @@ export function SiteFooter() {
   return (
     <footer className="mt-auto border-t border-[var(--jade)]/10 bg-[var(--jade-deep)] text-white">
       <div className="h-px bg-[linear-gradient(90deg,var(--lantern),color-mix(in_oklab,var(--lagoon)_35%,transparent)_42%,transparent_78%)]" />
-      <div className="mx-auto grid max-w-6xl items-start gap-8 px-4 py-7 md:grid-cols-[minmax(0,1.1fr)_minmax(0,0.9fr)_minmax(0,1.15fr)] md:gap-8 md:px-6 md:py-8 xl:max-w-7xl">
+      <div className={cn(avPageClass, "grid items-start gap-8 py-7 md:grid-cols-[minmax(0,1.1fr)_minmax(0,0.9fr)_minmax(0,1.15fr)] md:gap-8 md:py-8")}>
         <div className="max-w-sm">
           <p className="font-[family-name:var(--font-display),family-name:var(--font-myanmar)] text-xl leading-none">
             {copy.brandMark}
@@ -147,7 +149,7 @@ export function SiteFooter() {
       </div>
 
       <div className="border-t border-white/10">
-        <div className="mx-auto flex max-w-6xl flex-col gap-2 px-4 py-3 text-xs text-white/70 md:flex-row md:items-center md:justify-between md:px-6 xl:max-w-7xl">
+        <div className={cn(avPageClass, "flex flex-col gap-2 py-3 text-xs text-white/70 md:flex-row md:items-center md:justify-between")}>
           <p>
             © 2026 {copy.brandMark}. {tx(copy.footerRights)}
           </p>

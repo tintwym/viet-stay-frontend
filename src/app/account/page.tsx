@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useAuthModal } from "@/components/auth-modal";
 import { FadeIn } from "@/components/fade-in";
 import { LoadingBlock } from "@/components/loading-block";
+import { PageContainer } from "@/components/page-container";
 import { PageHero } from "@/components/page-hero";
 import { useLocale } from "@/components/locale-provider";
 import { Button } from "@/components/ui/button";
@@ -96,9 +97,11 @@ export default function AccountPage() {
 
   if (loading) {
     return (
-      <section className="mx-auto max-w-3xl px-4 pt-28 pb-20 sm:px-6">
-        <LoadingBlock />
-      </section>
+      <PageContainer as="section" padTop>
+        <div className="max-w-3xl">
+          <LoadingBlock />
+        </div>
+      </PageContainer>
     );
   }
 
@@ -112,22 +115,24 @@ export default function AccountPage() {
           imageAlt="Hoi An lantern street"
           compact
         />
-        <section className="relative z-10 mx-auto -mt-8 max-w-lg px-4 pb-20 sm:px-6">
-          <FadeIn>
-            <div className="av-marketing-surface p-6 text-center sm:p-8">
-              <p className="text-sm text-[var(--ink-soft)]">{tx(copy.authSupport)}</p>
-              <Button
-                type="button"
-                variant="marketing"
-                size="pill"
-                className="mt-5"
-                onClick={() => openAuth("login")}
-              >
-                {tx(copy.navSignIn)}
-              </Button>
-            </div>
-          </FadeIn>
-        </section>
+        <PageContainer as="section" pull>
+          <div className="max-w-lg">
+            <FadeIn>
+              <div className="av-marketing-surface p-6 text-center sm:p-8">
+                <p className="text-sm text-[var(--ink-soft)]">{tx(copy.authSupport)}</p>
+                <Button
+                  type="button"
+                  variant="marketing"
+                  size="pill"
+                  className="mt-5"
+                  onClick={() => openAuth("login")}
+                >
+                  {tx(copy.navSignIn)}
+                </Button>
+              </div>
+            </FadeIn>
+          </div>
+        </PageContainer>
       </>
     );
   }
@@ -172,7 +177,8 @@ export default function AccountPage() {
         imageAlt="Hoi An lantern street"
         compact
       />
-      <section className="relative z-10 mx-auto -mt-8 max-w-3xl space-y-6 px-4 pb-20 sm:px-6">
+      <PageContainer as="section" pull className="space-y-6">
+        <div className="max-w-3xl space-y-6">
         <FadeIn>
           <div className="av-marketing-surface p-6 sm:p-8">
             <div className="flex flex-wrap items-center justify-between gap-2">
@@ -377,7 +383,8 @@ export default function AccountPage() {
             </Button>
           </div>
         </FadeIn>
-      </section>
+        </div>
+      </PageContainer>
     </>
   );
 }

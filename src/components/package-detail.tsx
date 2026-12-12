@@ -7,9 +7,11 @@ import { useDarkHeroHeader } from "@/components/header-surface";
 import { useFormatPrice } from "@/components/currency-provider";
 import { useLocale } from "@/components/locale-provider";
 import { MobileStickyCta } from "@/components/mobile-sticky-cta";
+import { avPageClass } from "@/components/page-container";
 import { SaveButton } from "@/components/save-button";
 import { WhatsAppCta } from "@/components/whatsapp-cta";
 import type { TravelPackage } from "@/lib/types";
+import { cn } from "@/lib/utils";
 
 export function PackageDetail({
   pkg,
@@ -41,7 +43,7 @@ export function PackageDetail({
         />
         <div className="av-hero-scrim absolute inset-0" />
         <div className="av-hero-scrim-edge absolute inset-0" />
-        <div className="animate-mist-reveal relative mx-auto flex min-h-[50vh] max-w-6xl flex-col justify-end px-4 pb-12 pt-28 sm:min-h-[56vh] sm:px-6 sm:pb-14 xl:max-w-7xl">
+        <div className={cn(avPageClass, "animate-mist-reveal relative flex min-h-[50vh] flex-col justify-end pb-12 pt-28 sm:min-h-[56vh] sm:pb-14")}>
           <Link
             href="/packages"
             className="av-photo-card-muted mb-4 w-fit text-sm hover:text-white"
@@ -64,7 +66,8 @@ export function PackageDetail({
       </section>
 
       <div className="border-y border-[var(--jade)]/12 bg-[linear-gradient(90deg,color-mix(in_oklab,var(--mist)_88%,white),color-mix(in_oklab,var(--lagoon)_12%,var(--mist)))]">
-        <div className="mx-auto max-w-3xl px-4 py-8 sm:px-6">
+        <div className={cn(avPageClass, "py-8")}>
+          <div className="max-w-3xl">
           <FadeIn>
             <p className="text-xs font-semibold tracking-[0.14em] text-[var(--lantern)] uppercase">
               {tx(copy.editorialAtmosphere)}
@@ -73,10 +76,11 @@ export function PackageDetail({
               {tx(pkg.pullQuote)}
             </blockquote>
           </FadeIn>
+          </div>
         </div>
       </div>
 
-      <section className="mx-auto max-w-6xl px-4 py-12 sm:px-6 sm:py-16">
+      <section className={cn(avPageClass, "py-12 sm:py-16")}>
         <div className="grid gap-12 lg:grid-cols-[1.4fr_0.8fr]">
           <div>
             <FadeIn>
