@@ -6,7 +6,11 @@ import type {
   DepositPublicConfig,
   GuestBooking,
   GuestProfile,
+  GuestPromoClaim,
+  GuestTraveler,
   PointLedgerEntry,
+  PriceAlert,
+  PublicSavedShare,
   Redemption,
   Review,
   BookingTarget,
@@ -269,6 +273,83 @@ export function shareMyBooking(id: string) {
   return request<ShareLink>(`/api/me/bookings/${encodeURIComponent(id)}/share`, {
     method: "POST",
     body: "{}",
+  });
+}
+
+export function cancelMyBooking(id: string) {
+  return request<GuestBooking>(`/api/me/bookings/${encodeURIComponent(id)}/cancel`, {
+    method: "POST",
+    body: "{}",
+  });
+}
+
+export function fetchMyTravelers() {
+  return request<GuestTraveler[]>("/api/me/travelers");
+}
+
+export function createTraveler(payload: { name: string; email: string; phone?: string }) {
+  return request<GuestTraveler>("/api/me/travelers", {
+    method: "POST",
+    body: JSON.stringify(payload),
+  });
+}
+
+export function updateTraveler(
+  id: string,
+  payload: { name: string; email: string; phone?: string },
+) {
+  return request<GuestTraveler>(`/api/me/travelers/${encodeURIComponent(id)}`, {
+    method: "PATCH",
+    body: JSON.stringify(payload),
+  });
+}
+
+export function deleteTraveler(id: string) {
+  return request<{ ok: true }>(`/api/me/travelers/${encodeURIComponent(id)}`, {
+    method: "DELETE",
+  });
+}
+
+export function fetchMyPromos() {
+  return request<GuestPromoClaim[]>("/api/me/promos");
+}
+
+export function claimPromo(code: string) {
+  return request<GuestPromoClaim>("/api/me/promos", {
+    method: "POST",
+    body: JSON.stringify({ code }),
+  });
+}
+
+export function shareMySaved() {
+  return request<ShareLink>("/api/me/saved/share", {
+    method: "POST",
+    body: "{}",
+  });
+}
+
+export function fetchPublicSavedShare(token: string) {
+  return request<PublicSavedShare>(`/api/share/saved/${encodeURIComponent(token)}`);
+}
+
+export function fetchMyPriceAlerts() {
+  return request<PriceAlert[]>("/api/me/price-alerts");
+}
+
+export function createPriceAlert(payload: {
+  kind: string;
+  slug: string;
+  email?: string;
+}) {
+  return request<PriceAlert>("/api/me/price-alerts", {
+    method: "POST",
+    body: JSON.stringify(payload),
+  });
+}
+
+export function deletePriceAlert(id: string) {
+  return request<{ ok: true }>(`/api/me/price-alerts/${encodeURIComponent(id)}`, {
+    method: "DELETE",
   });
 }
 

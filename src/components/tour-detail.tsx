@@ -9,6 +9,7 @@ import { useFormatPrice } from "@/components/currency-provider";
 import { useLocale } from "@/components/locale-provider";
 import { MobileStickyCta } from "@/components/mobile-sticky-cta";
 import { avPageClass } from "@/components/page-container";
+import { PriceAlertButton } from "@/components/price-alert-button";
 import { SaveButton } from "@/components/save-button";
 import { TourDeparturesList } from "@/components/tour-departures-list";
 import { WhatsAppCta } from "@/components/whatsapp-cta";
@@ -49,12 +50,15 @@ export function TourDetail({ tour }: { tour: Tour }) {
           <h1 className="av-hero-title mt-2 max-w-3xl font-[family-name:var(--font-display),family-name:var(--font-myanmar)] text-[2rem] leading-[1.28] [overflow-wrap:anywhere] sm:text-5xl sm:leading-[1.1]">
             {tx(tour.title)}
           </h1>
-          <SaveButton
-            itemKey={`tour:${tour.slug}`}
-            label={tx(tour.title)}
-            variant="inline"
-            className="mt-4 border-white/30 bg-white/15 text-white backdrop-blur hover:bg-white/25"
-          />
+          <div className="mt-4 flex flex-wrap items-center gap-2">
+            <SaveButton
+              itemKey={`tour:${tour.slug}`}
+              label={tx(tour.title)}
+              variant="inline"
+              className="border-white/30 bg-white/15 text-white backdrop-blur hover:bg-white/25"
+            />
+            <PriceAlertButton kind="tour" slug={tour.slug} />
+          </div>
         </div>
       </section>
 

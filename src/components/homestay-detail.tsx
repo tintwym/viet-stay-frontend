@@ -9,6 +9,7 @@ import { AvailabilityCalendar } from "@/components/availability-calendar";
 import { FadeIn } from "@/components/fade-in";
 import { useLocale } from "@/components/locale-provider";
 import { PhotoGalleryDialog } from "@/components/photo-gallery-dialog";
+import { PriceAlertButton } from "@/components/price-alert-button";
 import { SaveButton } from "@/components/save-button";
 import { InquiryTrust } from "@/components/inquiry-trust";
 import { WhatsAppCta } from "@/components/whatsapp-cta";
@@ -121,11 +122,14 @@ export function HomestayDetail({ stay }: { stay: Homestay }) {
               {propertyTypeLabel(stay.propertyType, locale)}
             </p>
           </div>
-          <SaveButton
-            itemKey={`homestay:${stay.slug}`}
-            label={tx(stay.title)}
-            variant="inline"
-          />
+          <div className="flex flex-wrap items-center gap-2">
+            <SaveButton
+              itemKey={`homestay:${stay.slug}`}
+              label={tx(stay.title)}
+              variant="inline"
+            />
+            <PriceAlertButton kind="homestay" slug={stay.slug} />
+          </div>
         </div>
 
         {/* Mobile: hero + strip · Tablet+: masonry gallery */}

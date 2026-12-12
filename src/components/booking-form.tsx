@@ -28,6 +28,7 @@ import {
   fetchHomestay,
   fetchHomestayAvailability,
   fetchMyRedemptions,
+  fetchMyTravelers,
   submitBooking,
 } from "@/lib/api";
 import { estimateStayPrice } from "@/lib/stay-pricing";
@@ -94,6 +95,10 @@ export function BookingForm() {
   const [targets, setTargets] = useState<BookingTarget[]>([]);
   const [redemptions, setRedemptions] = useState<Redemption[]>([]);
   const [redemptionId, setRedemptionId] = useState("");
+  const [promoCode, setPromoCode] = useState("");
+  const [travelers, setTravelers] = useState<
+    { id: string; name: string; email: string; phone: string | null }[]
+  >([]);
   const [phoneCode, setPhoneCode] = useState("+84");
   const [form, setForm] = useState<FormState>(() => {
     const paramIn = searchParams.get("checkIn");
@@ -152,6 +157,7 @@ export function BookingForm() {
     if (!user) {
       setRedemptions([]);
       setRedemptionId("");
+      setTravelers([]);
       return;
     }
     setForm((prev) => ({
@@ -164,6 +170,9 @@ export function BookingForm() {
         setRedemptions(items.filter((item) => item.status === "approved" || item.status === "pending")),
       )
       .catch(() => setRedemptions([]));
+    fetchMyTravelers()
+      .then(setTravelers)
+      .catch(() => setTravelers([]));
   }, [user]);
 
   const options = useMemo(() => {
@@ -296,6 +305,7 @@ export function BookingForm() {
           message: form.message.trim() || undefined,
           website: website || undefined,
           redemptionId: redemptionId || undefined,
+          promoCode: promoCode.trim() || undefined,
         });
         setStatus("success");
         window.scrollTo({ top: 0, behavior: "smooth" });
@@ -566,6 +576,44 @@ export function BookingForm() {
         <legend className="px-1 text-xs font-semibold tracking-[0.14em] text-[var(--lantern)] uppercase">
           {tx(copy.formSectionContact)}
         </legend>
+        {travelers.length > 0 ? (
+          <div className="mb-3 flex flex-col gap-1.5">
+            <Label htmlFor="saved-traveler">{tx(copy.accountTravelersTitle)}</Label>
+            <Select
+              items={[
+                { value: "none", label: "—" },
+                ...travelers.map((person) => ({
+                  value: person.id,
+                  label: `${person.name} · ${person.email}`,
+                })),
+              ]}
+              value="none"
+              onValueChange={(value) => {
+                if (!value || value === "none") return;
+                const person = travelers.find((item) => item.id === value);
+                if (!person) return;
+                setForm((prev) => ({
+                  ...prev,
+                  name: person.name,
+                  email: person.email,
+                  phone: person.phone?.replace(/^\+\d+\s*/, "") ?? prev.phone,
+                }));
+              }}
+            >
+              <SelectTrigger id="saved-traveler" className={fieldClass}>
+                <SelectValue />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="none">—</SelectItem>
+                {travelers.map((person) => (
+                  <SelectItem key={person.id} value={person.id}>
+                    {person.name} · {person.email}
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+          </div>
+        ) : null}
         <div className="grid gap-4 md:grid-cols-2">
           <div className="flex flex-col gap-1.5">
             <Label htmlFor="name">{tx(copy.formName)}</Label>
@@ -674,6 +722,17 @@ export function BookingForm() {
               {tx(copy.navAccount)}
             </Link>
           </p>
+          <div className="mt-3 flex flex-col gap-1.5">
+            <Label htmlFor="promo-code">{tx(copy.formPromoCode)}</Label>
+            <Input
+              id="promo-code"
+              value={promoCode}
+              onChange={(e) => setPromoCode(e.target.value)}
+              className={fieldClass}
+              autoComplete="off"
+            />
+            <p className="text-xs text-[var(--ink-soft)]">{tx(copy.formPromoCodeHint)}</p>
+          </div>
         </div>
       ) : (
         <p className="rounded-xl border border-[var(--jade)]/15 bg-white/70 px-3 py-2.5 text-sm leading-relaxed text-[var(--ink-soft)]">

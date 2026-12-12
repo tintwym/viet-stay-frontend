@@ -173,6 +173,41 @@ export type BookingPayload = {
   message?: string;
   website?: string;
   redemptionId?: string;
+  promoCode?: string;
+};
+
+export type GuestTraveler = {
+  id: string;
+  userId: string;
+  name: string;
+  email: string;
+  phone: string | null;
+  createdAt: string;
+};
+
+export type GuestPromoClaim = {
+  id: string;
+  userId: string;
+  promoId: string;
+  code: string;
+  discountUsd: number;
+  claimedAt: string;
+};
+
+export type PriceAlert = {
+  id: string;
+  userId: string;
+  kind: "homestay" | "tour" | "package" | string;
+  slug: string;
+  email: string;
+  createdAt: string;
+  active: boolean;
+};
+
+export type PublicSavedShare = {
+  ownerFirstName: string;
+  items: { kind: string; slug: string }[];
+  createdAt: string;
 };
 
 export type GuestProfile = {

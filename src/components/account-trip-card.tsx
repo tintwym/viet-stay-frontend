@@ -7,21 +7,26 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import {
+  cancelMyBooking,
   shareMyBooking,
   startMyBookingDepositCheckout,
   submitBookingReview,
 } from "@/lib/api";
 import { bookingHrefFromQuote } from "@/lib/booking-query";
+import {
+  downloadTripReceipt,
+  downloadVisaSupportLetter,
+} from "@/lib/trip-documents";
 import type { GuestBooking } from "@/lib/types";
 import { whatsappHref } from "@/lib/whatsapp";
 
 type Props = {
   item: GuestBooking;
   title: string;
-  onReviewSubmitted?: () => void;
+  onChanged?: () => void;
 };
 
-export function AccountTripCard({ item, title, onReviewSubmitted }: Props) {
+export function AccountTripCard({ item, title, onChanged }: Props) {
   const { copy, tx, locale } = useLocale();
   const status = (item.status ?? "new").toLowerCase();
   const [rating, setRating] = useState(5);
@@ -32,6 +37,7 @@ export function AccountTripCard({ item, title, onReviewSubmitted }: Props) {
   const [shareNote, setShareNote] = useState<string | null>(null);
   const [depositError, setDepositError] = useState<string | null>(null);
   const [depositPending, startDeposit] = useTransition();
+  const [cancelPending, startCancel] = useTransition();
 
   const statusLabel = useMemo(() => {
     const map = {
@@ -39,6 +45,7 @@ export function AccountTripCard({ item, title, onReviewSubmitted }: Props) {
       replied: copy.accountStatusReplied,
       confirmed: copy.accountStatusConfirmed,
       closed: copy.accountStatusClosed,
+      canceled: copy.accountStatusCanceled,
     } as const;
     const key = status as keyof typeof map;
     return tx(map[key] ?? map.new);
@@ -48,8 +55,13 @@ export function AccountTripCard({ item, title, onReviewSubmitted }: Props) {
     if (status === "new") return tx(copy.accountTripStepNew);
     if (status === "replied") return tx(copy.accountTripStepReplied);
     if (status === "confirmed") return tx(copy.accountTripStepConfirmed);
+    if (status === "canceled") return tx(copy.accountTripStepCanceled);
     return tx(copy.accountTripStepClosed);
   }, [copy, status, tx]);
+
+  const canCancel = status === "new" || status === "replied";
+  const canDownloadDocs =
+    status === "confirmed" || status === "replied" || Boolean(item.confirmationNumber);
 
   const showHostNotes =
     item.hostItineraryNotes &&
@@ -81,7 +93,7 @@ export function AccountTripCard({ item, title, onReviewSubmitted }: Props) {
           country: country.trim() || undefined,
         });
         setReviewText("");
-        onReviewSubmitted?.();
+        onChanged?.();
       } catch (err) {
         setReviewError(err instanceof Error ? err.message : tx(copy.accountReviewFailed));
       }
@@ -214,6 +226,49 @@ export function AccountTripCard({ item, title, onReviewSubmitted }: Props) {
         >
           {tx(copy.whatsappCta)}
         </a>
+        {canDownloadDocs ? (
+          <>
+            <Button
+              type="button"
+              variant="outline"
+              size="pill"
+              onClick={() => downloadTripReceipt(item, title)}
+            >
+              {tx(copy.accountDownloadReceipt)}
+            </Button>
+            <Button
+              type="button"
+              variant="outline"
+              size="pill"
+              onClick={() => downloadVisaSupportLetter(item, title)}
+            >
+              {tx(copy.accountDownloadVisaLetter)}
+            </Button>
+          </>
+        ) : null}
+        {canCancel ? (
+          <Button
+            type="button"
+            variant="outline"
+            size="pill"
+            disabled={cancelPending}
+            onClick={() => {
+              if (!window.confirm(tx(copy.accountCancelTripConfirm))) return;
+              startCancel(async () => {
+                try {
+                  await cancelMyBooking(item.id);
+                  onChanged?.();
+                } catch (err) {
+                  setDepositError(
+                    err instanceof Error ? err.message : tx(copy.accountCancelTripFailed),
+                  );
+                }
+              });
+            }}
+          >
+            {tx(copy.accountCancelTrip)}
+          </Button>
+        ) : null}
       </div>
       {item.guestShareToken || item.depositRequested ? (
         <p className="mt-2 text-xs text-[var(--ink-soft)]">{tx(copy.accountQuoteLinkSafety)}</p>

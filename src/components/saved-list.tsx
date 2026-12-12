@@ -1,17 +1,21 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useMemo } from "react";
+import { useEffect, useMemo, useState, useTransition } from "react";
 import { Heart } from "lucide-react";
+import { useAuthModal } from "@/components/auth-modal";
 import { FadeIn } from "@/components/fade-in";
 import { HomestayCard } from "@/components/homestay-card";
 import { ErrorBlock, LoadingBlock } from "@/components/loading-block";
 import { useLocale } from "@/components/locale-provider";
 import { PackageCard } from "@/components/package-card";
 import { TourCard } from "@/components/tour-card";
+import { Button } from "@/components/ui/button";
 import { useApiData } from "@/hooks/use-api-data";
-import { fetchHomestays, fetchPackages, fetchTours } from "@/lib/api";
+import { fetchHomestays, fetchPackages, fetchTours, shareMySaved } from "@/lib/api";
+import { useGuestSession } from "@/lib/auth";
 import { useSaved, type SavedKey } from "@/lib/saved";
+import { SITE_URL } from "@/lib/site";
 
 function loadCatalog() {
   return Promise.all([fetchHomestays(), fetchTours(), fetchPackages()]);
@@ -20,7 +24,11 @@ function loadCatalog() {
 export function SavedList() {
   const { copy, tx } = useLocale();
   const { saved, prune } = useSaved();
+  const { user } = useGuestSession();
+  const { openAuth } = useAuthModal();
   const catalog = useApiData(loadCatalog, []);
+  const [shareNote, setShareNote] = useState<string | null>(null);
+  const [sharePending, startShare] = useTransition();
 
   const knownKeys = useMemo(() => {
     if (catalog.status !== "success") return null;
@@ -37,11 +45,44 @@ export function SavedList() {
   }, [knownKeys, prune]);
 
   const header = (
-    <div>
-      <h1 className="font-[family-name:var(--font-display),family-name:var(--font-myanmar)] text-4xl text-[var(--ink)] sm:text-5xl">
-        {tx(copy.savedTitle)}
-      </h1>
-      <p className="mt-2 text-sm text-[var(--ink-soft)]">{tx(copy.savedSupport)}</p>
+    <div className="flex flex-wrap items-end justify-between gap-4">
+      <div>
+        <h1 className="font-[family-name:var(--font-display),family-name:var(--font-myanmar)] text-4xl text-[var(--ink)] sm:text-5xl">
+          {tx(copy.savedTitle)}
+        </h1>
+        <p className="mt-2 text-sm text-[var(--ink-soft)]">{tx(copy.savedSupport)}</p>
+        {shareNote ? (
+          <p className="mt-2 text-sm text-[var(--jade)]" role="status">
+            {shareNote}
+          </p>
+        ) : null}
+      </div>
+      {saved.length > 0 ? (
+        <Button
+          type="button"
+          variant="outline"
+          size="pill"
+          disabled={sharePending}
+          onClick={() => {
+            if (!user) {
+              openAuth("login");
+              return;
+            }
+            startShare(async () => {
+              try {
+                const link = await shareMySaved();
+                const url = `${SITE_URL}${link.path}`;
+                await navigator.clipboard.writeText(url);
+                setShareNote(tx(copy.savedShareCopied));
+              } catch {
+                setShareNote(tx(copy.savedShareFailed));
+              }
+            });
+          }}
+        >
+          {tx(copy.savedShareCta)}
+        </Button>
+      ) : null}
     </div>
   );
 

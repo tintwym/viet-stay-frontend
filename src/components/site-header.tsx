@@ -4,6 +4,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
 import { Heart, UserRound } from "lucide-react";
+import { AccountMenu } from "@/components/account-menu";
 import { useAuthModal } from "@/components/auth-modal";
 import { BrandMark } from "@/components/brand-mark";
 import { useHeaderSurface } from "@/components/header-surface";
@@ -53,7 +54,8 @@ export function SiteHeader() {
     pathname === "/terms" ||
     pathname === "/privacy" ||
     pathname === "/account" ||
-    pathname.startsWith("/share/");
+    pathname.startsWith("/share/") ||
+    pathname.startsWith("/share/saved/");
   const solid = scrolled || !hasDarkHero;
 
   function isActive(href: string) {
@@ -155,22 +157,7 @@ export function SiteHeader() {
           <div className="hidden items-center gap-0.5 md:flex">
             {renderSavedLink()}
             {user ? (
-              <Link
-                href="/account"
-                aria-label={tx(copy.navAccount)}
-                className={cn(
-                  "flex size-9 items-center justify-center rounded-full transition-colors",
-                  solid
-                    ? isActive("/account")
-                      ? "bg-[var(--jade)]/15 text-[var(--jade-deep)]"
-                      : "text-[var(--ink-soft)] hover:bg-[var(--jade)]/10 hover:text-[var(--jade-deep)]"
-                    : isActive("/account")
-                      ? "bg-white/20 text-white"
-                      : "text-white/85 hover:bg-white/10 hover:text-white",
-                )}
-              >
-                <UserRound className="size-[1.05rem]" aria-hidden />
-              </Link>
+              <AccountMenu solid={solid} active={isActive("/account")} />
             ) : (
               <button
                 type="button"
@@ -199,16 +186,7 @@ export function SiteHeader() {
           <div className="flex items-center gap-1 md:hidden">
             {renderSavedLink()}
             {user ? (
-              <Link
-                href="/account"
-                aria-label={tx(copy.navAccount)}
-                className={cn(
-                  "flex size-8 items-center justify-center rounded-full",
-                  solid ? "text-[var(--jade-deep)]" : "text-white",
-                )}
-              >
-                <UserRound className="size-4" aria-hidden />
-              </Link>
+              <AccountMenu solid={solid} active={isActive("/account")} compact />
             ) : (
               <button
                 type="button"

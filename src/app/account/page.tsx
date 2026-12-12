@@ -1,6 +1,6 @@
 "use client";
 
-import { FormEvent, useEffect, useMemo, useState, useTransition } from "react";
+import { FormEvent, useEffect, useState, useTransition } from "react";
 import Link from "next/link";
 import { useAuthModal } from "@/components/auth-modal";
 import { FadeIn } from "@/components/fade-in";
@@ -26,15 +26,32 @@ import {
 } from "@/lib/api";
 import { SITE_URL } from "@/lib/site";
 import { useSaved } from "@/lib/saved";
+import { AccountExtras } from "@/components/account-extras";
 import { AccountTripCard } from "@/components/account-trip-card";
 import type { GuestBooking, PointLedgerEntry, Redemption, TripPlan } from "@/lib/types";
 
+type TripFilter = "all" | "upcoming" | "past" | "canceled";
+
+function todayIso() {
+  return new Date().toISOString().slice(0, 10);
+}
+
+function tripBucket(booking: GuestBooking): Exclude<TripFilter, "all"> {
+  const status = (booking.status ?? "new").toLowerCase();
+  if (status === "canceled") return "canceled";
+  if (status === "closed") return "past";
+  const out = booking.checkOut?.slice(0, 10);
+  if (out && out < todayIso()) return "past";
+  return "upcoming";
+}
+
 export default function AccountPage() {
   const { copy, tx } = useLocale();
-  const { user, loading, logout, refresh } = useGuestSession();
+  const { user, loading, refresh } = useGuestSession();
   const { openAuth } = useAuthModal();
   const { saved } = useSaved();
   const [bookings, setBookings] = useState<GuestBooking[]>([]);
+  const [tripFilter, setTripFilter] = useState<TripFilter>("upcoming");
   const [plans, setPlans] = useState<TripPlan[]>([]);
   const [labels, setLabels] = useState<Record<string, string>>({});
   const [shareNote, setShareNote] = useState<string | null>(null);
@@ -98,7 +115,7 @@ export default function AccountPage() {
   if (loading) {
     return (
       <PageContainer as="section" padTop>
-        <div className="max-w-3xl">
+        <div className="mx-auto max-w-3xl">
           <LoadingBlock />
         </div>
       </PageContainer>
@@ -116,7 +133,7 @@ export default function AccountPage() {
           compact
         />
         <PageContainer as="section" pull>
-          <div className="max-w-lg">
+          <div className="mx-auto max-w-lg">
             <FadeIn>
               <div className="av-marketing-surface p-6 text-center sm:p-8">
                 <p className="text-sm text-[var(--ink-soft)]">{tx(copy.authSupport)}</p>
@@ -178,7 +195,7 @@ export default function AccountPage() {
         compact
       />
       <PageContainer as="section" pull className="space-y-6">
-        <div className="max-w-3xl space-y-6">
+        <div className="mx-auto max-w-3xl space-y-6">
         <FadeIn>
           <div className="av-marketing-surface p-6 sm:p-8">
             <div className="flex flex-wrap items-center justify-between gap-2">
@@ -276,26 +293,70 @@ export default function AccountPage() {
                 </Link>
               </div>
             ) : (
-              <ul className="mt-4 space-y-3">
-                {bookings.map((item) => {
-                  const title =
-                    (item.selection && labels[item.selection]) ||
-                    item.selection ||
-                    item.interest;
-                  return (
-                    <AccountTripCard
-                      key={item.id}
-                      item={item}
-                      title={title}
-                      onReviewSubmitted={() => {
-                        void fetchMyBookings().then(setBookings);
-                      }}
-                    />
-                  );
-                })}
-              </ul>
+              <>
+                <div
+                  className="mt-4 flex flex-wrap gap-1.5"
+                  role="tablist"
+                  aria-label={tx(copy.accountTripHub)}
+                >
+                  {(
+                    [
+                      ["upcoming", copy.accountTripFilterUpcoming],
+                      ["past", copy.accountTripFilterPast],
+                      ["canceled", copy.accountTripFilterCanceled],
+                      ["all", copy.accountTripFilterAll],
+                    ] as const
+                  ).map(([id, label]) => (
+                    <button
+                      key={id}
+                      type="button"
+                      role="tab"
+                      aria-selected={tripFilter === id}
+                      onClick={() => setTripFilter(id)}
+                      className={
+                        tripFilter === id
+                          ? "rounded-full bg-[var(--jade-deep)] px-3.5 py-1.5 text-xs font-medium text-white"
+                          : "rounded-full bg-[var(--mist)] px-3.5 py-1.5 text-xs font-medium text-[var(--ink-soft)] hover:text-[var(--jade-deep)]"
+                      }
+                    >
+                      {tx(label)}
+                    </button>
+                  ))}
+                </div>
+                <ul className="mt-4 space-y-3">
+                  {bookings
+                    .filter((item) => tripFilter === "all" || tripBucket(item) === tripFilter)
+                    .map((item) => {
+                      const title =
+                        (item.selection && labels[item.selection]) ||
+                        item.selection ||
+                        item.interest;
+                      return (
+                        <AccountTripCard
+                          key={item.id}
+                          item={item}
+                          title={title}
+                          onChanged={() => {
+                            void fetchMyBookings().then(setBookings);
+                          }}
+                        />
+                      );
+                    })}
+                </ul>
+                {bookings.filter(
+                  (item) => tripFilter === "all" || tripBucket(item) === tripFilter,
+                ).length === 0 ? (
+                  <p className="mt-3 text-sm text-[var(--ink-soft)]">
+                    {tx(copy.accountTripFilterEmpty)}
+                  </p>
+                ) : null}
+              </>
             )}
           </div>
+        </FadeIn>
+
+        <FadeIn>
+          <AccountExtras />
         </FadeIn>
 
         <FadeIn>
@@ -378,9 +439,6 @@ export default function AccountPage() {
                 </li>
               ))}
             </ul>
-            <Button variant="outline" className="mt-6" onClick={() => void logout()}>
-              {tx(copy.accountSignOut)}
-            </Button>
           </div>
         </FadeIn>
         </div>
