@@ -124,15 +124,27 @@
       scroll-padding-top: 4.75rem;
     }
   }
+  h1,
+  h2,
+  h3,
+  .font-heading {
+    font-family: var(--font-display), var(--font-myanmar), serif;
+    font-weight: 600;
+    letter-spacing: -0.01em;
+  }
   html[lang="my"] {
     line-height: 1.7;
   }
+  /* Myanmar headlines read clearer in the Myanmar face than Latin serif. */
   html[lang="my"] h1,
   html[lang="my"] h2,
   html[lang="my"] h3,
   html[lang="my"] [class*="font-display"] {
+    font-family: var(--font-myanmar), var(--font-display), sans-serif;
+    font-weight: 600;
     line-height: 1.35;
     overflow-wrap: anywhere;
+    letter-spacing: 0;
   }
   @media (max-width: 767px) {
     html[lang="my"] h1,

@@ -2,15 +2,16 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { BedDouble, Home, Layers, Map, Sparkles } from "lucide-react";
+import { BedDouble, Heart, Home, Map, Sparkles } from "lucide-react";
 import { useLocale } from "@/components/locale-provider";
+import { useSaved } from "@/lib/saved";
 import { cn } from "@/lib/utils";
 
 const TABS = [
   { href: "/", labelKey: "navHome" as const, icon: Home },
   { href: "/tours", labelKey: "navTours" as const, icon: Map },
   { href: "/homestays", labelKey: "navHomestays" as const, icon: BedDouble },
-  { href: "/packages", labelKey: "navPackages" as const, icon: Layers },
+  { href: "/saved", labelKey: "navSaved" as const, icon: Heart },
   { href: "/plan", labelKey: "navPlan" as const, icon: Sparkles },
 ];
 
@@ -32,6 +33,7 @@ function isTabActive(pathname: string, href: string) {
 export function MobileTabBar() {
   const pathname = usePathname();
   const { copy, tx } = useLocale();
+  const { saved } = useSaved();
 
   if (shouldHideTabBar(pathname)) return null;
 
@@ -49,7 +51,6 @@ export function MobileTabBar() {
           {TABS.map((tab) => {
             const active = isTabActive(pathname, tab.href);
             const Icon = tab.icon;
-            const isFeature = tab.href === "/packages" || tab.href === "/plan";
             return (
               <li key={tab.href} className="flex-1">
                 <Link
@@ -57,19 +58,24 @@ export function MobileTabBar() {
                   className={cn(
                     "mx-0.5 flex min-h-14 flex-col items-center justify-center gap-0.5 rounded-xl px-1 pt-1.5 text-[10px] font-medium leading-tight transition-colors",
                     active
-                      ? isFeature
-                        ? "bg-[var(--lantern)]/15 text-[var(--jade-deep)]"
-                        : "bg-[var(--jade)]/10 text-[var(--jade-deep)]"
+                      ? "bg-[var(--jade)]/10 text-[var(--jade-deep)]"
                       : "text-[var(--ink-soft)] hover:bg-[var(--jade)]/5 hover:text-[var(--ink)]",
                   )}
                 >
-                  <Icon
-                    className={cn(
-                      "size-5",
-                      active ? "stroke-[2.25px]" : "stroke-[1.75px]",
-                    )}
-                    aria-hidden
-                  />
+                  <span className="relative">
+                    <Icon
+                      className={cn(
+                        "size-5",
+                        active ? "stroke-[2.25px]" : "stroke-[1.75px]",
+                      )}
+                      aria-hidden
+                    />
+                    {tab.href === "/saved" && saved.length ? (
+                      <span className="absolute -top-1 -right-2 flex h-4 min-w-4 items-center justify-center rounded-full bg-[var(--lantern)] px-1 text-[10px] font-semibold text-white tabular-nums shadow-sm">
+                        {saved.length}
+                      </span>
+                    ) : null}
+                  </span>
                   <span className="max-w-full truncate px-0.5">
                     {tx(copy[tab.labelKey])}
                   </span>

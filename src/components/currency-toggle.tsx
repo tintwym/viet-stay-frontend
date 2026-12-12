@@ -15,13 +15,43 @@ const OPTIONS: { code: DisplayCurrency; labelKey: "currencyUsd" | "currencyVnd" 
 export function CurrencyToggle({
   className,
   tone = "light",
+  compact = false,
 }: {
   className?: string;
   tone?: "light" | "hero";
+  /** Single chip that cycles — for narrow mobile headers. */
+  compact?: boolean;
 }) {
   const { currency, setCurrency } = useCurrency();
   const { copy, tx } = useLocale();
   const hero = tone === "hero";
+  const active = OPTIONS.find((item) => item.code === currency) ?? OPTIONS[0];
+
+  function cycle() {
+    const index = OPTIONS.findIndex((item) => item.code === currency);
+    const next = OPTIONS[(index + 1) % OPTIONS.length];
+    setCurrency(next.code);
+  }
+
+  if (compact) {
+    return (
+      <button
+        type="button"
+        onClick={cycle}
+        aria-label={`${tx(copy.currencyLabel)}: ${tx(copy[active.labelKey])}`}
+        title={tx(copy.currencyLabel)}
+        className={cn(
+          "inline-flex h-8 min-w-[2.75rem] items-center justify-center rounded-full border px-2 text-[11px] font-semibold leading-none backdrop-blur-sm",
+          hero
+            ? "border-white/25 bg-white/15 text-white"
+            : "border-[var(--ink-soft)]/15 bg-white/70 text-[var(--jade-deep)]",
+          className,
+        )}
+      >
+        {tx(copy[active.labelKey])}
+      </button>
+    );
+  }
 
   return (
     <div

@@ -1,6 +1,10 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
-import { Fraunces, Manrope, Noto_Sans_Myanmar } from "next/font/google";
+import {
+  Be_Vietnam_Pro,
+  Cormorant_Garamond,
+  Noto_Sans_Myanmar,
+} from "next/font/google";
 import { BrandSplash } from "@/components/brand-splash";
 import { LocaleRoot } from "@/components/locale-root";
 import { SITE_NAME, SITE_URL } from "@/lib/site";
@@ -9,19 +13,23 @@ import { SiteFooter } from "@/components/site-footer";
 import { SiteHeader } from "@/components/site-header";
 import "./globals.css";
 
-const display = Fraunces({
+/** Headlines — calm hospitality serif that sits with jade/mist, not SaaS. */
+const display = Cormorant_Garamond({
   variable: "--font-display",
-  subsets: ["latin"],
-  axes: ["SOFT", "WONK", "opsz"],
+  subsets: ["latin", "latin-ext", "vietnamese"],
+  weight: ["500", "600", "700"],
   display: "swap",
 });
 
-const body = Manrope({
+/** Body / UI — built for Vietnamese diacritics; clean EN too. */
+const body = Be_Vietnam_Pro({
   variable: "--font-body",
-  subsets: ["latin", "latin-ext"],
+  subsets: ["latin", "latin-ext", "vietnamese"],
+  weight: ["400", "500", "600", "700"],
   display: "swap",
 });
 
+/** Myanmar UI — keep a dedicated Myanmar face; Latin stack falls back above. */
 const myanmar = Noto_Sans_Myanmar({
   variable: "--font-myanmar",
   subsets: ["myanmar"],
