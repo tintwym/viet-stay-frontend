@@ -1,11 +1,14 @@
 "use client";
 
 import { useMemo, useState } from "react";
+import { Dialog } from "@base-ui/react/dialog";
+import { SlidersHorizontal, X } from "lucide-react";
 import { useApiData } from "@/hooks/use-api-data";
 import { fetchUpcomingTourDepartures } from "@/lib/api";
 import { FadeIn } from "@/components/fade-in";
 import { useLocale } from "@/components/locale-provider";
 import { TourCard } from "@/components/tour-card";
+import { Button } from "@/components/ui/button";
 import {
   Select,
   SelectContent,
@@ -80,6 +83,7 @@ export function TourBrowser({ tours }: { tours: Tour[] }) {
   const [baseHub, setBaseHub] = useState<BaseCityFilter>("all");
   const [format, setFormat] = useState<FormatKey>("any");
   const [sort, setSort] = useState<SortKey>("recommended");
+  const [sheetOpen, setSheetOpen] = useState(false);
 
   const regions = useMemo(() => {
     const seen = new Map<string, Tour["region"]>();
@@ -103,80 +107,183 @@ export function TourBrowser({ tours }: { tours: Tour[] }) {
   }, [tours, region, baseHub, format, sort]);
 
   const filtered = region !== "" || baseHub !== "all" || format !== "any";
+  const activeFilterCount =
+    (baseHub !== "all" ? 1 : 0) + (region !== "" ? 1 : 0) + (format !== "any" ? 1 : 0);
+
+  function resetFilters() {
+    setRegion("");
+    setBaseHub("all");
+    setFormat("any");
+  }
+
+  function renderHubChips() {
+    return (
+      <div
+        role="group"
+        aria-label={tx(copy.tourFromDaNang)}
+        className="flex flex-wrap gap-2"
+      >
+        {HUB_FILTERS.map((item) => (
+          <Chip
+            key={item.key}
+            active={baseHub === item.key}
+            onClick={() => setBaseHub(item.key)}
+          >
+            {tx(copy[item.label] as LocalizedString)}
+          </Chip>
+        ))}
+      </div>
+    );
+  }
+
+  function renderRegionChips() {
+    return (
+      <div
+        role="group"
+        aria-label={tx(copy.tourRegion)}
+        className="flex flex-wrap gap-2"
+      >
+        <Chip active={region === ""} onClick={() => setRegion("")}>
+          {tx(copy.tourAllRegions)}
+        </Chip>
+        {regions.map((item) => (
+          <Chip
+            key={item.en}
+            active={region === item.en}
+            onClick={() => setRegion(item.en)}
+          >
+            {tx(item)}
+          </Chip>
+        ))}
+      </div>
+    );
+  }
+
+  function renderFormatChips() {
+    return (
+      <div
+        role="group"
+        aria-label={tx(copy.tourLength)}
+        className="flex flex-wrap gap-2"
+      >
+        {FORMATS.map((item) => (
+          <Chip
+            key={item.key}
+            active={format === item.key}
+            onClick={() => setFormat(item.key)}
+          >
+            {tx(copy[item.label])}
+          </Chip>
+        ))}
+      </div>
+    );
+  }
+
+  function renderSort(id: string) {
+    return (
+      <div className="flex shrink-0 items-center gap-2">
+        <label htmlFor={id} className="text-sm text-[var(--ink-soft)]">
+          {tx(copy.tourSort)}
+        </label>
+        <Select
+          items={SORTS.map((item) => ({ value: item.key, label: tx(copy[item.label]) }))}
+          value={sort}
+          onValueChange={(value) => value && setSort(value as SortKey)}
+        >
+          <SelectTrigger id={id} className="h-9 w-auto min-w-[10rem] rounded-full shadow-none">
+            <SelectValue />
+          </SelectTrigger>
+          <SelectContent>
+            {SORTS.map((item) => (
+              <SelectItem key={item.key} value={item.key}>
+                {tx(copy[item.label])}
+              </SelectItem>
+            ))}
+          </SelectContent>
+        </Select>
+      </div>
+    );
+  }
 
   return (
     <div className="space-y-7">
-      <div className="space-y-4 rounded-2xl border border-[var(--ink-soft)]/12 bg-white/85 p-4 shadow-sm md:p-5">
-        <div
-          role="group"
-          aria-label={tx(copy.tourFromDaNang)}
-          className="flex gap-2 overflow-x-auto pb-0.5 [scrollbar-width:none] md:flex-wrap [&::-webkit-scrollbar]:hidden"
-        >
-          {HUB_FILTERS.map((item) => (
-            <Chip
-              key={item.key}
-              active={baseHub === item.key}
-              onClick={() => setBaseHub(item.key)}
-            >
-              {tx(copy[item.label] as LocalizedString)}
-            </Chip>
-          ))}
-        </div>
-        <div
-          role="group"
-          aria-label={tx(copy.tourRegion)}
-          className="flex gap-2 overflow-x-auto pb-0.5 [scrollbar-width:none] md:flex-wrap [&::-webkit-scrollbar]:hidden"
-        >
-          <Chip active={region === ""} onClick={() => setRegion("")}>
-            {tx(copy.tourAllRegions)}
-          </Chip>
-          {regions.map((item) => (
-            <Chip
-              key={item.en}
-              active={region === item.en}
-              onClick={() => setRegion(item.en)}
-            >
-              {tx(item)}
-            </Chip>
-          ))}
-        </div>
+      {/* Mobile: Filters sheet + Sort on one compact row */}
+      <div className="flex items-center gap-2 md:hidden">
+        <Dialog.Root open={sheetOpen} onOpenChange={setSheetOpen}>
+          <Dialog.Trigger className="inline-flex h-10 flex-1 items-center justify-center gap-2 rounded-full border border-[var(--ink-soft)]/15 bg-white px-4 text-sm font-medium text-[var(--jade-deep)] outline-none focus-visible:ring-4 focus-visible:ring-[color:color-mix(in_oklab,var(--jade)_18%,transparent)]">
+            <span className="relative">
+              <SlidersHorizontal className="size-4" aria-hidden />
+              {activeFilterCount > 0 ? (
+                <span className="absolute -top-1.5 -right-2 flex h-4 min-w-4 items-center justify-center rounded-full bg-[var(--lantern)] px-1 text-[10px] font-semibold text-white tabular-nums">
+                  {activeFilterCount}
+                </span>
+              ) : null}
+            </span>
+            {tx(copy.filters)}
+          </Dialog.Trigger>
+          <Dialog.Portal>
+            <Dialog.Backdrop className="fixed inset-0 z-50 bg-[var(--jade-deep)]/40 transition-opacity duration-200 data-[ending-style]:opacity-0 data-[starting-style]:opacity-0 md:hidden" />
+            <Dialog.Popup className="fixed inset-x-0 bottom-0 z-50 flex max-h-[90svh] flex-col rounded-t-[1.75rem] bg-white shadow-[0_-24px_60px_-30px_rgba(18,63,54,0.5)] outline-none transition-transform duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] data-[ending-style]:translate-y-full data-[starting-style]:translate-y-full motion-reduce:transition-none md:hidden">
+              <div className="flex items-center justify-between border-b border-[var(--ink-soft)]/10 px-5 py-3">
+                <Dialog.Title className="text-base font-semibold text-[var(--ink)]">
+                  {tx(copy.filters)}
+                </Dialog.Title>
+                <Dialog.Close
+                  className="-mr-2 flex size-10 items-center justify-center rounded-full text-[var(--ink-soft)] hover:bg-[var(--mist)]"
+                  aria-label={tx(copy.close)}
+                >
+                  <X className="size-5" aria-hidden />
+                </Dialog.Close>
+              </div>
+              <div className="flex-1 space-y-5 overflow-y-auto px-5 py-4">
+                <div className="space-y-2">
+                  <p className="text-xs font-medium text-[var(--ink-soft)]">
+                    {tx(copy.tourFromDaNang)}
+                  </p>
+                  {renderHubChips()}
+                </div>
+                <div className="space-y-2">
+                  <p className="text-xs font-medium text-[var(--ink-soft)]">
+                    {tx(copy.tourRegion)}
+                  </p>
+                  {renderRegionChips()}
+                </div>
+                <div className="space-y-2">
+                  <p className="text-xs font-medium text-[var(--ink-soft)]">
+                    {tx(copy.tourLength)}
+                  </p>
+                  {renderFormatChips()}
+                </div>
+              </div>
+              <div className="flex items-center justify-between gap-3 border-t border-[var(--ink-soft)]/10 px-5 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))]">
+                <button
+                  type="button"
+                  onClick={resetFilters}
+                  className="h-11 px-1 text-sm font-medium text-[var(--ink)] underline underline-offset-4"
+                >
+                  {tx(copy.resetFilters)}
+                </button>
+                <Button
+                  type="button"
+                  onClick={() => setSheetOpen(false)}
+                  className="h-11 min-w-[9rem] rounded-full bg-[var(--jade)] px-6 text-white hover:bg-[var(--jade-deep)]"
+                >
+                  {tx(copy.showTours)}
+                </Button>
+              </div>
+            </Dialog.Popup>
+          </Dialog.Portal>
+        </Dialog.Root>
+        {renderSort("tour-sort-mobile")}
+      </div>
+
+      {/* Desktop / tablet: full chip card */}
+      <div className="hidden space-y-4 rounded-2xl border border-[var(--ink-soft)]/12 bg-white/85 p-4 shadow-sm md:block md:p-5">
+        {renderHubChips()}
+        {renderRegionChips()}
         <div className="flex flex-col gap-3 border-t border-[var(--ink-soft)]/10 pt-4 sm:flex-row sm:items-center sm:justify-between">
-          <div
-            role="group"
-            aria-label={tx(copy.tourLength)}
-            className="flex gap-2 overflow-x-auto pb-0.5 [scrollbar-width:none] md:flex-wrap [&::-webkit-scrollbar]:hidden"
-          >
-            {FORMATS.map((item) => (
-              <Chip
-                key={item.key}
-                active={format === item.key}
-                onClick={() => setFormat(item.key)}
-              >
-                {tx(copy[item.label])}
-              </Chip>
-            ))}
-          </div>
-          <div className="flex shrink-0 items-center gap-2">
-            <label htmlFor="tour-sort" className="text-sm text-[var(--ink-soft)]">
-              {tx(copy.tourSort)}
-            </label>
-            <Select
-              items={SORTS.map((item) => ({ value: item.key, label: tx(copy[item.label]) }))}
-              value={sort}
-              onValueChange={(value) => value && setSort(value as SortKey)}
-            >
-              <SelectTrigger id="tour-sort" className="h-9 w-auto min-w-[11rem] rounded-full shadow-none">
-                <SelectValue />
-              </SelectTrigger>
-              <SelectContent>
-                {SORTS.map((item) => (
-                  <SelectItem key={item.key} value={item.key}>
-                    {tx(copy[item.label])}
-                  </SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
-          </div>
+          {renderFormatChips()}
+          {renderSort("tour-sort")}
         </div>
       </div>
 
@@ -190,11 +297,7 @@ export function TourBrowser({ tours }: { tours: Tour[] }) {
           {filtered ? (
             <button
               type="button"
-              onClick={() => {
-                setRegion("");
-                setBaseHub("all");
-                setFormat("any");
-              }}
+              onClick={resetFilters}
               className="mt-3 font-medium text-[var(--jade-deep)] underline underline-offset-4"
             >
               {tx(copy.resetFilters)}

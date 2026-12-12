@@ -187,6 +187,8 @@ export const uiVi: Record<string, string> = {
   tourSortShortest: "Ngắn nhất trước",
   toursFound: "tour",
   resetFilters: "Xóa bộ lọc",
+  filters: "Bộ lọc",
+  showTours: "Xem tour",
   emptyTours: "Chưa có tour phù hợp.",
   tourFromDaNang: "Từ Đà Nẵng",
   tourHubNorth: "Miền Bắc",

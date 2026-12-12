@@ -928,6 +928,8 @@ const uiBase = {
   tourSortShortest: { en: "Shortest first", my: "ရက်တို အရင်" },
   toursFound: { en: "tours", my: "ခရီးစဉ်" },
   resetFilters: { en: "Reset filters", my: "စစ်ထုတ်မှု ပြန်ချမယ်" },
+  filters: { en: "Filters", my: "စစ်ထုတ်" },
+  showTours: { en: "Show tours", my: "ခရီးစဉ်ပြမယ်" },
 } as const;
 
 const uiWithVi = withVi(uiBase);

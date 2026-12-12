@@ -85,10 +85,16 @@ export function StaySearch({ initialStays }: { initialStays: Homestay[] }) {
     (item) => item.value === neighborhood,
   )?.label;
 
+  const stayTypeLabel = STAY_TYPES.find((item) => item.value === stayType);
+  const tagLabel = FILTER_TAGS.find((item) => item.value === tag);
+  const chipFilterCount = (stayType ? 1 : 0) + (tag ? 1 : 0);
+
   const summary = [
     hasDates ? formatDateRange(checkIn, checkOut, locale) : tx(copy.anyDates),
     `${guests} ${tx(guests === 1 ? copy.guestOne : copy.guestMany)}`,
     neighborhoodLabel ? tx(neighborhoodLabel) : null,
+    stayType && stayTypeLabel ? tx(copy[stayTypeLabel.labelKey]) : null,
+    tag && tagLabel ? tx(copy[tagLabel.labelKey]) : null,
   ]
     .filter(Boolean)
     .join(" · ");
@@ -215,6 +221,78 @@ export function StaySearch({ initialStays }: { initialStays: Homestay[] }) {
     );
   }
 
+  function renderStayTypeChips(immediate: boolean, labeled = false) {
+    return (
+      <div className={cn(labeled && "space-y-2")}>
+        {labeled ? (
+          <p className="text-xs font-medium text-[var(--ink-soft)]">{tx(copy.stayTypeAll)}</p>
+        ) : null}
+        <div
+          role="group"
+          aria-label={tx(copy.stayTypeAll)}
+          className="flex flex-wrap gap-2"
+        >
+          {STAY_TYPES.map((item) => {
+            const active = stayType === item.value;
+            return (
+              <button
+                key={item.value || "stay-all"}
+                type="button"
+                aria-pressed={active}
+                onClick={() => {
+                  setStayType(item.value);
+                  if (immediate) runSearch(tag, item.value);
+                }}
+                className={cn(
+                  "h-9 shrink-0 rounded-full border px-4 text-sm font-medium transition-colors md:h-8 md:px-3 md:text-xs",
+                  active
+                    ? "border-[var(--jade)] bg-[var(--jade)] text-white"
+                    : "border-[var(--ink-soft)]/20 bg-white text-[var(--ink-soft)] hover:border-[var(--jade)]/40",
+                )}
+              >
+                {tx(copy[item.labelKey])}
+              </button>
+            );
+          })}
+        </div>
+      </div>
+    );
+  }
+
+  function renderTagChips(immediate: boolean, labeled = false) {
+    return (
+      <div className={cn(labeled && "space-y-2")}>
+        {labeled ? (
+          <p className="text-xs font-medium text-[var(--ink-soft)]">{tx(copy.filterAll)}</p>
+        ) : null}
+        <div role="group" aria-label={tx(copy.filterAll)} className="flex flex-wrap gap-2">
+          {FILTER_TAGS.map((item) => {
+            const active = tag === item.value;
+            return (
+              <button
+                key={item.value || "all"}
+                type="button"
+                aria-pressed={active}
+                onClick={() => {
+                  setTag(item.value);
+                  if (immediate) runSearch(item.value, stayType);
+                }}
+                className={cn(
+                  "h-9 shrink-0 rounded-full border px-4 text-sm font-medium transition-colors md:h-8 md:px-3 md:text-xs",
+                  active
+                    ? "border-[var(--jade)] bg-[var(--jade)] text-white"
+                    : "border-[var(--ink-soft)]/20 bg-white text-[var(--ink-soft)] hover:border-[var(--jade)]/40",
+                )}
+              >
+                {tx(copy[item.labelKey])}
+              </button>
+            );
+          })}
+        </div>
+      </div>
+    );
+  }
+
   return (
     <div className="space-y-6 md:space-y-8">
       {/* Mobile: one summary pill that opens the filter sheet */}
@@ -231,8 +309,13 @@ export function StaySearch({ initialStays }: { initialStays: Homestay[] }) {
               {summary}
             </span>
           </span>
-          <span className="flex size-10 shrink-0 items-center justify-center rounded-full border border-[var(--ink-soft)]/15 text-[var(--jade-deep)]">
+          <span className="relative flex size-10 shrink-0 items-center justify-center rounded-full border border-[var(--ink-soft)]/15 text-[var(--jade-deep)]">
             <SlidersHorizontal className="size-4" aria-hidden />
+            {chipFilterCount > 0 ? (
+              <span className="absolute -top-0.5 -right-0.5 flex h-4 min-w-4 items-center justify-center rounded-full bg-[var(--lantern)] px-1 text-[10px] font-semibold text-white tabular-nums">
+                {chipFilterCount}
+              </span>
+            ) : null}
             <span className="sr-only">{tx(copy.editSearch)}</span>
           </span>
         </Dialog.Trigger>
@@ -263,6 +346,8 @@ export function StaySearch({ initialStays }: { initialStays: Homestay[] }) {
                 {renderDates("sheet")}
                 {renderGuests("sheet")}
                 {renderNeighborhood("sheet")}
+                {renderStayTypeChips(false, true)}
+                {renderTagChips(false, true)}
               </div>
               <div className="flex items-center justify-between gap-3 border-t border-[var(--ink-soft)]/10 px-5 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))]">
                 <button
@@ -310,65 +395,10 @@ export function StaySearch({ initialStays }: { initialStays: Homestay[] }) {
         </div>
       </form>
 
-      <div className="space-y-2">
-        <div className="-mx-4 px-4 md:mx-0 md:px-0">
-          <div
-            role="group"
-            aria-label={tx(copy.stayTypeAll)}
-            className="flex gap-2 overflow-x-auto pb-1 [mask-image:linear-gradient(to_right,#000_calc(100%-2.5rem),transparent)] [scrollbar-width:none] md:flex-wrap md:[mask-image:none] [&::-webkit-scrollbar]:hidden"
-          >
-            {STAY_TYPES.map((item) => {
-              const active = stayType === item.value;
-              return (
-                <button
-                  key={item.value || "stay-all"}
-                  type="button"
-                  aria-pressed={active}
-                  onClick={() => {
-                    setStayType(item.value);
-                    runSearch(tag, item.value);
-                  }}
-                  className={cn(
-                    "h-9 shrink-0 rounded-full border px-4 text-sm font-medium transition-colors md:h-8 md:px-3 md:text-xs",
-                    active
-                      ? "border-[var(--jade)] bg-[var(--jade)] text-white"
-                      : "border-[var(--ink-soft)]/20 bg-white text-[var(--ink-soft)] hover:border-[var(--jade)]/40",
-                  )}
-                >
-                  {tx(copy[item.labelKey])}
-                </button>
-              );
-            })}
-            <span className="w-6 shrink-0 md:hidden" aria-hidden />
-          </div>
-        </div>
-        <div className="-mx-4 px-4 md:mx-0 md:px-0">
-          <div className="flex gap-2 overflow-x-auto pb-1 [mask-image:linear-gradient(to_right,#000_calc(100%-2.5rem),transparent)] [scrollbar-width:none] md:flex-wrap md:[mask-image:none] [&::-webkit-scrollbar]:hidden">
-            {FILTER_TAGS.map((item) => {
-              const active = tag === item.value;
-              return (
-                <button
-                  key={item.value || "all"}
-                  type="button"
-                  aria-pressed={active}
-                  onClick={() => {
-                    setTag(item.value);
-                    runSearch(item.value, stayType);
-                  }}
-                  className={cn(
-                    "h-9 shrink-0 rounded-full border px-4 text-sm font-medium transition-colors md:h-8 md:px-3 md:text-xs",
-                    active
-                      ? "border-[var(--jade)] bg-[var(--jade)] text-white"
-                      : "border-[var(--ink-soft)]/20 bg-white text-[var(--ink-soft)] hover:border-[var(--jade)]/40",
-                  )}
-                >
-                  {tx(copy[item.labelKey])}
-                </button>
-              );
-            })}
-            <span className="w-6 shrink-0 md:hidden" aria-hidden />
-          </div>
-        </div>
+      {/* Desktop / tablet: keep chip rows inline under the search form */}
+      <div className="hidden space-y-2 md:block">
+        {renderStayTypeChips(true)}
+        {renderTagChips(true)}
       </div>
 
       <div className="flex flex-wrap items-end justify-between gap-x-4 gap-y-3">
