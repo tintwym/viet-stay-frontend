@@ -1,5 +1,6 @@
 "use client";
 
+import { useEffect } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { FadeIn } from "@/components/fade-in";
@@ -13,16 +14,24 @@ import { PriceAlertButton } from "@/components/price-alert-button";
 import { SaveButton } from "@/components/save-button";
 import { TourDeparturesList } from "@/components/tour-departures-list";
 import { WhatsAppCta } from "@/components/whatsapp-cta";
+import { useGuestSession } from "@/lib/auth";
+import { trackBrowse } from "@/lib/api";
 import type { Tour } from "@/lib/types";
 import { cn } from "@/lib/utils";
 
 export function TourDetail({ tour }: { tour: Tour }) {
   const { copy, tx } = useLocale();
+  const { user } = useGuestSession();
   const formatPrice = useFormatPrice();
   useDarkHeroHeader();
   const bookingHref = `/booking?for=tour:${tour.slug}`;
   const daysLabel = tx(tour.days === 1 ? copy.dayOne : copy.days);
   const priceMeta = `${tour.days} ${daysLabel} · ${tx(copy.from)} ${formatPrice(tour.priceFromUsd)}${tx(copy.perPerson)}`;
+
+  useEffect(() => {
+    if (!user) return;
+    void trackBrowse("tour", tour.slug);
+  }, [user, tour.slug]);
 
   return (
     <>

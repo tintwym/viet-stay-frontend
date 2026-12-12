@@ -13,6 +13,7 @@ import {
   submitBookingReview,
 } from "@/lib/api";
 import { bookingHrefFromQuote } from "@/lib/booking-query";
+import { TripMessages } from "@/components/trip-messages";
 import {
   downloadTripReceipt,
   downloadVisaSupportLetter,
@@ -127,6 +128,13 @@ export function AccountTripCard({ item, title, onChanged }: Props) {
         <p className="mt-2 text-sm text-[var(--ink-soft)]">
           {tx(copy.accountConfirmationLabel)}:{" "}
           <span className="font-mono font-medium text-[var(--jade-deep)]">{item.confirmationNumber}</span>
+        </p>
+      ) : null}
+      {item.refundStatus && item.refundStatus !== "none" ? (
+        <p className="mt-1 text-sm text-[var(--ink-soft)]">
+          {item.refundStatus === "pending"
+            ? tx(copy.accountRefundPending)
+            : `${item.refundStatus}${item.refundAmountUsd != null ? ` · $${item.refundAmountUsd}` : ""}`}
         </p>
       ) : null}
       {item.depositRequested && item.depositStatus ? (
@@ -287,6 +295,8 @@ export function AccountTripCard({ item, title, onChanged }: Props) {
       {item.reviewSubmitted ? (
         <p className="mt-4 text-sm text-[var(--jade)]">{tx(copy.accountReviewSubmitted)}</p>
       ) : null}
+
+      {status !== "canceled" ? <TripMessages bookingId={item.id} /> : null}
 
       {item.canSubmitReview ? (
         <form onSubmit={onSubmitReview} className="mt-4 space-y-3 rounded-xl border border-[var(--jade)]/15 bg-[var(--mist)]/30 p-4">

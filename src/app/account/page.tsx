@@ -27,6 +27,7 @@ import {
 import { SITE_URL } from "@/lib/site";
 import { useSaved } from "@/lib/saved";
 import { AccountExtras } from "@/components/account-extras";
+import { AccountMember } from "@/components/account-member";
 import { AccountTripCard } from "@/components/account-trip-card";
 import type { GuestBooking, PointLedgerEntry, Redemption, TripPlan } from "@/lib/types";
 
@@ -357,6 +358,10 @@ export default function AccountPage() {
 
         <FadeIn>
           <AccountExtras />
+        </FadeIn>
+
+        <FadeIn>
+          <AccountMember />
         </FadeIn>
 
         <FadeIn>

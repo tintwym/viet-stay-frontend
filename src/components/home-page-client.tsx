@@ -21,6 +21,7 @@ import type { TourUpcomingDeparture } from "@/lib/types";
 import type { FeaturedCatalog } from "@/lib/catalog-server";
 import { PackageCard } from "@/components/package-card";
 import { InquiryTrust } from "@/components/inquiry-trust";
+import { RecommendationsRail } from "@/components/recommendations-rail";
 import {
   avPageAfterHeroClass,
   avPageClass,
@@ -145,6 +146,8 @@ export function HomePageClient({
           </div>
         </PageContainer>
       </section>
+
+      <RecommendationsRail />
 
       <PageContainer as="section" className="py-10 md:py-12">
         <FadeIn>

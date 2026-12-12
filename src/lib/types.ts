@@ -218,6 +218,69 @@ export type GuestProfile = {
   emailVerified: boolean;
   pointsBalance: number;
   createdAt: string;
+  loyaltyTier?: string | null;
+  pointsToNextTier?: number | null;
+  lifetimePoints?: number | null;
+};
+
+export type LoyaltyStatus = {
+  tier: string;
+  lifetimePoints: number;
+  pointsToNextTier: number;
+  memberDiscountPercent: number;
+  nextTier: string | null;
+  nextTierAt: number | null;
+};
+
+export type PaymentCredit = {
+  id: string;
+  userId: string;
+  bookingId: string | null;
+  amountUsd: number;
+  kind: string;
+  status: string;
+  note: string | null;
+  stripeRefundId?: string | null;
+  createdAt: string;
+  updatedAt: string;
+};
+
+export type BillingMethod = {
+  id: string;
+  userId: string;
+  stripePaymentMethodId: string;
+  brand: string | null;
+  last4: string | null;
+  expMonth: number | null;
+  expYear: number | null;
+  createdAt: string;
+};
+
+export type InquiryMessage = {
+  id: string;
+  bookingId: string;
+  sender: string;
+  body: string;
+  createdAt: string;
+  adminEmail?: string | null;
+};
+
+export type Recommendation = {
+  kind: string;
+  slug: string;
+  reason: string;
+};
+
+export type GuestPreferences = {
+  userId: string;
+  dietary: string[];
+  accessibility: string[];
+  defaultGuests: number | null;
+  preferredStayType: string | null;
+  preferredNeighborhood: string | null;
+  currency: string | null;
+  notes: string | null;
+  updatedAt: string | null;
 };
 
 export type PointLedgerEntry = {
@@ -266,6 +329,8 @@ export type GuestBooking = {
   depositStatus?: string | null;
   confirmationNumber?: string | null;
   depositAmountUsd?: number | null;
+  refundStatus?: string | null;
+  refundAmountUsd?: number | null;
   canSubmitReview?: boolean;
   reviewSubmitted?: boolean;
 };

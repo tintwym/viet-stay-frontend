@@ -1,16 +1,22 @@
 import { fetchGuestJson } from "@/lib/api-fetch";
 import type {
   Availability,
+  BillingMethod,
   BookingPayload,
   DepositCheckoutResponse,
   DepositPublicConfig,
   GuestBooking,
+  GuestPreferences,
   GuestProfile,
   GuestPromoClaim,
   GuestTraveler,
+  InquiryMessage,
+  LoyaltyStatus,
+  PaymentCredit,
   PointLedgerEntry,
   PriceAlert,
   PublicSavedShare,
+  Recommendation,
   Redemption,
   Review,
   BookingTarget,
@@ -351,6 +357,86 @@ export function deletePriceAlert(id: string) {
   return request<{ ok: true }>(`/api/me/price-alerts/${encodeURIComponent(id)}`, {
     method: "DELETE",
   });
+}
+
+export function fetchMyLoyalty() {
+  return request<LoyaltyStatus>("/api/me/loyalty");
+}
+
+export function fetchMyCredits() {
+  return request<PaymentCredit[]>("/api/me/credits");
+}
+
+export function fetchBillingMethods() {
+  return request<BillingMethod[]>("/api/me/billing/methods");
+}
+
+export function createBillingSetupIntent() {
+  return request<{ clientSecret: string; customerId: string }>("/api/me/billing/setup-intent", {
+    method: "POST",
+    body: "{}",
+  });
+}
+
+export function confirmBillingMethod(paymentMethodId: string) {
+  return request<BillingMethod>("/api/me/billing/methods/confirm", {
+    method: "POST",
+    body: JSON.stringify({ paymentMethodId }),
+  });
+}
+
+export function deleteBillingMethod(id: string) {
+  return request<{ ok: true }>(`/api/me/billing/methods/${encodeURIComponent(id)}`, {
+    method: "DELETE",
+  });
+}
+
+export function fetchBookingMessages(bookingId: string) {
+  return request<InquiryMessage[]>(
+    `/api/me/bookings/${encodeURIComponent(bookingId)}/messages`,
+  );
+}
+
+export function postBookingMessage(bookingId: string, body: string) {
+  return request<InquiryMessage>(
+    `/api/me/bookings/${encodeURIComponent(bookingId)}/messages`,
+    { method: "POST", body: JSON.stringify({ body }) },
+  );
+}
+
+export function trackBrowse(kind: string, slug: string) {
+  return request<{ ok: true }>("/api/me/browse", {
+    method: "POST",
+    body: JSON.stringify({ kind, slug }),
+  }).catch(() => ({ ok: true as const }));
+}
+
+export function fetchRecommendations() {
+  return request<{ items: Recommendation[] }>("/api/me/recommendations");
+}
+
+export function fetchMyPreferences() {
+  return request<GuestPreferences>("/api/me/preferences");
+}
+
+export function putMyPreferences(payload: {
+  dietary?: string[];
+  accessibility?: string[];
+  defaultGuests?: number | null;
+  preferredStayType?: string | null;
+  preferredNeighborhood?: string | null;
+  currency?: string | null;
+  notes?: string | null;
+}) {
+  return request<GuestPreferences>("/api/me/preferences", {
+    method: "PUT",
+    body: JSON.stringify(payload),
+  });
+}
+
+export function memberPrice(priceFromUsd: number, discountPercent: number) {
+  if (!discountPercent || discountPercent <= 0) return priceFromUsd;
+  return Math.max(1, Math.round(priceFromUsd * (1 - discountPercent / 100)));
 }
 
 export function requestEmailVerification() {

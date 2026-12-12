@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
@@ -18,7 +18,8 @@ import { StayPriceBreakdown } from "@/components/stay-price-breakdown";
 import { StayReviews } from "@/components/stay-reviews";
 import { avPageClass } from "@/components/page-container";
 import { useApiData } from "@/hooks/use-api-data";
-import { fetchHomestayAvailability, fetchHomestayReviews } from "@/lib/api";
+import { useGuestSession } from "@/lib/auth";
+import { fetchHomestayAvailability, fetchHomestayReviews, trackBrowse } from "@/lib/api";
 import { formatDateRange, isISODate, nightsBetween, rangesOverlap } from "@/lib/dates";
 import { propertyTypeLabel } from "@/lib/i18n";
 import { estimateStayPrice } from "@/lib/stay-pricing";
@@ -27,6 +28,7 @@ import { cn } from "@/lib/utils";
 
 export function HomestayDetail({ stay }: { stay: Homestay }) {
   const { locale, copy, tx } = useLocale();
+  const { user } = useGuestSession();
   const formatPrice = useFormatPrice();
   const router = useRouter();
   const pathname = usePathname();
@@ -37,6 +39,11 @@ export function HomestayDetail({ stay }: { stay: Homestay }) {
   const availability = useApiData(() => fetchHomestayAvailability(stay.slug), [stay.slug]);
   const reviews = useApiData(() => fetchHomestayReviews(stay.slug), [stay.slug]);
   const booked = availability.status === "success" ? availability.data.booked : [];
+
+  useEffect(() => {
+    if (!user) return;
+    void trackBrowse("homestay", stay.slug);
+  }, [user, stay.slug]);
 
   const paramIn = searchParams.get("checkIn");
   const paramOut = searchParams.get("checkOut");
