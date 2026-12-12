@@ -4,6 +4,7 @@ import { AuthModalProvider } from "@/components/auth-modal";
 import { HeaderSurfaceProvider } from "@/components/header-surface";
 import { LocaleProvider } from "@/components/locale-provider";
 import { CurrencyProvider } from "@/components/currency-provider";
+import { GuestSessionProvider } from "@/lib/auth";
 import {
   CURRENCY_COOKIE,
   parseDisplayCurrency,
@@ -18,9 +19,11 @@ export async function LocaleRoot({ children }: { children: ReactNode }) {
   return (
     <LocaleProvider initialLocale={locale}>
       <CurrencyProvider initialCurrency={currency}>
-        <HeaderSurfaceProvider>
-          <AuthModalProvider>{children}</AuthModalProvider>
-        </HeaderSurfaceProvider>
+        <GuestSessionProvider>
+          <HeaderSurfaceProvider>
+            <AuthModalProvider>{children}</AuthModalProvider>
+          </HeaderSurfaceProvider>
+        </GuestSessionProvider>
       </CurrencyProvider>
     </LocaleProvider>
   );
