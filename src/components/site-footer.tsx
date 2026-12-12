@@ -54,12 +54,17 @@ export function SiteFooter() {
   return (
     <footer className="mt-auto border-t border-[var(--jade)]/10 bg-[var(--jade-deep)] text-white">
       <div className="h-px bg-[linear-gradient(90deg,var(--lantern),color-mix(in_oklab,var(--lagoon)_35%,transparent)_42%,transparent_78%)]" />
-      <div className={cn(avPageClass, "grid items-start gap-8 py-7 md:grid-cols-[minmax(0,1.1fr)_minmax(0,0.9fr)_minmax(0,1.15fr)] md:gap-8 md:py-8")}>
+      <div
+        className={cn(
+          avPageClass,
+          "grid items-start gap-5 py-5 md:grid-cols-[minmax(0,1.1fr)_minmax(0,0.9fr)_minmax(0,1.15fr)] md:gap-8 md:py-8",
+        )}
+      >
         <div className="max-w-sm">
-          <p className="font-[family-name:var(--font-display),family-name:var(--font-myanmar)] text-xl leading-none">
+          <p className="font-[family-name:var(--font-display),family-name:var(--font-myanmar)] text-lg leading-none md:text-xl">
             {copy.brandMark}
           </p>
-          <p className="mt-2 text-sm leading-relaxed text-white/75">
+          <p className="mt-1.5 line-clamp-2 text-sm leading-snug text-white/75 md:mt-2 md:line-clamp-none md:leading-relaxed">
             {tx(copy.footerTagline)}
           </p>
         </div>
@@ -68,15 +73,15 @@ export function SiteFooter() {
           <p className="text-[11px] font-semibold tracking-[0.14em] text-[var(--lantern-on-dark)] uppercase">
             {tx(copy.footerExplore)}
           </p>
-          <nav className="mt-2.5 grid grid-cols-2 gap-x-3 gap-y-1.5 text-sm text-white/85">
+          <nav className="mt-2 grid grid-cols-2 gap-x-3 gap-y-1 text-[13px] text-white/85 md:mt-2.5 md:gap-y-1.5 md:text-sm">
             {EXPLORE_LINKS.map(({ href, labelKey, icon: Icon }) => (
               <Link
                 key={href}
                 href={href}
-                className="inline-flex min-h-8 items-center gap-2 rounded-md transition-colors hover:text-white"
+                className="inline-flex min-h-7 items-center gap-1.5 rounded-md transition-colors hover:text-white md:min-h-8 md:gap-2"
               >
                 <Icon
-                  className="size-3.5 shrink-0 text-[var(--lantern-on-dark)]"
+                  className="hidden size-3.5 shrink-0 text-[var(--lantern-on-dark)] md:block"
                   aria-hidden
                 />
                 <span className="leading-snug">{tx(copy[labelKey])}</span>
@@ -89,19 +94,19 @@ export function SiteFooter() {
           <p className="text-[11px] font-semibold tracking-[0.14em] text-[var(--lantern-on-dark)] uppercase">
             {tx(copy.footerContact)}
           </p>
-          <p className="mt-2 text-sm leading-snug text-white/70">
+          <p className="mt-1.5 hidden text-sm leading-snug text-white/70 md:mt-2 md:block">
             {tx(copy.footerContactHint)}
           </p>
 
-          <ul className="mt-3 space-y-2 text-sm text-white/85">
-            <li className="flex items-center gap-2.5">
-              <Mail className="size-4 shrink-0 text-[var(--lantern-on-dark)]" aria-hidden />
+          <ul className="mt-2 space-y-1.5 text-[13px] text-white/85 md:mt-3 md:space-y-2 md:text-sm">
+            <li className="flex items-center gap-2 md:gap-2.5">
+              <Mail className="size-3.5 shrink-0 text-[var(--lantern-on-dark)] md:size-4" aria-hidden />
               <a href={`mailto:${CONTACT.email}`} className="min-w-0 truncate hover:text-white">
                 {CONTACT.email}
               </a>
             </li>
-            <li className="flex flex-wrap items-center gap-x-2 gap-y-1">
-              <Phone className="size-4 shrink-0 text-[var(--lantern-on-dark)]" aria-hidden />
+            <li className="flex flex-wrap items-center gap-x-2 gap-y-0.5">
+              <Phone className="size-3.5 shrink-0 text-[var(--lantern-on-dark)] md:size-4" aria-hidden />
               <a href={`tel:${CONTACT.phoneTel}`} className="hover:text-white">
                 {CONTACT.phoneDisplay}
               </a>
@@ -115,9 +120,9 @@ export function SiteFooter() {
                 {tx(copy.footerWhatsAppLabel)}
               </a>
             </li>
-            <li className="flex items-center gap-2.5">
+            <li className="flex items-center gap-2 md:gap-2.5">
               <MessageCircle
-                className="size-4 shrink-0 text-[var(--lantern-on-dark)]"
+                className="size-3.5 shrink-0 text-[var(--lantern-on-dark)] md:size-4"
                 aria-hidden
               />
               <a
@@ -129,19 +134,19 @@ export function SiteFooter() {
                 @{CONTACT.telegram}
               </a>
             </li>
-            <li className="flex items-start gap-2.5">
-              <MapPin className="mt-0.5 size-4 shrink-0 text-[var(--lantern-on-dark)]" aria-hidden />
-              <p>{tx(copy.footerAddressValue)}</p>
+            <li className="flex items-start gap-2 md:gap-2.5">
+              <MapPin className="mt-0.5 size-3.5 shrink-0 text-[var(--lantern-on-dark)] md:size-4" aria-hidden />
+              <p className="leading-snug">{tx(copy.footerAddressValue)}</p>
             </li>
-            <li className="flex items-start gap-2.5">
-              <Clock className="mt-0.5 size-4 shrink-0 text-[var(--lantern-on-dark)]" aria-hidden />
-              <p>{tx(copy.footerHoursValue)}</p>
+            <li className="flex items-start gap-2 md:gap-2.5">
+              <Clock className="mt-0.5 size-3.5 shrink-0 text-[var(--lantern-on-dark)] md:size-4" aria-hidden />
+              <p className="leading-snug">{tx(copy.footerHoursValue)}</p>
             </li>
           </ul>
 
           <Link
             href="/booking"
-            className="mt-4 inline-flex h-9 items-center rounded-full bg-white/10 px-3.5 text-sm font-medium text-white ring-1 ring-white/20 transition hover:bg-white/15"
+            className="mt-3 inline-flex h-8 items-center rounded-full bg-white/10 px-3 text-[13px] font-medium text-white ring-1 ring-white/20 transition hover:bg-white/15 md:mt-4 md:h-9 md:px-3.5 md:text-sm"
           >
             {tx(copy.footerInquiryCta)}
           </Link>
@@ -149,11 +154,17 @@ export function SiteFooter() {
       </div>
 
       <div className="border-t border-white/10">
-        <div className={cn(avPageClass, "flex flex-col gap-2 py-3 text-xs text-white/70 md:flex-row md:items-center md:justify-between")}>
+        <div
+          className={cn(
+            avPageClass,
+            "flex flex-col gap-1.5 py-2.5 text-[11px] text-white/70 md:flex-row md:items-center md:justify-between md:gap-2 md:py-3 md:text-xs",
+          )}
+        >
           <p>
             © 2026 {copy.brandMark}. {tx(copy.footerRights)}
           </p>
-          <div className="flex flex-wrap items-center gap-x-5 gap-y-2">
+          {/* Desktop only — terms/privacy/email already listed above on mobile */}
+          <div className="hidden flex-wrap items-center gap-x-5 gap-y-2 md:flex">
             <Link href="/terms" className="hover:text-white">
               {tx(copy.footerTerms)}
             </Link>
