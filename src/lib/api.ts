@@ -12,6 +12,7 @@ import type {
   BookingTarget,
   AppAlert,
   Homestay,
+  CatalogSearchResponse,
   HomestaySearchParams,
   Tour,
   TourDeparturePublic,
@@ -158,6 +159,15 @@ export function requestTripPlan(payload: TripPlanRequest) {
     body: JSON.stringify(payload),
     // Backend may retry a slow Gemini call; keep the UI waiting longer than that.
     signal: AbortSignal.timeout(90_000),
+  });
+}
+
+export function interpretCatalogSearch(query: string, kind: "stays" | "tours") {
+  return request<CatalogSearchResponse>("/api/ai/catalog-search", {
+    method: "POST",
+    body: JSON.stringify({ query, kind }),
+    // Backend may retry Gemini (~14s + 0.5s + 14s); stay above that.
+    signal: AbortSignal.timeout(35_000),
   });
 }
 

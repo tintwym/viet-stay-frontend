@@ -1,14 +1,15 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { FormEvent, useMemo, useState, useTransition } from "react";
 import { Dialog } from "@base-ui/react/dialog";
-import { SlidersHorizontal, X } from "lucide-react";
+import { Search, SlidersHorizontal, Sparkles, X } from "lucide-react";
 import { useApiData } from "@/hooks/use-api-data";
-import { fetchUpcomingTourDepartures } from "@/lib/api";
+import { fetchUpcomingTourDepartures, interpretCatalogSearch } from "@/lib/api";
 import { FadeIn } from "@/components/fade-in";
 import { useLocale } from "@/components/locale-provider";
 import { TourCard } from "@/components/tour-card";
 import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
 import {
   Select,
   SelectContent,
@@ -17,7 +18,7 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import type { LocalizedString, UiKey } from "@/lib/i18n";
-import type { Tour, TourUpcomingDeparture } from "@/lib/types";
+import type { LocalizedString as Loc, Tour, TourUpcomingDeparture } from "@/lib/types";
 import { cn } from "@/lib/utils";
 
 const FORMATS = [
@@ -71,8 +72,25 @@ function Chip({
   );
 }
 
+function matchesKeyword(tour: Tour, keyword: string, locale: string) {
+  const needle = keyword.trim().toLowerCase();
+  if (!needle) return true;
+  const pick = (value: Loc) => {
+    if (locale === "my") return value.my;
+    if (locale === "vi") return value.vi ?? value.en;
+    return value.en;
+  };
+  return (
+    pick(tour.title).toLowerCase().includes(needle) ||
+    pick(tour.summary).toLowerCase().includes(needle) ||
+    pick(tour.region).toLowerCase().includes(needle) ||
+    tour.title.en.toLowerCase().includes(needle) ||
+    tour.summary.en.toLowerCase().includes(needle)
+  );
+}
+
 export function TourBrowser({ tours }: { tours: Tour[] }) {
-  const { copy, tx } = useLocale();
+  const { locale, copy, tx } = useLocale();
   const upcomingState = useApiData(fetchUpcomingTourDepartures, []);
   const upcomingBySlug = useMemo(() => {
     const map = new Map<string, TourUpcomingDeparture>();
@@ -84,6 +102,10 @@ export function TourBrowser({ tours }: { tours: Tour[] }) {
   const [format, setFormat] = useState<FormatKey>("any");
   const [sort, setSort] = useState<SortKey>("recommended");
   const [sheetOpen, setSheetOpen] = useState(false);
+  const [query, setQuery] = useState("");
+  const [keyword, setKeyword] = useState("");
+  const [understood, setUnderstood] = useState<Loc | null>(null);
+  const [aiPending, startAi] = useTransition();
 
   const regions = useMemo(() => {
     const seen = new Map<string, Tour["region"]>();
@@ -98,15 +120,16 @@ export function TourBrowser({ tours }: { tours: Tour[] }) {
       const hubOk =
         baseHub === "all" ||
         (tour.baseCity != null && tour.baseCity === baseHub);
-      return regionOk && hubOk && formatTest(tour.days);
+      return regionOk && hubOk && formatTest(tour.days) && matchesKeyword(tour, keyword, locale);
     });
     if (sort === "price-asc") return [...list].sort((a, b) => a.priceFromUsd - b.priceFromUsd);
     if (sort === "price-desc") return [...list].sort((a, b) => b.priceFromUsd - a.priceFromUsd);
     if (sort === "days-asc") return [...list].sort((a, b) => a.days - b.days);
     return list;
-  }, [tours, region, baseHub, format, sort]);
+  }, [tours, region, baseHub, format, sort, keyword, locale]);
 
-  const filtered = region !== "" || baseHub !== "all" || format !== "any";
+  const filtered =
+    region !== "" || baseHub !== "all" || format !== "any" || keyword.trim() !== "";
   const activeFilterCount =
     (baseHub !== "all" ? 1 : 0) + (region !== "" ? 1 : 0) + (format !== "any" ? 1 : 0);
 
@@ -114,15 +137,49 @@ export function TourBrowser({ tours }: { tours: Tour[] }) {
     setRegion("");
     setBaseHub("all");
     setFormat("any");
+    setKeyword("");
+    setQuery("");
+    setUnderstood(null);
+  }
+
+  function runAiSearch(event?: FormEvent) {
+    event?.preventDefault();
+    const text = query.trim();
+    if (!text) {
+      setKeyword("");
+      setUnderstood(null);
+      return;
+    }
+    startAi(async () => {
+      try {
+        const interpreted = await interpretCatalogSearch(text, "tours");
+        const filters = interpreted.tours;
+        if (filters) {
+          const hub = (filters.baseHub ?? "all") as BaseCityFilter;
+          setBaseHub(HUB_FILTERS.some((item) => item.key === hub) ? hub : "all");
+          if (filters.region) {
+            const match = regions.find(
+              (item) => item.en.toLowerCase() === filters.region!.toLowerCase(),
+            );
+            setRegion(match?.en ?? "");
+          } else {
+            setRegion("");
+          }
+          const nextFormat = (filters.format ?? "any") as FormatKey;
+          setFormat(FORMATS.some((item) => item.key === nextFormat) ? nextFormat : "any");
+          setKeyword(filters.q?.trim() ?? "");
+        }
+        setUnderstood(interpreted.source === "gemini" ? interpreted.understood : null);
+      } catch {
+        setKeyword(text);
+        setUnderstood(null);
+      }
+    });
   }
 
   function renderHubChips() {
     return (
-      <div
-        role="group"
-        aria-label={tx(copy.tourFromDaNang)}
-        className="flex flex-wrap gap-2"
-      >
+      <div role="group" aria-label={tx(copy.tourFromDaNang)} className="flex flex-wrap gap-2">
         {HUB_FILTERS.map((item) => (
           <Chip
             key={item.key}
@@ -138,11 +195,7 @@ export function TourBrowser({ tours }: { tours: Tour[] }) {
 
   function renderRegionChips() {
     return (
-      <div
-        role="group"
-        aria-label={tx(copy.tourRegion)}
-        className="flex flex-wrap gap-2"
-      >
+      <div role="group" aria-label={tx(copy.tourRegion)} className="flex flex-wrap gap-2">
         <Chip active={region === ""} onClick={() => setRegion("")}>
           {tx(copy.tourAllRegions)}
         </Chip>
@@ -161,11 +214,7 @@ export function TourBrowser({ tours }: { tours: Tour[] }) {
 
   function renderFormatChips() {
     return (
-      <div
-        role="group"
-        aria-label={tx(copy.tourLength)}
-        className="flex flex-wrap gap-2"
-      >
+      <div role="group" aria-label={tx(copy.tourLength)} className="flex flex-wrap gap-2">
         {FORMATS.map((item) => (
           <Chip
             key={item.key}
@@ -205,87 +254,140 @@ export function TourBrowser({ tours }: { tours: Tour[] }) {
     );
   }
 
+  function renderAiSearch(compact = false) {
+    return (
+      <form
+        onSubmit={runAiSearch}
+        className={cn(
+          "flex items-center gap-2",
+          compact ? "w-full" : "min-w-0 flex-1",
+        )}
+      >
+        <div className="relative min-w-0 flex-1">
+          <Search
+            className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-[var(--ink-soft)]"
+            aria-hidden
+          />
+          <Input
+            value={query}
+            onChange={(event) => setQuery(event.target.value)}
+            placeholder={tx(copy.aiSearchToursPlaceholder)}
+            className="h-10 rounded-full pl-9 shadow-none"
+            aria-label={tx(copy.aiSearchCta)}
+          />
+        </div>
+        <Button
+          type="submit"
+          disabled={aiPending || !query.trim()}
+          variant="outline"
+          className="h-10 shrink-0 rounded-full px-3"
+          aria-label={tx(copy.aiSearchCta)}
+        >
+          <Sparkles className="size-4" aria-hidden />
+          <span className="sr-only md:not-sr-only md:ml-1.5">
+            {aiPending ? tx(copy.aiSearchSearching) : tx(copy.aiSearchCta)}
+          </span>
+        </Button>
+      </form>
+    );
+  }
+
   return (
     <div className="space-y-7">
-      {/* Mobile: Filters sheet + Sort on one compact row */}
-      <div className="flex items-center gap-2 md:hidden">
-        <Dialog.Root open={sheetOpen} onOpenChange={setSheetOpen}>
-          <Dialog.Trigger className="inline-flex h-10 flex-1 items-center justify-center gap-2 rounded-full border border-[var(--ink-soft)]/15 bg-white px-4 text-sm font-medium text-[var(--jade-deep)] outline-none focus-visible:ring-4 focus-visible:ring-[color:color-mix(in_oklab,var(--jade)_18%,transparent)]">
-            <span className="relative">
-              <SlidersHorizontal className="size-4" aria-hidden />
-              {activeFilterCount > 0 ? (
-                <span className="absolute -top-1.5 -right-2 flex h-4 min-w-4 items-center justify-center rounded-full bg-[var(--lantern)] px-1 text-[10px] font-semibold text-white tabular-nums">
-                  {activeFilterCount}
-                </span>
-              ) : null}
-            </span>
-            {tx(copy.filters)}
-          </Dialog.Trigger>
-          <Dialog.Portal>
-            <Dialog.Backdrop className="fixed inset-0 z-50 bg-[var(--jade-deep)]/40 transition-opacity duration-200 data-[ending-style]:opacity-0 data-[starting-style]:opacity-0 md:hidden" />
-            <Dialog.Popup className="fixed inset-x-0 bottom-0 z-50 flex max-h-[90svh] flex-col rounded-t-[1.75rem] bg-white shadow-[0_-24px_60px_-30px_rgba(18,63,54,0.5)] outline-none transition-transform duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] data-[ending-style]:translate-y-full data-[starting-style]:translate-y-full motion-reduce:transition-none md:hidden">
-              <div className="flex items-center justify-between border-b border-[var(--ink-soft)]/10 px-5 py-3">
-                <Dialog.Title className="text-base font-semibold text-[var(--ink)]">
-                  {tx(copy.filters)}
-                </Dialog.Title>
-                <Dialog.Close
-                  className="-mr-2 flex size-10 items-center justify-center rounded-full text-[var(--ink-soft)] hover:bg-[var(--mist)]"
-                  aria-label={tx(copy.close)}
-                >
-                  <X className="size-5" aria-hidden />
-                </Dialog.Close>
-              </div>
-              <div className="flex-1 space-y-5 overflow-y-auto px-5 py-4">
-                <div className="space-y-2">
-                  <p className="text-xs font-medium text-[var(--ink-soft)]">
-                    {tx(copy.tourFromDaNang)}
-                  </p>
-                  {renderHubChips()}
+      {/* Mobile: AI search + Filters sheet + Sort */}
+      <div className="space-y-3 md:hidden">
+        {renderAiSearch(true)}
+        <div className="flex items-center gap-2">
+          <Dialog.Root open={sheetOpen} onOpenChange={setSheetOpen}>
+            <Dialog.Trigger className="inline-flex h-10 flex-1 items-center justify-center gap-2 rounded-full border border-[var(--ink-soft)]/15 bg-white px-4 text-sm font-medium text-[var(--jade-deep)] outline-none focus-visible:ring-4 focus-visible:ring-[color:color-mix(in_oklab,var(--jade)_18%,transparent)]">
+              <span className="relative">
+                <SlidersHorizontal className="size-4" aria-hidden />
+                {activeFilterCount > 0 ? (
+                  <span className="absolute -top-1.5 -right-2 flex h-4 min-w-4 items-center justify-center rounded-full bg-[var(--lantern)] px-1 text-[10px] font-semibold text-white tabular-nums">
+                    {activeFilterCount}
+                  </span>
+                ) : null}
+              </span>
+              {tx(copy.filters)}
+            </Dialog.Trigger>
+            <Dialog.Portal>
+              <Dialog.Backdrop className="fixed inset-0 z-50 bg-[var(--jade-deep)]/40 transition-opacity duration-200 data-[ending-style]:opacity-0 data-[starting-style]:opacity-0 md:hidden" />
+              <Dialog.Popup className="fixed inset-x-0 bottom-0 z-50 flex max-h-[90svh] flex-col rounded-t-[1.75rem] bg-white shadow-[0_-24px_60px_-30px_rgba(18,63,54,0.5)] outline-none transition-transform duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] data-[ending-style]:translate-y-full data-[starting-style]:translate-y-full motion-reduce:transition-none md:hidden">
+                <div className="flex items-center justify-between border-b border-[var(--ink-soft)]/10 px-5 py-3">
+                  <Dialog.Title className="text-base font-semibold text-[var(--ink)]">
+                    {tx(copy.filters)}
+                  </Dialog.Title>
+                  <Dialog.Close
+                    className="-mr-2 flex size-10 items-center justify-center rounded-full text-[var(--ink-soft)] hover:bg-[var(--mist)]"
+                    aria-label={tx(copy.close)}
+                  >
+                    <X className="size-5" aria-hidden />
+                  </Dialog.Close>
                 </div>
-                <div className="space-y-2">
-                  <p className="text-xs font-medium text-[var(--ink-soft)]">
-                    {tx(copy.tourRegion)}
-                  </p>
-                  {renderRegionChips()}
+                <div className="flex-1 space-y-5 overflow-y-auto px-5 py-4">
+                  <div className="space-y-2">
+                    <p className="text-xs font-medium text-[var(--ink-soft)]">
+                      {tx(copy.tourFromDaNang)}
+                    </p>
+                    {renderHubChips()}
+                  </div>
+                  <div className="space-y-2">
+                    <p className="text-xs font-medium text-[var(--ink-soft)]">
+                      {tx(copy.tourRegion)}
+                    </p>
+                    {renderRegionChips()}
+                  </div>
+                  <div className="space-y-2">
+                    <p className="text-xs font-medium text-[var(--ink-soft)]">
+                      {tx(copy.tourLength)}
+                    </p>
+                    {renderFormatChips()}
+                  </div>
                 </div>
-                <div className="space-y-2">
-                  <p className="text-xs font-medium text-[var(--ink-soft)]">
-                    {tx(copy.tourLength)}
-                  </p>
-                  {renderFormatChips()}
+                <div className="flex items-center justify-between gap-3 border-t border-[var(--ink-soft)]/10 px-5 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))]">
+                  <button
+                    type="button"
+                    onClick={resetFilters}
+                    className="h-11 px-1 text-sm font-medium text-[var(--ink)] underline underline-offset-4"
+                  >
+                    {tx(copy.resetFilters)}
+                  </button>
+                  <Button
+                    type="button"
+                    onClick={() => setSheetOpen(false)}
+                    className="h-11 min-w-[9rem] rounded-full bg-[var(--jade)] px-6 text-white hover:bg-[var(--jade-deep)]"
+                  >
+                    {tx(copy.showTours)}
+                  </Button>
                 </div>
-              </div>
-              <div className="flex items-center justify-between gap-3 border-t border-[var(--ink-soft)]/10 px-5 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))]">
-                <button
-                  type="button"
-                  onClick={resetFilters}
-                  className="h-11 px-1 text-sm font-medium text-[var(--ink)] underline underline-offset-4"
-                >
-                  {tx(copy.resetFilters)}
-                </button>
-                <Button
-                  type="button"
-                  onClick={() => setSheetOpen(false)}
-                  className="h-11 min-w-[9rem] rounded-full bg-[var(--jade)] px-6 text-white hover:bg-[var(--jade-deep)]"
-                >
-                  {tx(copy.showTours)}
-                </Button>
-              </div>
-            </Dialog.Popup>
-          </Dialog.Portal>
-        </Dialog.Root>
-        {renderSort("tour-sort-mobile")}
-      </div>
-
-      {/* Desktop / tablet: full chip card */}
-      <div className="hidden space-y-4 rounded-2xl border border-[var(--ink-soft)]/12 bg-white/85 p-4 shadow-sm md:block md:p-5">
-        {renderHubChips()}
-        {renderRegionChips()}
-        <div className="flex flex-col gap-3 border-t border-[var(--ink-soft)]/10 pt-4 sm:flex-row sm:items-center sm:justify-between">
-          {renderFormatChips()}
-          {renderSort("tour-sort")}
+              </Dialog.Popup>
+            </Dialog.Portal>
+          </Dialog.Root>
+          {renderSort("tour-sort-mobile")}
         </div>
       </div>
+
+      {/* Desktop / tablet: AI search + full chip card */}
+      <div className="hidden space-y-4 md:block">
+        <div className="flex flex-wrap items-center gap-3">
+          {renderAiSearch()}
+        </div>
+        <div className="space-y-4 rounded-2xl border border-[var(--ink-soft)]/12 bg-white/85 p-4 shadow-sm md:p-5">
+          {renderHubChips()}
+          {renderRegionChips()}
+          <div className="flex flex-col gap-3 border-t border-[var(--ink-soft)]/10 pt-4 sm:flex-row sm:items-center sm:justify-between">
+            {renderFormatChips()}
+            {renderSort("tour-sort")}
+          </div>
+        </div>
+      </div>
+
+      {understood ? (
+        <p className="text-sm text-[var(--jade-deep)]" aria-live="polite">
+          <span className="font-medium">{tx(copy.aiSearchUnderstood)}:</span>{" "}
+          {tx(understood)}
+        </p>
+      ) : null}
 
       <p className="text-sm text-[var(--ink-soft)]" aria-live="polite">
         {visible.length} {tx(copy.toursFound)}

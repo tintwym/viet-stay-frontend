@@ -930,6 +930,17 @@ const uiBase = {
   resetFilters: { en: "Reset filters", my: "စစ်ထုတ်မှု ပြန်ချမယ်" },
   filters: { en: "Filters", my: "စစ်ထုတ်" },
   showTours: { en: "Show tours", my: "ခရီးစဉ်ပြမယ်" },
+  aiSearchPlaceholder: {
+    en: "Try: beach family stay near airport",
+    my: "ဥပမာ — ကမ်းခြေ မိသားစု နေစရာ",
+  },
+  aiSearchToursPlaceholder: {
+    en: "Try: day tour from Da Nang",
+    my: "ဥပမာ — ဒါနန်းကနေ တစ်နေ့ခရီး",
+  },
+  aiSearchUnderstood: { en: "Understood", my: "နားလည်ထားတာ" },
+  aiSearchSearching: { en: "Reading your request…", my: "တောင်းဆိုချက် ဖတ်နေတယ်…" },
+  aiSearchCta: { en: "Search with AI", my: "AI နဲ့ ရှာမယ်" },
 } as const;
 
 const uiWithVi = withVi(uiBase);

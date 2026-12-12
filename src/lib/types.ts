@@ -116,6 +116,31 @@ export type HomestaySearchParams = {
   stayType?: "homestay" | "hotel" | string;
 };
 
+export type CatalogSearchStayFilters = {
+  guests?: number | null;
+  neighborhood?: string | null;
+  tag?: string | null;
+  stayType?: string | null;
+  q?: string | null;
+  checkIn?: string | null;
+  checkOut?: string | null;
+};
+
+export type CatalogSearchTourFilters = {
+  baseHub?: string | null;
+  region?: string | null;
+  format?: string | null;
+  q?: string | null;
+};
+
+export type CatalogSearchResponse = {
+  source: "gemini" | "fallback" | string;
+  kind: "stays" | "tours" | string;
+  understood: LocalizedString;
+  stays: CatalogSearchStayFilters | null;
+  tours: CatalogSearchTourFilters | null;
+};
+
 export type DateRange = { start: string; end: string };
 
 export type Availability = { slug: string; booked: DateRange[] };

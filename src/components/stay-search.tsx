@@ -20,9 +20,9 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import { fetchHomestays } from "@/lib/api";
+import { fetchHomestays, interpretCatalogSearch } from "@/lib/api";
 import { formatDateRange, nightsBetween } from "@/lib/dates";
-import type { Homestay } from "@/lib/types";
+import type { Homestay, LocalizedString } from "@/lib/types";
 import { cn } from "@/lib/utils";
 
 const StaysMap = dynamic(
@@ -75,6 +75,8 @@ export function StaySearch({ initialStays }: { initialStays: Homestay[] }) {
   const [hasSearched, setHasSearched] = useState(false);
   const [sheetOpen, setSheetOpen] = useState(false);
   const [view, setView] = useState<"list" | "map">("list");
+  const [understood, setUnderstood] = useState<LocalizedString | null>(null);
+  const [aiPending, setAiPending] = useState(false);
 
   const nights = nightsBetween(checkIn, checkOut);
   const hasDates = nights > 0;
@@ -112,6 +114,9 @@ export function StaySearch({ initialStays }: { initialStays: Homestay[] }) {
   function runSearch(nextTag = tag, nextStayType = stayType) {
     setError(null);
     setHasSearched(true);
+    const nextCheckIn = checkIn;
+    const nextCheckOut = checkOut;
+    const nextHasDates = nightsBetween(nextCheckIn, nextCheckOut) > 0;
     startTransition(async () => {
       try {
         const data = await fetchHomestays({
@@ -120,12 +125,109 @@ export function StaySearch({ initialStays }: { initialStays: Homestay[] }) {
           tag: nextTag || undefined,
           stayType: nextStayType || undefined,
           q: q.trim() || undefined,
-          checkIn: hasDates ? checkIn : undefined,
-          checkOut: hasDates ? checkOut : undefined,
+          checkIn: nextHasDates ? nextCheckIn : undefined,
+          checkOut: nextHasDates ? nextCheckOut : undefined,
         });
         setStays(data);
       } catch {
         setError("load");
+      }
+    });
+  }
+
+  /** Submit search; when query text is present, interpret with AI first. */
+  function submitSearch(options?: { closeSheet?: boolean }) {
+    setError(null);
+    setHasSearched(true);
+    const query = q.trim();
+    startTransition(async () => {
+      try {
+        let nextGuests = guests;
+        let nextNeighborhood = neighborhood;
+        let nextTag = tag;
+        let nextStayType = stayType;
+        let nextQ = query;
+        let nextCheckIn = checkIn;
+        let nextCheckOut = checkOut;
+
+        if (query) {
+          setAiPending(true);
+          try {
+            const interpreted = await interpretCatalogSearch(query, "stays");
+            const filters = interpreted.stays;
+            if (filters) {
+              const fromGemini = interpreted.source === "gemini";
+              if (filters.guests != null) {
+                nextGuests = filters.guests;
+                setGuests(filters.guests);
+              }
+              if (filters.neighborhood) {
+                nextNeighborhood = filters.neighborhood;
+                setNeighborhood(filters.neighborhood);
+              } else if (fromGemini) {
+                nextNeighborhood = "";
+                setNeighborhood("");
+              }
+              if (filters.tag) {
+                nextTag = filters.tag;
+                setTag(filters.tag);
+              } else if (fromGemini) {
+                nextTag = "";
+                setTag("");
+              }
+              if (filters.stayType) {
+                nextStayType = filters.stayType;
+                setStayType(filters.stayType);
+              } else if (fromGemini) {
+                nextStayType = "";
+                setStayType("");
+              }
+              if (filters.q != null) {
+                nextQ = filters.q;
+                setQ(filters.q);
+              } else if (fromGemini) {
+                nextQ = "";
+                setQ("");
+              }
+              if (filters.checkIn && filters.checkOut) {
+                nextCheckIn = filters.checkIn;
+                nextCheckOut = filters.checkOut;
+                setCheckIn(filters.checkIn);
+                setCheckOut(filters.checkOut);
+              } else if (fromGemini) {
+                nextCheckIn = "";
+                nextCheckOut = "";
+                setCheckIn("");
+                setCheckOut("");
+              }
+            }
+            setUnderstood(
+              interpreted.source === "gemini" ? interpreted.understood : null,
+            );
+          } catch {
+            setUnderstood(null);
+          } finally {
+            setAiPending(false);
+          }
+        } else {
+          setUnderstood(null);
+        }
+
+        const nextHasDates = nightsBetween(nextCheckIn, nextCheckOut) > 0;
+        const data = await fetchHomestays({
+          guests: nextGuests,
+          neighborhood: nextNeighborhood || undefined,
+          tag: nextTag || undefined,
+          stayType: nextStayType || undefined,
+          q: nextQ || undefined,
+          checkIn: nextHasDates ? nextCheckIn : undefined,
+          checkOut: nextHasDates ? nextCheckOut : undefined,
+        });
+        setStays(data);
+        if (options?.closeSheet) setSheetOpen(false);
+      } catch {
+        setError("load");
+        setAiPending(false);
       }
     });
   }
@@ -138,6 +240,7 @@ export function StaySearch({ initialStays }: { initialStays: Homestay[] }) {
     setCheckOut("");
     setGuests(2);
     setNeighborhood("");
+    setUnderstood(null);
     setError(null);
     setHasSearched(false);
     startTransition(async () => {
@@ -160,7 +263,7 @@ export function StaySearch({ initialStays }: { initialStays: Homestay[] }) {
           id={`${prefix}-q`}
           value={q}
           onChange={(e) => setQ(e.target.value)}
-          placeholder={tx(copy.searchStayPlaceholder)}
+          placeholder={tx(copy.aiSearchPlaceholder)}
           className="shadow-none"
         />
       </div>
@@ -239,12 +342,13 @@ export function StaySearch({ initialStays }: { initialStays: Homestay[] }) {
                 key={item.value || "stay-all"}
                 type="button"
                 aria-pressed={active}
+                disabled={aiPending || pending}
                 onClick={() => {
                   setStayType(item.value);
                   if (immediate) runSearch(tag, item.value);
                 }}
                 className={cn(
-                  "h-9 shrink-0 rounded-full border px-4 text-sm font-medium transition-colors md:h-8 md:px-3 md:text-xs",
+                  "h-9 shrink-0 rounded-full border px-4 text-sm font-medium transition-colors md:h-8 md:px-3 md:text-xs disabled:opacity-50",
                   active
                     ? "border-[var(--jade)] bg-[var(--jade)] text-white"
                     : "border-[var(--ink-soft)]/20 bg-white text-[var(--ink-soft)] hover:border-[var(--jade)]/40",
@@ -273,12 +377,13 @@ export function StaySearch({ initialStays }: { initialStays: Homestay[] }) {
                 key={item.value || "all"}
                 type="button"
                 aria-pressed={active}
+                disabled={aiPending || pending}
                 onClick={() => {
                   setTag(item.value);
                   if (immediate) runSearch(item.value, stayType);
                 }}
                 className={cn(
-                  "h-9 shrink-0 rounded-full border px-4 text-sm font-medium transition-colors md:h-8 md:px-3 md:text-xs",
+                  "h-9 shrink-0 rounded-full border px-4 text-sm font-medium transition-colors md:h-8 md:px-3 md:text-xs disabled:opacity-50",
                   active
                     ? "border-[var(--jade)] bg-[var(--jade)] text-white"
                     : "border-[var(--ink-soft)]/20 bg-white text-[var(--ink-soft)] hover:border-[var(--jade)]/40",
@@ -337,8 +442,7 @@ export function StaySearch({ initialStays }: { initialStays: Homestay[] }) {
               className="flex min-h-0 flex-1 flex-col"
               onSubmit={(event) => {
                 event.preventDefault();
-                runSearch();
-                setSheetOpen(false);
+                submitSearch({ closeSheet: true });
               }}
             >
               <div className="flex-1 space-y-4 overflow-y-auto px-5 py-4">
@@ -359,10 +463,14 @@ export function StaySearch({ initialStays }: { initialStays: Homestay[] }) {
                 </button>
                 <Button
                   type="submit"
-                  disabled={pending}
+                  disabled={pending || aiPending}
                   className="h-11 min-w-[9rem] rounded-full bg-[var(--jade)] px-6 text-white hover:bg-[var(--jade-deep)]"
                 >
-                  {pending ? tx(copy.searching) : tx(copy.showStays)}
+                  {aiPending
+                    ? tx(copy.aiSearchSearching)
+                    : pending
+                      ? tx(copy.searching)
+                      : tx(copy.showStays)}
                 </Button>
               </div>
             </form>
@@ -375,7 +483,7 @@ export function StaySearch({ initialStays }: { initialStays: Homestay[] }) {
         className="hidden rounded-[1.75rem] border border-[var(--ink-soft)]/10 bg-white p-5 shadow-[0_18px_50px_-28px_rgba(18,63,54,0.35)] md:block"
         onSubmit={(event) => {
           event.preventDefault();
-          runSearch();
+          submitSearch();
         }}
       >
         <div className="grid grid-cols-2 items-end gap-3 xl:grid-cols-[minmax(0,1.35fr)_minmax(0,1.6fr)_repeat(2,minmax(0,0.95fr))_auto]">
@@ -386,10 +494,14 @@ export function StaySearch({ initialStays }: { initialStays: Homestay[] }) {
           <div className="col-span-2 flex justify-end xl:col-span-1">
             <Button
               type="submit"
-              disabled={pending}
+              disabled={pending || aiPending}
               className="h-11 min-w-[10rem] rounded-full bg-[var(--jade)] px-5 text-white hover:bg-[var(--jade-deep)] xl:w-full xl:min-w-[7.5rem]"
             >
-              {pending ? tx(copy.searching) : tx(copy.searchCta)}
+              {aiPending
+                ? tx(copy.aiSearchSearching)
+                : pending
+                  ? tx(copy.searching)
+                  : tx(copy.searchCta)}
             </Button>
           </div>
         </div>
@@ -400,6 +512,13 @@ export function StaySearch({ initialStays }: { initialStays: Homestay[] }) {
         {renderStayTypeChips(true)}
         {renderTagChips(true)}
       </div>
+
+      {understood ? (
+        <p className="text-sm text-[var(--jade-deep)]" aria-live="polite">
+          <span className="font-medium">{tx(copy.aiSearchUnderstood)}:</span>{" "}
+          {tx(understood)}
+        </p>
+      ) : null}
 
       <div className="flex flex-wrap items-end justify-between gap-x-4 gap-y-3">
         <div>
