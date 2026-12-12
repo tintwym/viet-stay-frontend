@@ -94,7 +94,7 @@ export function HomePageClient({
         <TravelAlertsBanner />
       </div>
 
-      <section className="border-y border-[var(--jade)]/10 bg-[var(--jade)]/[0.06]">
+      <section className="av-bay-band border-y border-[var(--lagoon)]/12">
         <div className="mx-auto max-w-6xl px-4 py-10 md:px-6 md:py-12 xl:max-w-7xl">
           <FadeIn>
             <h2 className="font-[family-name:var(--font-display),family-name:var(--font-myanmar)] text-3xl text-[var(--ink)] md:text-4xl">
@@ -234,7 +234,7 @@ export function HomePageClient({
         ) : null}
       </section>
 
-      <section className="border-t border-[var(--jade)]/10 bg-[color-mix(in_oklab,var(--mist)_94%,var(--jade)_6%)]">
+      <section className="av-bay-band-soft border-t border-[var(--lagoon)]/12">
         <div className="mx-auto max-w-6xl px-4 py-10 md:px-6 md:py-12 xl:max-w-7xl">
           <FadeIn>
             <div className="mx-auto max-w-xl">

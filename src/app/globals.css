@@ -57,6 +57,9 @@
   --jade: #1d6d5c;
   --jade-deep: #123f36;
   --lagoon: #2f7f90;
+  /* Coastal lagoon washes — mist × bay, not flat mint */
+  --mist-lagoon: #e8f1f3;
+  --bay-wash: color-mix(in oklab, var(--lagoon) 14%, var(--mist));
   /* Antique brass (was harsh orange) — reads with jade, not against it */
   --lantern: #a8843a;
   /* Champagne on photo heroes / dark jade */
@@ -106,11 +109,31 @@
     @apply bg-background text-foreground antialiased;
     overflow-x: clip;
     background-color: var(--mist);
+    /* Coastal lagoon: quiet mist + soft bay glow (not multi-blob mint noise) */
     background-image:
-      radial-gradient(ellipse 90% 55% at 8% -8%, #d2e8df 0%, transparent 58%),
-      radial-gradient(ellipse 70% 48% at 96% 4%, #d5e6ef 0%, transparent 52%),
-      linear-gradient(180deg, #eef5f2 0%, var(--mist) 28%, #eef4f6 72%, var(--mist) 100%);
+      radial-gradient(
+        ellipse 70% 50% at 92% 0%,
+        color-mix(in oklab, var(--lagoon) 18%, transparent) 0%,
+        transparent 58%
+      ),
+      radial-gradient(
+        ellipse 55% 42% at 6% 8%,
+        color-mix(in oklab, var(--jade) 10%, transparent) 0%,
+        transparent 55%
+      ),
+      linear-gradient(
+        180deg,
+        var(--mist-lagoon) 0%,
+        var(--mist) 32%,
+        color-mix(in oklab, var(--lagoon) 6%, var(--mist)) 68%,
+        var(--mist) 100%
+      );
     background-attachment: fixed;
+  }
+  @media (max-width: 767px) {
+    body {
+      background-attachment: scroll;
+    }
   }
   html {
     @apply font-sans;
@@ -311,6 +334,26 @@ html[lang="my"] .av-hero-support {
 .av-photo-card-muted {
   color: rgba(255, 255, 255, 0.94);
   text-shadow: 0 1px 2px rgba(8, 28, 24, 0.75);
+}
+
+/* Section bands — continuous with body coastal wash */
+.av-bay-band {
+  background:
+    linear-gradient(
+      180deg,
+      color-mix(in oklab, var(--lagoon) 7%, var(--mist)) 0%,
+      var(--bay-wash) 48%,
+      color-mix(in oklab, var(--jade) 5%, var(--mist)) 100%
+    );
+}
+
+.av-bay-band-soft {
+  background:
+    linear-gradient(
+      180deg,
+      color-mix(in oklab, var(--mist) 88%, var(--lagoon)) 0%,
+      var(--mist-lagoon) 100%
+    );
 }
 
 @media (prefers-reduced-motion: reduce) {
