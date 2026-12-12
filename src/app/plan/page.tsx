@@ -14,9 +14,11 @@ export default function PlanPage() {
       <PageHero
         title={tx(copy.planTitle)}
         support={tx(copy.planSupport)}
-        image="/images/ha-long.jpg"
-        imageAlt="Ha Long Bay limestone islands"
+        image="/images/mekong.jpg"
+        imageAlt="Quiet Mekong Delta waterways at soft light"
         compact
+        homeHref="/"
+        homeLabel={tx(copy.navHome)}
       />
       <PageContainer as="section" pull>
         <FadeIn>

@@ -69,19 +69,19 @@ export function SiteFooter() {
           </p>
         </div>
 
-        <div>
+        <div className="text-center md:text-left">
           <p className="text-[11px] font-semibold tracking-[0.14em] text-[var(--lantern-on-dark)] uppercase">
             {tx(copy.footerExplore)}
           </p>
-          <nav className="mt-2 grid grid-cols-2 gap-x-3 gap-y-1 text-[13px] text-white/85 md:mt-2.5 md:gap-y-1.5 md:text-sm">
+          <nav className="mt-2 grid grid-cols-2 gap-x-3 gap-y-1.5 text-[13px] text-white/85 md:mt-2.5 md:gap-y-1.5 md:text-sm md:text-left">
             {EXPLORE_LINKS.map(({ href, labelKey, icon: Icon }) => (
               <Link
                 key={href}
                 href={href}
-                className="inline-flex min-h-7 items-center gap-1.5 rounded-md transition-colors hover:text-white md:min-h-8 md:gap-2"
+                className="inline-flex min-h-8 items-center justify-center gap-1.5 rounded-md transition-colors hover:text-white md:min-h-8 md:justify-start md:gap-2"
               >
                 <Icon
-                  className="hidden size-3.5 shrink-0 text-[var(--lantern-on-dark)] md:block"
+                  className="size-3.5 shrink-0 text-[var(--lantern-on-dark)]"
                   aria-hidden
                 />
                 <span className="leading-snug">{tx(copy[labelKey])}</span>

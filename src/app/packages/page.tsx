@@ -19,9 +19,11 @@ export default function PackagesPage() {
       <PageHero
         title={tx(copy.packagesTitle)}
         support={tx(copy.packagesSupport)}
-        image="/images/ha-long.jpg"
-        imageAlt="Ha Long Bay in coastal mist"
+        image="/images/sapa.jpg"
+        imageAlt="Sapa terraces for coastal package journeys"
         compact
+        homeHref="/"
+        homeLabel={tx(copy.navHome)}
       />
       <PageContainer as="section" pull>
         {state.status === "loading" ? <LoadingBlock /> : null}

@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useState } from "react";
+import { CalendarDays, Info, Plane } from "lucide-react";
 import { useLocale } from "@/components/locale-provider";
 import { avPageClass } from "@/components/page-container";
 import { fetchAlerts } from "@/lib/api";
@@ -104,12 +105,19 @@ export function TravelAlertsBanner({ limit = 2 }: { limit?: number }) {
               <div className="flex items-start justify-between gap-3">
                 <span
                   className={cn(
-                    "rounded-full px-2 py-0.5 text-[10px] font-semibold tracking-wide uppercase",
+                    "inline-flex items-center gap-1.5 rounded-full px-2 py-0.5 text-[10px] font-semibold tracking-wide uppercase",
                     alert.severity === "warn"
                       ? "bg-[var(--lantern)]/15 text-[var(--lantern)]"
                       : "bg-[var(--jade)]/12 text-[var(--jade-deep)]",
                   )}
                 >
+                  {alert.kind === "holiday" ? (
+                    <CalendarDays className="size-3" aria-hidden />
+                  ) : alert.kind === "travel" ? (
+                    <Plane className="size-3" aria-hidden />
+                  ) : (
+                    <Info className="size-3" aria-hidden />
+                  )}
                   {kind}
                 </span>
                 <button

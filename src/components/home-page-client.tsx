@@ -3,7 +3,13 @@
 import { useMemo } from "react";
 import Image from "next/image";
 import Link from "next/link";
-import { Layers, Sparkles } from "lucide-react";
+import {
+  ClipboardList,
+  Compass,
+  Layers,
+  Map as MapIcon,
+  Sparkles,
+} from "lucide-react";
 import { ErrorBlock, LoadingBlock } from "@/components/loading-block";
 import { FadeIn } from "@/components/fade-in";
 import { HomestayCard } from "@/components/homestay-card";
@@ -62,9 +68,9 @@ export function HomePageClient({
           <p className="av-hero-support animate-hero-rise-delay-2 mt-3 max-w-sm text-sm leading-relaxed md:mt-4 md:max-w-lg md:text-lg">
             {tx(copy.heroSupport)}
           </p>
-          {/* Left: Stay + Tours · Right (md+): Packages + Plan — width matches headline */}
-          <div className="animate-hero-rise-delay-2 mt-6 flex w-full max-w-xl flex-col gap-3 sm:mt-8 md:max-w-2xl md:flex-row md:items-center md:justify-between md:gap-4">
-            <div className="flex flex-col gap-2.5 sm:flex-row sm:flex-wrap sm:items-center sm:gap-3">
+          {/* Stay + Tours · Packages + Plan (centered on mobile) */}
+          <div className="animate-hero-rise-delay-2 mt-6 flex w-full max-w-xl flex-col items-center gap-3 sm:mt-8 md:max-w-2xl md:flex-row md:items-center md:justify-between md:gap-4">
+            <div className="flex w-full flex-col gap-2.5 sm:w-auto sm:flex-row sm:flex-wrap sm:items-center sm:gap-3">
               <Link
                 href="/homestays"
                 className="inline-flex h-12 items-center justify-center rounded-full bg-white px-6 text-sm font-medium text-[var(--jade-deep)] shadow-[0_10px_30px_-18px_rgba(12,40,34,0.55)] transition hover:bg-white/90 sm:h-11"
@@ -79,7 +85,7 @@ export function HomePageClient({
               </Link>
             </div>
             <div
-              className="inline-flex w-fit max-w-full shrink-0 flex-wrap items-center gap-1 rounded-full bg-white/12 p-1 ring-1 ring-white/25 backdrop-blur-sm"
+              className="inline-flex w-fit max-w-full shrink-0 flex-wrap items-center justify-center gap-1 rounded-full bg-white/12 p-1 ring-1 ring-white/25 backdrop-blur-sm"
               aria-label="Featured tools"
             >
               <Link
@@ -114,12 +120,17 @@ export function HomePageClient({
           </FadeIn>
           <div className="mt-6 grid gap-8 md:grid-cols-3 md:gap-6">
             {[
-              { title: copy.step1Title, body: copy.step1Body },
-              { title: copy.step2Title, body: copy.step2Body },
-              { title: copy.step3Title, body: copy.step3Body },
-            ].map((step, i) => (
+              { title: copy.step1Title, body: copy.step1Body, icon: MapIcon },
+              { title: copy.step2Title, body: copy.step2Body, icon: ClipboardList },
+              { title: copy.step3Title, body: copy.step3Body, icon: Compass },
+            ].map((step, i) => {
+              const Icon = step.icon;
+              return (
               <FadeIn key={step.title.en} delayMs={i * 60}>
-                <p className="text-xs font-semibold tracking-[0.16em] text-[var(--lagoon)] uppercase">
+                <div className="flex size-11 items-center justify-center rounded-2xl bg-[var(--jade)]/10 text-[var(--jade-deep)]">
+                  <Icon className="size-5" aria-hidden />
+                </div>
+                <p className="mt-3 text-xs font-semibold tracking-[0.16em] text-[var(--lagoon)] uppercase">
                   0{i + 1}
                 </p>
                 <h3 className="mt-2 font-[family-name:var(--font-display),family-name:var(--font-myanmar)] text-2xl text-[var(--ink)]">
@@ -129,7 +140,8 @@ export function HomePageClient({
                   {tx(step.body)}
                 </p>
               </FadeIn>
-            ))}
+            );
+            })}
           </div>
         </PageContainer>
       </section>

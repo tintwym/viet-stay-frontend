@@ -43,6 +43,7 @@ import {
 } from "@/lib/dates";
 import { bookingConflictCopy } from "@/lib/booking-query";
 import type { BookingTarget } from "@/lib/types";
+import { cn } from "@/lib/utils";
 
 type FormState = {
   name: string;
@@ -57,6 +58,25 @@ type FormState = {
 };
 
 const BOOKING_DRAFT_KEY = "anviet-booking-draft";
+const NOTES_MAX = 500;
+
+const PHONE_COUNTRY_CODES = [
+  { value: "+84", label: "VN +84" },
+  { value: "+95", label: "MM +95" },
+  { value: "+66", label: "TH +66" },
+  { value: "+855", label: "KH +855" },
+  { value: "+856", label: "LA +856" },
+  { value: "+65", label: "SG +65" },
+  { value: "+60", label: "MY +60" },
+  { value: "+62", label: "ID +62" },
+  { value: "+81", label: "JP +81" },
+  { value: "+82", label: "KR +82" },
+  { value: "+86", label: "CN +86" },
+  { value: "+91", label: "IN +91" },
+  { value: "+61", label: "AU +61" },
+  { value: "+44", label: "UK +44" },
+  { value: "+1", label: "US/CA +1" },
+] as const;
 
 export function BookingForm() {
   const { locale, copy, tx } = useLocale();
@@ -74,6 +94,7 @@ export function BookingForm() {
   const [targets, setTargets] = useState<BookingTarget[]>([]);
   const [redemptions, setRedemptions] = useState<Redemption[]>([]);
   const [redemptionId, setRedemptionId] = useState("");
+  const [phoneCode, setPhoneCode] = useState("+84");
   const [form, setForm] = useState<FormState>(() => {
     const paramIn = searchParams.get("checkIn");
     const paramOut = searchParams.get("checkOut");
@@ -264,7 +285,9 @@ export function BookingForm() {
         await submitBooking({
           name: form.name.trim(),
           email: form.email.trim(),
-          phone: form.phone.trim() || undefined,
+          phone: form.phone.trim()
+            ? `${phoneCode} ${form.phone.trim()}`.replace(/\s+/g, " ")
+            : undefined,
           interest: form.interest,
           selection: form.selection || undefined,
           checkIn: form.checkIn,
@@ -439,7 +462,7 @@ export function BookingForm() {
         <legend className="px-1 text-xs font-semibold tracking-[0.14em] text-[var(--lantern)] uppercase">
           {tx(copy.formSectionTrip)}
         </legend>
-        <div className="grid gap-4 md:grid-cols-2">
+        <div className="grid gap-4">
           <div className="flex flex-col gap-1.5">
             <Label htmlFor="interest">{tx(copy.formType)}</Label>
             <Select
@@ -456,7 +479,7 @@ export function BookingForm() {
                 update("selection", "");
               }}
             >
-              <SelectTrigger id="interest" className={fieldClass}>
+              <SelectTrigger id="interest" className={cn(fieldClass, "w-full")}>
                 <SelectValue />
               </SelectTrigger>
               <SelectContent>
@@ -467,14 +490,14 @@ export function BookingForm() {
               </SelectContent>
             </Select>
           </div>
-          <div className="flex flex-col gap-1.5 md:col-span-2">
+          <div className="flex flex-col gap-1.5">
             <Label htmlFor="selection">{tx(copy.formSelection)}</Label>
             <Select
               items={options.map((item) => ({ value: item.value, label: tx(item.label) }))}
               value={form.selection || null}
               onValueChange={(value) => update("selection", value ?? "")}
             >
-              <SelectTrigger id="selection" className={fieldClass}>
+              <SelectTrigger id="selection" className={cn(fieldClass, "w-full")}>
                 <SelectValue placeholder={tx(copy.formSelectionPlaceholder)} />
               </SelectTrigger>
               <SelectContent>
@@ -574,16 +597,41 @@ export function BookingForm() {
           </div>
           <div className="flex flex-col gap-1.5 md:col-span-2">
             <Label htmlFor="phone">{tx(copy.formPhone)}</Label>
-            <Input
-              id="phone"
-              type="tel"
-              inputMode="tel"
-              className={fieldClass}
-              placeholder={tx(copy.formPhonePlaceholder)}
-              value={form.phone}
-              onChange={(e) => update("phone", e.target.value)}
-              autoComplete="tel"
-            />
+            <div className="grid grid-cols-[8.5rem_minmax(0,1fr)] gap-2">
+              <Select
+                items={PHONE_COUNTRY_CODES.map((item) => ({
+                  value: item.value,
+                  label: item.label,
+                }))}
+                value={phoneCode}
+                onValueChange={(value) => value && setPhoneCode(value)}
+              >
+                <SelectTrigger
+                  id="phone-code"
+                  className={fieldClass}
+                  aria-label={tx(copy.formPhoneCode)}
+                >
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent>
+                  {PHONE_COUNTRY_CODES.map((item) => (
+                    <SelectItem key={item.value} value={item.value}>
+                      {item.label}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+              <Input
+                id="phone"
+                type="tel"
+                inputMode="tel"
+                className={fieldClass}
+                placeholder={tx(copy.formPhonePlaceholder)}
+                value={form.phone}
+                onChange={(e) => update("phone", e.target.value)}
+                autoComplete="tel-national"
+              />
+            </div>
           </div>
         </div>
       </fieldset>
@@ -628,7 +676,7 @@ export function BookingForm() {
           </p>
         </div>
       ) : (
-        <p className="text-sm text-[var(--ink-soft)]">
+        <p className="rounded-xl border border-[var(--jade)]/15 bg-white/70 px-3 py-2.5 text-sm leading-relaxed text-[var(--ink-soft)]">
           <button
             type="button"
             onClick={() => openAuth("login")}
@@ -642,15 +690,22 @@ export function BookingForm() {
       )}
 
       <div className="flex flex-col gap-1.5">
-        <Label htmlFor="message">{tx(copy.formMessage)}</Label>
+        <div className="flex items-end justify-between gap-3">
+          <Label htmlFor="message">{tx(copy.formMessage)}</Label>
+          <span className="text-xs tabular-nums text-[var(--ink-soft)]">
+            {form.message.length}/{NOTES_MAX}
+          </span>
+        </div>
         <Textarea
           id="message"
           rows={3}
+          maxLength={NOTES_MAX}
           className="shadow-none"
           placeholder={tx(copy.formMessagePlaceholder)}
           value={form.message}
-          onChange={(e) => update("message", e.target.value)}
+          onChange={(e) => update("message", e.target.value.slice(0, NOTES_MAX))}
         />
+        <p className="text-xs text-[var(--ink-soft)]">{tx(copy.formMessageLimitHint)}</p>
       </div>
       </fieldset>
 

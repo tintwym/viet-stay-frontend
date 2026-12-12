@@ -77,6 +77,7 @@ export function StaySearch({ initialStays }: { initialStays: Homestay[] }) {
   const [view, setView] = useState<"list" | "map">("list");
   const [understood, setUnderstood] = useState<LocalizedString | null>(null);
   const [aiPending, setAiPending] = useState(false);
+  const [visibleCount, setVisibleCount] = useState(9);
 
   const nights = nightsBetween(checkIn, checkOut);
   const hasDates = nights > 0;
@@ -224,6 +225,7 @@ export function StaySearch({ initialStays }: { initialStays: Homestay[] }) {
           checkOut: nextHasDates ? nextCheckOut : undefined,
         });
         setStays(data);
+        setVisibleCount(9);
         if (options?.closeSheet) setSheetOpen(false);
       } catch {
         setError("load");
@@ -580,18 +582,32 @@ export function StaySearch({ initialStays }: { initialStays: Homestay[] }) {
       ) : null}
 
       {!error && stays.length > 0 && view === "list" ? (
-        <div
-          className={cn(
-            "grid gap-4 sm:gap-5 md:grid-cols-2 md:gap-6 xl:grid-cols-3",
-            pending && "opacity-60 transition-opacity",
-          )}
-          aria-busy={pending}
-        >
-          {stays.map((stay, i) => (
-            <FadeIn key={stay.slug} delayMs={Math.min(i, 5) * 35}>
-              <HomestayCard stay={stay} query={stayQuery} nights={nights} />
-            </FadeIn>
-          ))}
+        <div className="space-y-6">
+          <div
+            className={cn(
+              "grid gap-4 sm:gap-5 md:grid-cols-2 md:gap-6 xl:grid-cols-3",
+              pending && "opacity-60 transition-opacity",
+            )}
+            aria-busy={pending}
+          >
+            {stays.slice(0, visibleCount).map((stay, i) => (
+              <FadeIn key={stay.slug} delayMs={Math.min(i, 5) * 35}>
+                <HomestayCard stay={stay} query={stayQuery} nights={nights} />
+              </FadeIn>
+            ))}
+          </div>
+          {stays.length > visibleCount ? (
+            <div className="flex justify-center">
+              <Button
+                type="button"
+                variant="outline"
+                className="rounded-full px-6"
+                onClick={() => setVisibleCount((n) => n + 9)}
+              >
+                {tx(copy.showMoreStays)} ({stays.length - visibleCount})
+              </Button>
+            </div>
+          ) : null}
         </div>
       ) : null}
     </div>

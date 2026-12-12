@@ -43,19 +43,21 @@ export default function TravelTipsPage() {
               {tx(copy.travelTipsMoneyBody)}
             </p>
           </article>
-          <div className="flex flex-wrap gap-3">
-            <Link
-              href="/phrases"
-              className="inline-flex h-11 items-center justify-center rounded-full border border-[var(--jade)]/30 px-5 text-sm font-medium text-[var(--jade-deep)] hover:bg-[var(--mist)]"
-            >
-              {tx(copy.phrasesTitle)}
-            </Link>
-            <Link
-              href="/booking"
-              className="inline-flex h-11 items-center justify-center rounded-full bg-[var(--jade)] px-5 text-sm font-medium text-white hover:bg-[var(--jade-deep)]"
-            >
-              {tx(copy.navBooking)}
-            </Link>
+          <div className="rounded-2xl border border-[var(--line)] bg-white p-5 shadow-[0_12px_36px_-28px_rgba(18,63,54,0.3)]">
+            <div className="flex flex-wrap gap-3">
+              <Link
+                href="/phrases"
+                className="inline-flex h-11 items-center justify-center rounded-full border border-[var(--jade)]/30 bg-white px-5 text-sm font-medium text-[var(--jade-deep)] hover:bg-[var(--mist)]"
+              >
+                {tx(copy.phrasesTitle)}
+              </Link>
+              <Link
+                href="/booking"
+                className="inline-flex h-11 items-center justify-center rounded-full bg-[var(--jade)] px-5 text-sm font-medium text-white hover:bg-[var(--jade-deep)]"
+              >
+                {tx(copy.navBooking)}
+              </Link>
+            </div>
           </div>
         </div>
       </PageContainer>

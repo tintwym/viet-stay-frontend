@@ -19,18 +19,18 @@ function BookingContent() {
         image="/images/mekong.jpg"
         imageAlt="Green Mekong Delta waterways"
         compact
+        homeHref="/"
+        homeLabel={tx(copy.navHome)}
       />
       <PageContainer as="section" pull>
-        <div className="max-w-2xl space-y-5">
+        <div className="mx-auto flex w-full max-w-2xl flex-col items-stretch gap-5">
           <FadeIn>
-            <div className="space-y-5">
-              <div className="hidden sm:block">
-                <InquiryTrust />
-              </div>
-              <div className="av-marketing-surface p-5 sm:p-8">
-                <BookingForm />
-              </div>
+            <div className="av-marketing-surface p-5 sm:p-8">
+              <BookingForm />
             </div>
+          </FadeIn>
+          <FadeIn delayMs={40}>
+            <InquiryTrust />
           </FadeIn>
         </div>
       </PageContainer>

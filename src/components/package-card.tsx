@@ -26,7 +26,7 @@ export function PackageCard({ pkg }: { pkg: TravelPackage }) {
             className="object-cover transition-transform duration-[400ms] group-hover:scale-[1.03] motion-reduce:transition-none motion-reduce:group-hover:scale-100"
           />
           <div className="av-photo-card-scrim absolute inset-0" />
-          <div className="absolute left-4 top-4 rounded-full border border-white/40 bg-[var(--jade-deep)]/55 px-2.5 py-0.5 text-[10px] font-semibold tracking-[0.14em] text-white uppercase shadow-sm backdrop-blur-sm">
+          <div className="absolute top-4 left-4 z-[1] inline-flex h-7 items-center rounded-full border border-white/35 bg-[var(--jade-deep)]/70 px-3 text-[10px] font-semibold tracking-[0.16em] text-white uppercase shadow-[0_6px_16px_-8px_rgba(8,28,24,0.65)] backdrop-blur-[2px]">
             {tx(copy.packageCombo)}
           </div>
           <div className="av-photo-card-copy absolute inset-x-0 bottom-0 px-4 pt-12 pb-4">

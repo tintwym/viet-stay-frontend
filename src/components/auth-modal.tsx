@@ -228,9 +228,10 @@ function AuthModal({
         <Dialog.Backdrop className="fixed inset-0 z-[60] bg-[var(--jade-deep)]/45 backdrop-blur-[2px] transition-opacity duration-200 data-[ending-style]:opacity-0 data-[starting-style]:opacity-0" />
         <Dialog.Popup
           className={cn(
-            "fixed top-1/2 left-1/2 z-[61] flex max-h-[min(92svh,720px)] w-[min(100%-1.5rem,26rem)] -translate-x-1/2 -translate-y-1/2 flex-col overflow-hidden rounded-[1.75rem] border border-[var(--ink-soft)]/10 bg-white shadow-[0_28px_80px_-36px_rgba(18,63,54,0.55)] outline-none",
+            "fixed top-1/2 left-1/2 z-[61] flex max-h-[min(90svh,720px)] w-[min(100%-1.5rem,26rem)] -translate-x-1/2 -translate-y-1/2 flex-col overflow-hidden rounded-[1.75rem] border border-[var(--ink-soft)]/10 bg-white shadow-[0_28px_80px_-36px_rgba(18,63,54,0.55)] outline-none",
             "transition-all duration-200 data-[ending-style]:scale-[0.97] data-[ending-style]:opacity-0 data-[starting-style]:scale-[0.97] data-[starting-style]:opacity-0",
           )}
+          style={{ margin: 0 }}
         >
           <div className="relative border-b border-[var(--ink-soft)]/10 bg-[linear-gradient(180deg,color-mix(in_oklab,var(--mist)_70%,white)_0%,white_100%)] px-5 pt-5 pb-4">
             <Dialog.Close

@@ -1,6 +1,8 @@
 "use client";
 
 import Image from "next/image";
+import Link from "next/link";
+import { ArrowLeft } from "lucide-react";
 import { FadeIn } from "@/components/fade-in";
 import { avPageClass } from "@/components/page-container";
 import { cn } from "@/lib/utils";
@@ -11,12 +13,17 @@ export function PageHero({
   image,
   imageAlt,
   compact = false,
+  homeHref = "/",
+  homeLabel,
 }: {
   title: string;
   support: string;
   image: string;
   imageAlt: string;
   compact?: boolean;
+  /** Show a back-to-home control in the hero (Packages / Plan). */
+  homeHref?: string | null;
+  homeLabel?: string;
 }) {
   return (
     <section
@@ -47,9 +54,19 @@ export function PageHero({
         )}
       >
         <FadeIn>
-          <p className="av-hero-eyebrow mb-2 text-xs font-semibold tracking-[0.18em] uppercase md:mb-3">
-            An Việt
-          </p>
+          {homeHref && homeLabel ? (
+            <Link
+              href={homeHref}
+              className="av-hero-support mb-3 inline-flex items-center gap-1.5 text-sm font-medium text-white/90 underline-offset-4 hover:text-white hover:underline"
+            >
+              <ArrowLeft className="size-4" aria-hidden />
+              {homeLabel}
+            </Link>
+          ) : (
+            <p className="av-hero-eyebrow mb-2 text-xs font-semibold tracking-[0.18em] uppercase md:mb-3">
+              An Việt
+            </p>
+          )}
           <h1 className="av-hero-title max-w-2xl font-[family-name:var(--font-display),family-name:var(--font-myanmar)] text-[2rem] leading-[1.28] [overflow-wrap:anywhere] md:max-w-3xl md:text-5xl md:leading-[1.1] xl:text-[3.25rem]">
             {title}
           </h1>

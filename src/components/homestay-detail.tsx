@@ -264,34 +264,36 @@ export function HomestayDetail({ stay }: { stay: Homestay }) {
             </FadeIn>
 
             <FadeIn className="mt-10" delayMs={90}>
-              <h2 className="font-[family-name:var(--font-display),family-name:var(--font-myanmar)] text-3xl text-[var(--ink)]">
-                {tx(copy.gettingHereTitle)}
-              </h2>
-              {!stay.gettingHere ? (
-                <p className="mt-2 text-sm text-[var(--ink-soft)]">{tx(copy.gettingHereSupport)}</p>
-              ) : null}
-              <p className="mt-3 max-w-none break-words text-base leading-relaxed text-[var(--ink-soft)]">
-                {stay.gettingHere ? tx(stay.gettingHere) : tx(copy.gettingHereSupport)}
-              </p>
-              {mapHref ? (
-                <a
-                  href={mapHref}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="mt-4 inline-flex items-center gap-2 rounded-full border border-[var(--jade)]/25 bg-[var(--mist)]/80 px-4 py-2 text-sm font-medium text-[var(--jade-deep)] transition-colors hover:border-[var(--jade)]/45 hover:bg-white"
-                >
-                  <MapPin className="size-4 shrink-0 text-[var(--lantern)]" aria-hidden />
-                  {tx(copy.openInMaps)}
-                </a>
-              ) : null}
-              {stay.grabTip ? (
-                <div className="mt-5 rounded-2xl border border-[var(--ink-soft)]/10 bg-white/70 px-4 py-3 text-sm leading-relaxed text-[var(--ink-soft)]">
-                  <p className="text-xs font-semibold tracking-wide text-[var(--lantern)] uppercase">
-                    {tx(copy.grabTipTitle)}
-                  </p>
-                  <p className="mt-1">{tx(stay.grabTip)}</p>
-                </div>
-              ) : null}
+              <div className="rounded-2xl border border-[var(--ink-soft)]/10 bg-white px-5 py-5 shadow-[0_12px_36px_-28px_rgba(18,63,54,0.35)]">
+                <h2 className="font-[family-name:var(--font-display),family-name:var(--font-myanmar)] text-3xl text-[var(--ink)]">
+                  {tx(copy.gettingHereTitle)}
+                </h2>
+                {!stay.gettingHere ? (
+                  <p className="mt-2 text-sm text-[var(--ink-soft)]">{tx(copy.gettingHereSupport)}</p>
+                ) : null}
+                <p className="mt-3 max-w-none break-words text-base leading-relaxed text-[var(--ink-soft)]">
+                  {stay.gettingHere ? tx(stay.gettingHere) : tx(copy.gettingHereSupport)}
+                </p>
+                {mapHref ? (
+                  <a
+                    href={mapHref}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="mt-4 inline-flex items-center gap-2 rounded-full border border-[var(--jade)]/25 bg-[var(--mist)] px-4 py-2 text-sm font-medium text-[var(--jade-deep)] transition-colors hover:border-[var(--jade)]/45 hover:bg-[var(--mist-deep)]"
+                  >
+                    <MapPin className="size-4 shrink-0 text-[var(--lantern)]" aria-hidden />
+                    {tx(copy.openInMaps)}
+                  </a>
+                ) : null}
+                {stay.grabTip ? (
+                  <div className="mt-5 rounded-2xl border border-[var(--ink-soft)]/10 bg-[var(--mist)]/80 px-4 py-3 text-sm leading-relaxed text-[var(--ink-soft)]">
+                    <p className="text-xs font-semibold tracking-wide text-[var(--lantern)] uppercase">
+                      {tx(copy.grabTipTitle)}
+                    </p>
+                    <p className="mt-1">{tx(stay.grabTip)}</p>
+                  </div>
+                ) : null}
+              </div>
             </FadeIn>
 
             <section

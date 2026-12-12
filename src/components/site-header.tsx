@@ -114,8 +114,8 @@ export function SiteHeader() {
           : "bg-transparent",
       )}
     >
-      <div className={cn(avPageClass, "flex h-14 items-center justify-between gap-3 md:h-[3.75rem]")}>
-        {/* Left: brand + primary links */}
+      <div className={cn(avPageClass, "relative flex h-14 items-center justify-between gap-3 md:h-[3.75rem]")}>
+        {/* Left: brand (also Home) */}
         <div className="flex min-w-0 items-center gap-3 md:gap-5">
           <Link
             href="/"
@@ -132,22 +132,23 @@ export function SiteHeader() {
             />
             <span className="hidden truncate min-[420px]:inline">{copy.brandMark}</span>
           </Link>
-
-          <nav
-            className="hidden min-w-0 items-center gap-0.5 md:flex"
-            aria-label="Primary"
-          >
-            {primaryLinks.map((link) => (
-              <Link
-                key={link.href}
-                href={link.href}
-                className={navLinkClass(isActive(link.href))}
-              >
-                {link.label}
-              </Link>
-            ))}
-          </nav>
         </div>
+
+        {/* Center: primary links (desktop) */}
+        <nav
+          className="absolute top-1/2 left-1/2 hidden -translate-x-1/2 -translate-y-1/2 items-center gap-0.5 md:flex"
+          aria-label="Primary"
+        >
+          {primaryLinks.map((link) => (
+            <Link
+              key={link.href}
+              href={link.href}
+              className={navLinkClass(isActive(link.href))}
+            >
+              {link.label}
+            </Link>
+          ))}
+        </nav>
 
         {/* Right: utilities only */}
         <div className="flex shrink-0 items-center gap-1">
