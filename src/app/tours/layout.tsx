@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 
-const title = "Vietnam tours";
+const title = "Vietnam Tours";
 const description =
   "Guided routes across Vietnam — Ha Long & Sapa, Hoi An & Hue, the Mekong Delta — with clear day-by-day plans.";
 

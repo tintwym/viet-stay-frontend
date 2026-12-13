@@ -263,8 +263,8 @@ export function HomePageClient({
       <section className="av-bay-band-soft border-t border-[var(--lagoon)]/12">
         <PageContainer className="py-10 md:py-12">
           <FadeIn>
-            <div className="max-w-xl">
-              <InquiryTrust />
+            <div className="mx-auto max-w-xl">
+              <InquiryTrust align="center" />
             </div>
           </FadeIn>
         </PageContainer>

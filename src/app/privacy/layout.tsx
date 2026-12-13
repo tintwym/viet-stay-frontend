@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 
-const title = "Privacy policy";
+const title = "Privacy Policy";
 const description =
   "What An Việt collects when you inquire or sign in, how we use cookies and session data, and how to reach us with privacy questions.";
 

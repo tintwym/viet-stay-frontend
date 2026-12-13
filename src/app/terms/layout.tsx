@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 
-const title = "Guest terms of service";
+const title = "Guest Terms of Service";
 const description =
   "How An Việt handles booking inquiries, guest accounts, and An Points — a calm guide for planning Vietnam stays and tours.";
 
