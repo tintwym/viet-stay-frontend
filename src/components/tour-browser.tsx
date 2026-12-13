@@ -424,10 +424,12 @@ export function TourBrowser({ tours }: { tours: Tour[] }) {
       <div className="hidden space-y-4 md:block">
         <div className="rounded-2xl border border-[var(--ink-soft)]/12 bg-white p-4 shadow-[0_18px_50px_-28px_rgba(18,63,54,0.28)] md:p-5">
           <div className="flex flex-wrap items-center gap-3">{renderAiSearch()}</div>
-          <div className="mt-4 flex flex-col gap-3 border-t border-[var(--ink-soft)]/10 pt-4 lg:flex-row lg:flex-wrap lg:items-center">
-            <div className="flex shrink-0 items-center gap-2">
-              <MapPin className="size-3.5 text-[var(--jade-deep)]" aria-hidden />
-              <span className="text-sm text-[var(--ink-soft)]">{tx(copy.tourRegion)}:</span>
+          <div className="mt-4 flex flex-col gap-3 border-t border-[var(--ink-soft)]/10 pt-4">
+            <div className="flex min-w-0 flex-wrap items-center gap-2">
+              <span className="inline-flex shrink-0 items-center gap-1.5 text-sm text-[var(--ink-soft)]">
+                <MapPin className="size-3.5 text-[var(--jade-deep)]" aria-hidden />
+                {tx(copy.tourRegion)}:
+              </span>
               <Select
                 items={[
                   { value: "all", label: tx(copy.tourAllRegions) },
@@ -448,9 +450,9 @@ export function TourBrowser({ tours }: { tours: Tour[] }) {
                   ))}
                 </SelectContent>
               </Select>
+              {renderHubChips()}
             </div>
-            {renderHubChips()}
-            <div className="flex flex-1 flex-wrap items-center justify-between gap-3 lg:justify-end">
+            <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
               {renderFormatChips()}
               {renderSort("tour-sort")}
             </div>
