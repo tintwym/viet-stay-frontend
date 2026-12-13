@@ -3,7 +3,22 @@
 import { useMemo, useState, useTransition } from "react";
 import dynamic from "next/dynamic";
 import { Dialog } from "@base-ui/react/dialog";
-import { LayoutGrid, Map as MapIcon, Search, SlidersHorizontal, X } from "lucide-react";
+import {
+  Building2,
+  Home,
+  Hotel,
+  LayoutGrid,
+  Map as MapIcon,
+  MapPin,
+  Plane,
+  Search,
+  SlidersHorizontal,
+  Snowflake,
+  Umbrella,
+  Users,
+  Wifi,
+  X,
+} from "lucide-react";
 import { DateRangeFields } from "@/components/date-range-fields";
 import { ErrorBlock, LoadingBlock } from "@/components/loading-block";
 import { FadeIn } from "@/components/fade-in";
@@ -36,19 +51,19 @@ const StaysMap = dynamic(
 );
 
 export const STAY_TYPES = [
-  { value: "", labelKey: "stayTypeAll" as const },
-  { value: "homestay", labelKey: "stayTypeHomestay" as const },
-  { value: "hotel", labelKey: "stayTypeHotel" as const },
+  { value: "", labelKey: "stayTypeAll" as const, Icon: Building2 },
+  { value: "homestay", labelKey: "stayTypeHomestay" as const, Icon: Home },
+  { value: "hotel", labelKey: "stayTypeHotel" as const, Icon: Hotel },
 ] as const;
 
 export const FILTER_TAGS = [
-  { value: "", labelKey: "filterAll" as const },
-  { value: "beach", labelKey: "filterBeach" as const },
-  { value: "city-center", labelKey: "filterCityCenter" as const },
-  { value: "near-airport", labelKey: "filterAirport" as const },
-  { value: "family", labelKey: "filterFamily" as const },
-  { value: "wifi", labelKey: "filterWifi" as const },
-  { value: "ac", labelKey: "filterAc" as const },
+  { value: "", labelKey: "filterAll" as const, Icon: null },
+  { value: "beach", labelKey: "filterBeach" as const, Icon: Umbrella },
+  { value: "city-center", labelKey: "filterCityCenter" as const, Icon: Building2 },
+  { value: "near-airport", labelKey: "filterAirport" as const, Icon: Plane },
+  { value: "family", labelKey: "filterFamily" as const, Icon: Users },
+  { value: "wifi", labelKey: "filterWifi" as const, Icon: Wifi },
+  { value: "ac", labelKey: "filterAc" as const, Icon: Snowflake },
 ];
 
 const NEIGHBORHOODS = [
@@ -261,13 +276,19 @@ export function StaySearch({ initialStays }: { initialStays: Homestay[] }) {
         <Label htmlFor={`${prefix}-q`} className={cn(hideLabel && "sr-only")}>
           {tx(copy.searchStay)}
         </Label>
-        <Input
-          id={`${prefix}-q`}
-          value={q}
-          onChange={(e) => setQ(e.target.value)}
-          placeholder={tx(copy.aiSearchPlaceholder)}
-          className="shadow-none"
-        />
+        <div className="relative">
+          <Search
+            className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-[var(--ink-soft)]"
+            aria-hidden
+          />
+          <Input
+            id={`${prefix}-q`}
+            value={q}
+            onChange={(e) => setQ(e.target.value)}
+            placeholder={tx(copy.aiSearchPlaceholder)}
+            className="shadow-none pl-9"
+          />
+        </div>
       </div>
     );
   }
@@ -290,7 +311,10 @@ export function StaySearch({ initialStays }: { initialStays: Homestay[] }) {
   function renderGuests(prefix: string) {
     return (
       <div className="flex min-w-0 flex-col gap-1.5">
-        <Label htmlFor={`${prefix}-guests`}>{tx(copy.formGuests)}</Label>
+        <Label htmlFor={`${prefix}-guests`} className="inline-flex items-center gap-1.5">
+          <Users className="size-3.5 text-[var(--jade-deep)]" aria-hidden />
+          {tx(copy.formGuests)}
+        </Label>
         <GuestStepper id={`${prefix}-guests`} value={guests} onChange={setGuests} />
       </div>
     );
@@ -299,7 +323,13 @@ export function StaySearch({ initialStays }: { initialStays: Homestay[] }) {
   function renderNeighborhood(prefix: string) {
     return (
       <div className="flex min-w-0 flex-col gap-1.5">
-        <Label htmlFor={`${prefix}-neighborhood`}>{tx(copy.neighborhood)}</Label>
+        <Label
+          htmlFor={`${prefix}-neighborhood`}
+          className="inline-flex items-center gap-1.5"
+        >
+          <MapPin className="size-3.5 text-[var(--jade-deep)]" aria-hidden />
+          {tx(copy.neighborhood)}
+        </Label>
         <Select
           items={[
             { value: "any", label: tx(copy.anyNeighborhood) },
@@ -339,6 +369,7 @@ export function StaySearch({ initialStays }: { initialStays: Homestay[] }) {
         >
           {STAY_TYPES.map((item) => {
             const active = stayType === item.value;
+            const Icon = item.Icon;
             return (
               <button
                 key={item.value || "stay-all"}
@@ -350,12 +381,13 @@ export function StaySearch({ initialStays }: { initialStays: Homestay[] }) {
                   if (immediate) runSearch(tag, item.value);
                 }}
                 className={cn(
-                  "h-9 shrink-0 rounded-full border px-4 text-sm font-medium transition-colors md:h-8 md:px-3 md:text-xs disabled:opacity-50",
+                  "inline-flex h-9 shrink-0 items-center gap-1.5 rounded-full border px-4 text-sm font-medium transition-colors md:h-8 md:px-3 md:text-xs disabled:opacity-50",
                   active
-                    ? "border-[var(--jade)] bg-[var(--jade)] text-white"
-                    : "border-[var(--ink-soft)]/20 bg-white text-[var(--ink-soft)] hover:border-[var(--jade)]/40",
+                    ? "border-[var(--jade-deep)] bg-[var(--jade-deep)] text-white"
+                    : "border-[var(--ink)]/25 bg-white text-[var(--ink)] hover:border-[var(--jade)]/40",
                 )}
               >
+                <Icon className="size-3.5" aria-hidden />
                 {tx(copy[item.labelKey])}
               </button>
             );
@@ -374,6 +406,7 @@ export function StaySearch({ initialStays }: { initialStays: Homestay[] }) {
         <div role="group" aria-label={tx(copy.filterAll)} className="flex flex-wrap gap-2">
           {FILTER_TAGS.map((item) => {
             const active = tag === item.value;
+            const Icon = item.Icon;
             return (
               <button
                 key={item.value || "all"}
@@ -385,12 +418,13 @@ export function StaySearch({ initialStays }: { initialStays: Homestay[] }) {
                   if (immediate) runSearch(item.value, stayType);
                 }}
                 className={cn(
-                  "h-9 shrink-0 rounded-full border px-4 text-sm font-medium transition-colors md:h-8 md:px-3 md:text-xs disabled:opacity-50",
+                  "inline-flex h-9 shrink-0 items-center gap-1.5 rounded-full border px-4 text-sm font-medium transition-colors md:h-8 md:px-3 md:text-xs disabled:opacity-50",
                   active
-                    ? "border-[var(--jade)] bg-[var(--jade)] text-white"
-                    : "border-[var(--ink-soft)]/20 bg-white text-[var(--ink-soft)] hover:border-[var(--jade)]/40",
+                    ? "border-[var(--jade-deep)] bg-[var(--jade-deep)] text-white"
+                    : "border-[var(--ink)]/25 bg-white text-[var(--ink)] hover:border-[var(--jade)]/40",
                 )}
               >
+                {Icon ? <Icon className="size-3.5" aria-hidden /> : null}
                 {tx(copy[item.labelKey])}
               </button>
             );
@@ -497,8 +531,9 @@ export function StaySearch({ initialStays }: { initialStays: Homestay[] }) {
             <Button
               type="submit"
               disabled={pending || aiPending}
-              className="h-11 min-w-[10rem] rounded-full bg-[var(--jade)] px-5 text-white hover:bg-[var(--jade-deep)] xl:w-full xl:min-w-[7.5rem]"
+              className="inline-flex h-11 min-w-[10rem] items-center justify-center gap-2 rounded-full bg-[var(--jade-deep)] px-5 text-white hover:bg-[var(--jade)] xl:w-full xl:min-w-[7.5rem]"
             >
+              <Search className="size-4" aria-hidden />
               {aiPending
                 ? tx(copy.aiSearchSearching)
                 : pending
@@ -509,9 +544,10 @@ export function StaySearch({ initialStays }: { initialStays: Homestay[] }) {
         </div>
       </form>
 
-      {/* Desktop / tablet: keep chip rows inline under the search form */}
-      <div className="hidden space-y-2 md:block">
+      {/* Desktop / tablet: stay type + amenity chips in one row */}
+      <div className="hidden items-center gap-3 overflow-x-auto md:flex">
         {renderStayTypeChips(true)}
+        <span className="h-7 w-px shrink-0 bg-[var(--ink-soft)]/25" aria-hidden />
         {renderTagChips(true)}
       </div>
 

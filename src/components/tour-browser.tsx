@@ -2,7 +2,21 @@
 
 import { FormEvent, useMemo, useState, useTransition } from "react";
 import { Dialog } from "@base-ui/react/dialog";
-import { Search, SlidersHorizontal, Sparkles, X } from "lucide-react";
+import {
+  ArrowUpDown,
+  Bridge,
+  CalendarDays,
+  MapPin,
+  Mountain,
+  Sailboat,
+  Search,
+  SlidersHorizontal,
+  Sparkles,
+  Sun,
+  Timer,
+  Umbrella,
+  X,
+} from "lucide-react";
 import { useApiData } from "@/hooks/use-api-data";
 import { fetchUpcomingTourDepartures, interpretCatalogSearch } from "@/lib/api";
 import { FadeIn } from "@/components/fade-in";
@@ -38,13 +52,23 @@ type FormatKey = (typeof FORMATS)[number]["key"];
 type SortKey = (typeof SORTS)[number]["key"];
 type BaseCityFilter = "all" | "da-nang" | "north" | "mekong" | "central";
 
-const HUB_FILTERS: { key: BaseCityFilter; label: UiKey }[] = [
-  { key: "all", label: "filterAll" },
-  { key: "da-nang", label: "tourFromDaNang" },
-  { key: "north", label: "tourHubNorth" },
-  { key: "mekong", label: "tourHubMekong" },
-  { key: "central", label: "tourHubCentral" },
+const HUB_FILTERS: {
+  key: BaseCityFilter;
+  label: UiKey;
+  Icon: typeof MapPin;
+}[] = [
+  { key: "all", label: "filterAll", Icon: MapPin },
+  { key: "central", label: "tourHubCentral", Icon: Umbrella },
+  { key: "north", label: "tourHubNorth", Icon: Mountain },
+  { key: "mekong", label: "tourHubMekong", Icon: Sailboat },
+  { key: "da-nang", label: "tourFromDaNang", Icon: Bridge },
 ];
+
+const FORMAT_ICONS = {
+  any: CalendarDays,
+  day: Sun,
+  multi: CalendarDays,
+} as const;
 
 function Chip({
   active,
@@ -61,10 +85,10 @@ function Chip({
       aria-pressed={active}
       onClick={onClick}
       className={cn(
-        "h-9 shrink-0 rounded-full border px-4 text-sm font-medium transition-colors md:h-8 md:px-3 md:text-xs",
+        "inline-flex h-9 shrink-0 items-center gap-1.5 rounded-full border px-4 text-sm font-medium transition-colors md:h-8 md:px-3 md:text-xs",
         active
-          ? "border-[var(--jade)] bg-[var(--jade)] text-white"
-          : "border-[var(--ink-soft)]/20 bg-white text-[var(--ink-soft)] hover:border-[var(--jade)]/40",
+          ? "border-[var(--jade-deep)] bg-[var(--jade-deep)] text-white"
+          : "border-[var(--ink)]/25 bg-white text-[var(--ink)] hover:border-[var(--jade)]/40",
       )}
     >
       {children}
@@ -180,15 +204,19 @@ export function TourBrowser({ tours }: { tours: Tour[] }) {
   function renderHubChips() {
     return (
       <div role="group" aria-label={tx(copy.tourFromDaNang)} className="flex flex-wrap gap-2">
-        {HUB_FILTERS.map((item) => (
-          <Chip
-            key={item.key}
-            active={baseHub === item.key}
-            onClick={() => setBaseHub(item.key)}
-          >
-            {tx(copy[item.label] as LocalizedString)}
-          </Chip>
-        ))}
+        {HUB_FILTERS.filter((item) => item.key !== "all").map((item) => {
+          const Icon = item.Icon;
+          return (
+            <Chip
+              key={item.key}
+              active={baseHub === item.key}
+              onClick={() => setBaseHub(item.key === baseHub ? "all" : item.key)}
+            >
+              <Icon className="size-3.5" aria-hidden />
+              {tx(copy[item.label] as LocalizedString)}
+            </Chip>
+          );
+        })}
       </div>
     );
   }
@@ -214,16 +242,38 @@ export function TourBrowser({ tours }: { tours: Tour[] }) {
 
   function renderFormatChips() {
     return (
-      <div role="group" aria-label={tx(copy.tourLength)} className="flex flex-wrap gap-2">
-        {FORMATS.map((item) => (
-          <Chip
-            key={item.key}
-            active={format === item.key}
-            onClick={() => setFormat(item.key)}
-          >
-            {tx(copy[item.label])}
-          </Chip>
-        ))}
+      <div className="flex flex-wrap items-center gap-2">
+        <span className="inline-flex items-center gap-1.5 text-sm text-[var(--ink-soft)]">
+          <Timer className="size-3.5" aria-hidden />
+          {tx(copy.tourLength)}:
+        </span>
+        <div
+          role="group"
+          aria-label={tx(copy.tourLength)}
+          className="inline-flex rounded-full border border-[var(--ink)]/20 bg-white p-0.5"
+        >
+          {FORMATS.map((item) => {
+            const Icon = FORMAT_ICONS[item.key];
+            const active = format === item.key;
+            return (
+              <button
+                key={item.key}
+                type="button"
+                aria-pressed={active}
+                onClick={() => setFormat(item.key)}
+                className={cn(
+                  "inline-flex h-8 items-center gap-1.5 rounded-full px-3 text-xs font-medium transition-colors",
+                  active
+                    ? "bg-[var(--jade-deep)] text-white"
+                    : "text-[var(--ink)] hover:bg-[var(--mist)]",
+                )}
+              >
+                <Icon className="size-3.5" aria-hidden />
+                {tx(copy[item.label])}
+              </button>
+            );
+          })}
+        </div>
       </div>
     );
   }
@@ -231,8 +281,12 @@ export function TourBrowser({ tours }: { tours: Tour[] }) {
   function renderSort(id: string) {
     return (
       <div className="flex shrink-0 items-center gap-2">
-        <label htmlFor={id} className="text-sm text-[var(--ink-soft)]">
-          {tx(copy.tourSort)}
+        <label
+          htmlFor={id}
+          className="inline-flex items-center gap-1.5 text-sm text-[var(--ink-soft)]"
+        >
+          <ArrowUpDown className="size-3.5" aria-hidden />
+          {tx(copy.tourSort)}:
         </label>
         <Select
           items={SORTS.map((item) => ({ value: item.key, label: tx(copy[item.label]) }))}
@@ -272,19 +326,18 @@ export function TourBrowser({ tours }: { tours: Tour[] }) {
             value={query}
             onChange={(event) => setQuery(event.target.value)}
             placeholder={tx(copy.aiSearchToursPlaceholder)}
-            className="h-10 rounded-full pl-9 shadow-none"
+            className="h-11 rounded-full border-[var(--ink)]/15 pl-9 shadow-none"
             aria-label={tx(copy.aiSearchCta)}
           />
         </div>
         <Button
           type="submit"
           disabled={aiPending || !query.trim()}
-          variant="outline"
-          className="h-10 shrink-0 rounded-full px-3"
+          className="h-11 shrink-0 rounded-full border border-[var(--jade)]/30 bg-[color-mix(in_oklab,var(--jade)_14%,white)] px-4 text-[var(--jade-deep)] hover:bg-[color-mix(in_oklab,var(--jade)_22%,white)]"
           aria-label={tx(copy.aiSearchCta)}
         >
           <Sparkles className="size-4" aria-hidden />
-          <span className="sr-only md:not-sr-only md:ml-1.5">
+          <span className="ml-1.5">
             {aiPending ? tx(copy.aiSearchSearching) : tx(copy.aiSearchCta)}
           </span>
         </Button>
@@ -367,17 +420,40 @@ export function TourBrowser({ tours }: { tours: Tour[] }) {
         </div>
       </div>
 
-      {/* Desktop / tablet: AI search + full chip card */}
+      {/* Desktop / tablet: AI search + region + duration + sort */}
       <div className="hidden space-y-4 md:block">
-        <div className="flex flex-wrap items-center gap-3">
-          {renderAiSearch()}
-        </div>
-        <div className="space-y-4 rounded-2xl border border-[var(--ink-soft)]/12 bg-white/85 p-4 shadow-sm md:p-5">
-          {renderHubChips()}
-          {renderRegionChips()}
-          <div className="flex flex-col gap-3 border-t border-[var(--ink-soft)]/10 pt-4 sm:flex-row sm:items-center sm:justify-between">
-            {renderFormatChips()}
-            {renderSort("tour-sort")}
+        <div className="rounded-2xl border border-[var(--ink-soft)]/12 bg-white p-4 shadow-[0_18px_50px_-28px_rgba(18,63,54,0.28)] md:p-5">
+          <div className="flex flex-wrap items-center gap-3">{renderAiSearch()}</div>
+          <div className="mt-4 flex flex-col gap-3 border-t border-[var(--ink-soft)]/10 pt-4 lg:flex-row lg:flex-wrap lg:items-center">
+            <div className="flex shrink-0 items-center gap-2">
+              <MapPin className="size-3.5 text-[var(--jade-deep)]" aria-hidden />
+              <span className="text-sm text-[var(--ink-soft)]">{tx(copy.tourRegion)}:</span>
+              <Select
+                items={[
+                  { value: "all", label: tx(copy.tourAllRegions) },
+                  ...regions.map((item) => ({ value: item.en, label: tx(item) })),
+                ]}
+                value={region || "all"}
+                onValueChange={(value) => setRegion(!value || value === "all" ? "" : value)}
+              >
+                <SelectTrigger className="h-9 w-auto min-w-[9rem] rounded-full shadow-none">
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="all">{tx(copy.tourAllRegions)}</SelectItem>
+                  {regions.map((item) => (
+                    <SelectItem key={item.en} value={item.en}>
+                      {tx(item)}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+            </div>
+            {renderHubChips()}
+            <div className="flex flex-1 flex-wrap items-center justify-between gap-3 lg:justify-end">
+              {renderFormatChips()}
+              {renderSort("tour-sort")}
+            </div>
           </div>
         </div>
       </div>
