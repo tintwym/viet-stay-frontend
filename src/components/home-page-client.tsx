@@ -63,16 +63,6 @@ export function HomePageClient({
           </h1>
           <p className="av-hero-support animate-hero-rise-delay-2 mt-3 max-w-sm text-sm leading-relaxed md:mt-4 md:max-w-lg md:text-lg">
             {tx(copy.heroSupport)}
-            <span className="mt-2 block text-white/85">
-              {tx(copy.heroMoreTools)}{" "}
-              <Link href="/packages" className="underline underline-offset-4 hover:text-white">
-                {tx(copy.heroCtaPackages)}
-              </Link>
-              {" · "}
-              <Link href="/plan" className="underline underline-offset-4 hover:text-white">
-                {tx(copy.heroCtaPlan)}
-              </Link>
-            </span>
           </p>
           <div className="animate-hero-rise-delay-2 mt-6 flex w-full max-w-xl flex-col gap-2.5 sm:mt-8 sm:flex-row sm:flex-wrap sm:items-center sm:gap-3 md:max-w-2xl">
             <Link

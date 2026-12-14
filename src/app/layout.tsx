@@ -59,13 +59,16 @@ export const metadata: Metadata = {
     siteName: SITE_NAME,
     title: "An Việt — Vietnam tours & homestays",
     description: siteDescription,
-    url: "/",
+    url: SITE_URL,
     locale: "en_US",
     alternateLocale: ["vi_VN", "my_MM"],
     images: [
       { url: "/brand/splash.png", alt: "An Việt" },
       { url: "/images/ha-long.jpg", alt: "Limestone islets rising from Ha Long Bay mist" },
     ],
+  },
+  alternates: {
+    canonical: SITE_URL,
   },
   twitter: { card: "summary_large_image" },
 };
