@@ -248,7 +248,8 @@ export function HomestayDetail({ stay }: { stay: Homestay }) {
           <div>
             <FadeIn>
               <p className="text-sm font-medium text-[var(--ink)]">
-                {stay.bedrooms} {tx(copy.bedrooms)} · {stay.beds} {tx(copy.beds)}{" "}
+                {stay.bedrooms} {tx(stay.bedrooms === 1 ? copy.bedroomOne : copy.bedrooms)} ·{" "}
+                {stay.beds} {tx(copy.beds)}{" "}
                 · {stay.bathrooms} {tx(copy.bathrooms)} · {stay.maxGuests}{" "}
                 {tx(copy.guests)}
               </p>

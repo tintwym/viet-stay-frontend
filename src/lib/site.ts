@@ -9,14 +9,12 @@ function resolveSiteUrl() {
   const explicit = process.env.NEXT_PUBLIC_SITE_URL;
   if (explicit?.trim()) return normalizeOrigin(explicit);
 
-  // Prefer the stable production host over the per-deploy preview URL.
-  const production = process.env.VERCEL_PROJECT_PRODUCTION_URL;
-  if (production?.trim()) return normalizeOrigin(production);
+  if (process.env.NODE_ENV === "development" && !process.env.VERCEL) {
+    return "http://localhost:3847";
+  }
 
-  const vercel = process.env.VERCEL_URL;
-  if (vercel?.trim()) return normalizeOrigin(vercel);
-
-  return "http://localhost:3847";
+  // Canonical guest site — avoids per-project preview hosts (e.g. *-frontend.vercel.app).
+  return "https://viet-stay.vercel.app";
 }
 
 export const SITE_URL = resolveSiteUrl();

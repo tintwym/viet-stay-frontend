@@ -3,13 +3,7 @@
 import { useMemo } from "react";
 import Image from "next/image";
 import Link from "next/link";
-import {
-  ClipboardList,
-  Compass,
-  Layers,
-  Map as MapIcon,
-  Sparkles,
-} from "lucide-react";
+import { ClipboardList, Compass, Map as MapIcon } from "lucide-react";
 import { ErrorBlock, LoadingBlock } from "@/components/loading-block";
 import { FadeIn } from "@/components/fade-in";
 import { HomestayCard } from "@/components/homestay-card";
@@ -20,6 +14,7 @@ import { fetchHomestays, fetchPackages, fetchTours, fetchUpcomingTourDepartures 
 import type { TourUpcomingDeparture } from "@/lib/types";
 import type { FeaturedCatalog } from "@/lib/catalog-server";
 import { PackageCard } from "@/components/package-card";
+import { HomeTrustBand } from "@/components/home-trust-band";
 import { InquiryTrust } from "@/components/inquiry-trust";
 import { RecommendationsRail } from "@/components/recommendations-rail";
 import {
@@ -68,42 +63,30 @@ export function HomePageClient({
           </h1>
           <p className="av-hero-support animate-hero-rise-delay-2 mt-3 max-w-sm text-sm leading-relaxed md:mt-4 md:max-w-lg md:text-lg">
             {tx(copy.heroSupport)}
-          </p>
-          {/* Stay + Tours · Packages + Plan (centered on mobile) */}
-          <div className="animate-hero-rise-delay-2 mt-6 flex w-full max-w-xl flex-col items-center gap-3 sm:mt-8 md:max-w-2xl md:flex-row md:items-center md:justify-between md:gap-4">
-            <div className="flex w-full flex-col gap-2.5 sm:w-auto sm:flex-row sm:flex-wrap sm:items-center sm:gap-3">
-              <Link
-                href="/homestays"
-                className="inline-flex h-12 items-center justify-center rounded-full bg-white px-6 text-sm font-medium text-[var(--jade-deep)] shadow-[0_10px_30px_-18px_rgba(12,40,34,0.55)] transition hover:bg-white/90 sm:h-11"
-              >
-                {tx(copy.heroCtaHomestays)}
-              </Link>
-              <Link
-                href="/tours"
-                className="inline-flex h-12 items-center justify-center rounded-full border border-white/55 bg-[var(--jade-deep)]/35 px-6 text-sm font-medium text-white backdrop-blur-sm transition hover:bg-[var(--jade-deep)]/55 sm:h-11"
-              >
-                {tx(copy.heroCtaTours)}
-              </Link>
-            </div>
-            <div
-              className="inline-flex w-fit max-w-full shrink-0 flex-wrap items-center justify-center gap-1 rounded-full bg-white/12 p-1 ring-1 ring-white/25 backdrop-blur-sm"
-              aria-label="Featured tools"
-            >
-              <Link
-                href="/packages"
-                className="inline-flex h-10 items-center gap-1.5 rounded-full px-3.5 text-sm font-semibold text-white transition hover:bg-white/15 sm:h-9"
-              >
-                <Layers className="size-3.5 shrink-0 opacity-90" aria-hidden />
+            <span className="mt-2 block text-white/85">
+              {tx(copy.heroMoreTools)}{" "}
+              <Link href="/packages" className="underline underline-offset-4 hover:text-white">
                 {tx(copy.heroCtaPackages)}
               </Link>
-              <Link
-                href="/plan"
-                className="inline-flex h-10 items-center gap-1.5 rounded-full bg-white px-3.5 text-sm font-semibold text-[var(--jade-deep)] shadow-sm transition hover:bg-white/90 sm:h-9"
-              >
-                <Sparkles className="size-3.5 shrink-0 opacity-90" aria-hidden />
+              {" · "}
+              <Link href="/plan" className="underline underline-offset-4 hover:text-white">
                 {tx(copy.heroCtaPlan)}
               </Link>
-            </div>
+            </span>
+          </p>
+          <div className="animate-hero-rise-delay-2 mt-6 flex w-full max-w-xl flex-col gap-2.5 sm:mt-8 sm:flex-row sm:flex-wrap sm:items-center sm:gap-3 md:max-w-2xl">
+            <Link
+              href="/homestays"
+              className="inline-flex h-12 items-center justify-center rounded-full bg-white px-6 text-sm font-medium text-[var(--jade-deep)] shadow-[0_10px_30px_-18px_rgba(12,40,34,0.55)] transition hover:bg-white/90 sm:h-11"
+            >
+              {tx(copy.heroCtaHomestays)}
+            </Link>
+            <Link
+              href="/tours"
+              className="inline-flex h-12 items-center justify-center rounded-full border border-white/55 bg-[var(--jade-deep)]/35 px-6 text-sm font-medium text-white backdrop-blur-sm transition hover:bg-[var(--jade-deep)]/55 sm:h-11"
+            >
+              {tx(copy.heroCtaTours)}
+            </Link>
           </div>
         </div>
       </section>
@@ -263,7 +246,8 @@ export function HomePageClient({
       <section className="av-bay-band-soft border-t border-[var(--lagoon)]/12">
         <PageContainer className="py-10 md:py-12">
           <FadeIn>
-            <div className="mx-auto max-w-xl">
+            <HomeTrustBand />
+            <div className="mx-auto mt-8 max-w-xl">
               <InquiryTrust align="center" />
             </div>
           </FadeIn>

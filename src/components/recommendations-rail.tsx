@@ -2,7 +2,6 @@
 
 import Link from "next/link";
 import { useEffect, useState } from "react";
-import { useAuthModal } from "@/components/auth-modal";
 import { useLocale } from "@/components/locale-provider";
 import { useGuestSession } from "@/lib/auth";
 import { fetchHomestays, fetchPackages, fetchRecommendations, fetchTours } from "@/lib/api";
@@ -11,7 +10,6 @@ import type { Homestay, Recommendation, Tour, TravelPackage } from "@/lib/types"
 export function RecommendationsRail() {
   const { copy, tx, locale } = useLocale();
   const { user } = useGuestSession();
-  const { openAuth } = useAuthModal();
   const [items, setItems] = useState<Recommendation[]>([]);
   const [stays, setStays] = useState<Homestay[]>([]);
   const [tours, setTours] = useState<Tour[]>([]);
@@ -35,23 +33,7 @@ export function RecommendationsRail() {
     });
   }, [user]);
 
-  if (!user) {
-    return (
-      <section className="mx-auto max-w-5xl px-4 py-12 text-center">
-        <h2 className="font-[family-name:var(--font-display)] text-2xl text-[var(--jade-deep)]">
-          {tx(copy.recommendationsTitle)}
-        </h2>
-        <p className="mt-2 text-sm text-[var(--ink-soft)]">{tx(copy.recommendationsSignIn)}</p>
-        <button
-          type="button"
-          className="mt-4 text-sm font-medium text-[var(--jade-deep)] underline-offset-2 hover:underline"
-          onClick={() => openAuth("login")}
-        >
-          {tx(copy.navSignIn)}
-        </button>
-      </section>
-    );
-  }
+  if (!user) return null;
 
   if (items.length === 0) return null;
 

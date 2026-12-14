@@ -23,9 +23,10 @@ export const uiVi: Record<string, string> = {
   navPlan: "Lên kế hoạch AI",
   bookingSignInHint: "để đồng bộ chỗ đã lưu và nhận An Points khi chuyến đi được xác nhận.",
   language: "Ngôn ngữ",
-  heroHeadline: "Việt Nam, lên kế hoạch rõ ràng.",
+  heroHeadline: "Tour Việt Nam & chỗ ở Đà Nẵng — gửi yêu cầu trước.",
   heroSupport:
-    "Hành trình từng ngày trên khắp đất nước và homestay chọn lọc dọc biển Đà Nẵng.",
+    "Chọn tour có lịch trình hoặc homestay ven biển, gửi yêu cầu miễn phí. Chúng tôi xác nhận ngày qua email — chưa thanh toán trên web.",
+  heroMoreTools: "Thêm:",
   heroCtaTours: "Xem tour",
   heroCtaHomestays: "Tìm chỗ ở Đà Nẵng",
   heroCtaPlan: "Lên kế hoạch với AI",
@@ -45,6 +46,7 @@ export const uiVi: Record<string, string> = {
   guestOne: "khách",
   guestMany: "khách",
   bedrooms: "phòng ngủ",
+  bedroomOne: "phòng ngủ",
   beds: "giường",
   bathrooms: "phòng tắm",
   inquiryOnlyHint:
@@ -120,6 +122,12 @@ export const uiVi: Record<string, string> = {
   reviewsComingSoon:
     "Đánh giá sắp có — chúng tôi chỉ hiển thị phản hồi đã kiểm duyệt.",
   reviewsVerifiedNote: "Đánh giá đã xác minh từ khách thật.",
+  homeTrustReviewsTeaser:
+    "Chỗ ở được đánh giá khắp Đà Nẵng — đọc nhận xét khách trên từng tin.",
+  homeTrustReviewsCta: "Xem chỗ ở có đánh giá",
+  homeTrustCancellationLink: "Chính sách hủy",
+  homeTrustPaymentNote:
+    "Đặt cọc và thanh toán được sắp xếp sau khi chúng tôi xác nhận — không qua website này.",
   priceBreakdownTitle: "Ước tính chi phí",
   priceBreakdownHint:
     "Ước tính khi gửi yêu cầu — không phải thanh toán trực tuyến.",

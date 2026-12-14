@@ -115,12 +115,16 @@ const uiBase = {
   heroCtaPlan: { en: "Plan with AI", my: "AI နဲ့ စီစဉ်မယ်" },
   heroCtaPackages: { en: "Packages", my: "ပေါင်းစပ်ခရီး" },
   heroHeadline: {
-    en: "Vietnam, planned with quiet clarity.",
-    my: "ဗီယက်နမ်ခရီး — ရိုးရိုးရှင်းရှင်း စီစဉ်ပေးမယ်။",
+    en: "Vietnam tours and Da Nang stays — inquiry first.",
+    my: "ဗီယက်နမ်ခရီးနဲ့ ဒါနန်းနေစရာ — မေးမြန်းမှုအရင်။",
   },
   heroSupport: {
-    en: "Guided day routes across the country, and handpicked homes along Da Nang’s coast.",
-    my: "နိုင်ငံအနှံ့ လိုက်ပါလမ်းညွှန်ခရီးတွေ၊ ဒါနန်းကမ်းခြေက ရွေးချယ်ထားတဲ့ နေအိမ်တွေ။",
+    en: "Pick a guided route or a coastal homestay, then send a free inquiry. We confirm dates by email — no checkout on this site.",
+    my: "လိုက်ပါလမ်းညွှန်ခရီး သို့မဟုတ် ကမ်းခြေနေအိမ် ရွေးပြီး အခမဲ့ မေးမြန်းပါ။ ရက်ကို အီးမေးလ်နဲ့ အတည်ပြုပေးမယ် — ဒီဆိုက်မှာ ငွေမချေရသေးပါ။",
+  },
+  heroMoreTools: {
+    en: "Also:",
+    my: "နောက်ထပ်:",
   },
   heroCtaTours: { en: "Browse Tours", my: "ခရီးစဉ်ကြည့်မယ်" },
   heroCtaHomestays: { en: "Find a Da Nang Stay", my: "ဒါနန်းမှာ နေစရာရှာမယ်" },
@@ -171,6 +175,7 @@ const uiBase = {
   amenities: { en: "Amenities", my: "အဆင်ပြေမှုများ" },
   hostNotes: { en: "Host notes", my: "အိမ်ရှင်ပြောစကား" },
   bedrooms: { en: "bedrooms", my: "အိပ်ခန်း" },
+  bedroomOne: { en: "bedroom", my: "အိပ်ခန်း" },
   beds: { en: "beds", my: "အိပ်ရာ" },
   bathrooms: { en: "baths", my: "ရေချိုးခန်း" },
   reviews: { en: "reviews", my: "သုံးသပ်ချက်" },
@@ -608,6 +613,16 @@ const uiBase = {
   reviewsVerifiedNote: {
     en: "Verified stay feedback.",
     my: "အတည်ပြုထားတဲ့ ဧည့်သည်အကြံ။",
+  },
+  homeTrustReviewsTeaser: {
+    en: "Rated stays across Da Nang — read guest notes on each listing.",
+    my: "ဒါနန်းတစ်မြို့လုံး အဆင့်သတ်မှတ်ထားတဲ့ နေစရာများ — စာရင်းတိုင်းမှာ ဧည့်သည်အကြံကြည့်နိုင်ပါတယ်။",
+  },
+  homeTrustReviewsCta: { en: "Browse stays with reviews", my: "အကြံပါတဲ့ နေစရာကြည့်မယ်" },
+  homeTrustCancellationLink: { en: "Cancellation policy", my: "ပယ်ဖျက်စည်းကမ်း" },
+  homeTrustPaymentNote: {
+    en: "Deposits and payment are arranged after we confirm — never on this website.",
+    my: "အတည်ပြုပြီးမှ ငွေသွင်းခနဲ့ ပေးချေမှုကို စီစဉ်ပါတယ် — ဒီဝဘ်ဆိုက်မှာ ဘယ်တော့မှ မလုပ်ပါ။",
   },
   priceBreakdownTitle: { en: "Price Estimate", my: "ခန့်မှန်းကုန်ကျ" },
   priceBreakdownHint: {
