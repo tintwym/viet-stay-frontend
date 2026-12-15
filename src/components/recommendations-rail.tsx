@@ -8,7 +8,7 @@ import { fetchHomestays, fetchPackages, fetchRecommendations, fetchTours } from 
 import type { Homestay, Recommendation, Tour, TravelPackage } from "@/lib/types";
 
 export function RecommendationsRail() {
-  const { copy, tx, locale } = useLocale();
+  const { copy, tx } = useLocale();
   const { user } = useGuestSession();
   const [items, setItems] = useState<Recommendation[]>([]);
   const [stays, setStays] = useState<Homestay[]>([]);
@@ -47,7 +47,7 @@ export function RecommendationsRail() {
       return tour ? tx(tour.title) : slug;
     }
     const pkg = packages.find((item) => item.slug === slug);
-    return pkg ? (locale === "my" && pkg.title.my ? pkg.title.my : pkg.title.en) : slug;
+    return pkg ? tx(pkg.title) : slug;
   }
 
   function href(kind: string, slug: string) {

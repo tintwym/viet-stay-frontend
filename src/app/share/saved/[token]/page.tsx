@@ -33,15 +33,15 @@ export default function SharedSavedPage() {
     if (!token) return;
     setLoading(true);
     setError(false);
-    Promise.all([
-      fetchPublicSavedShare(token),
-      fetchHomestays(),
-      fetchTours(),
-      fetchPackages(),
-    ])
-      .then(([nextShare, allStays, allTours, allPackages]) => {
+    fetchPublicSavedShare(token)
+      .then(async (nextShare) => {
         setShare(nextShare);
         const keys = new Set(nextShare.items.map((item) => `${item.kind}:${item.slug}`));
+        const [allStays, allTours, allPackages] = await Promise.all([
+          fetchHomestays().catch(() => [] as Homestay[]),
+          fetchTours().catch(() => [] as Tour[]),
+          fetchPackages().catch(() => [] as TravelPackage[]),
+        ]);
         setStays(allStays.filter((stay) => keys.has(`homestay:${stay.slug}`)));
         setTours(allTours.filter((tour) => keys.has(`tour:${tour.slug}`)));
         setPackages(allPackages.filter((pkg) => keys.has(`package:${pkg.slug}`)));

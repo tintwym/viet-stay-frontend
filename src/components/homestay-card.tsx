@@ -86,8 +86,9 @@ export function HomestayCard({
           </div>
           <p className="mt-1 text-xs leading-relaxed text-[var(--ink-soft)] md:text-sm">
             {stay.bedrooms} {tx(stay.bedrooms === 1 ? copy.bedroomOne : copy.bedrooms)} ·{" "}
-            {stay.beds} {tx(copy.beds)} ·{" "}
-            {stay.maxGuests} {tx(copy.guests)}
+            {stay.beds} {tx(stay.beds === 1 ? copy.bedOne : copy.beds)} ·{" "}
+            {stay.maxGuests}{" "}
+            {tx(stay.maxGuests === 1 ? copy.guestOne : copy.guestMany)}
           </p>
           <p className="mt-1.5 flex flex-wrap items-baseline gap-x-2 text-[var(--ink)] md:mt-2">
             <span>

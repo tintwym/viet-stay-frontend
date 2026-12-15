@@ -15,8 +15,14 @@ export function TripMessages({ bookingId }: { bookingId: string }) {
 
   function reload() {
     return fetchBookingMessages(bookingId)
-      .then(setMessages)
-      .catch(() => setMessages([]));
+      .then((next) => {
+        setMessages(next);
+        setError(null);
+      })
+      .catch((err) => {
+        setMessages([]);
+        setError(err instanceof Error ? err.message : tx(copy.accountExtrasFailed));
+      });
   }
 
   useEffect(() => {
@@ -46,7 +52,9 @@ export function TripMessages({ bookingId }: { bookingId: string }) {
       </p>
       <ul className="mt-3 max-h-48 space-y-2 overflow-y-auto">
         {messages.length === 0 ? (
-          <li className="text-sm text-[var(--ink-soft)]">{tx(copy.accountMessagesEmpty)}</li>
+          <li className="text-sm text-[var(--ink-soft)]">
+            {error ? error : tx(copy.accountMessagesEmpty)}
+          </li>
         ) : (
           messages.map((item) => (
             <li key={item.id} className="text-sm">
@@ -66,7 +74,7 @@ export function TripMessages({ bookingId }: { bookingId: string }) {
           placeholder={tx(copy.accountMessagePlaceholder)}
           className="w-full rounded-xl border border-[var(--ink-soft)]/20 bg-white px-3 py-2 text-sm"
         />
-        {error ? (
+        {error && messages.length > 0 ? (
           <p className="av-alert text-sm" role="alert">
             {error}
           </p>

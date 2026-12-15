@@ -48,7 +48,9 @@ export const uiVi: Record<string, string> = {
   bedrooms: "phòng ngủ",
   bedroomOne: "phòng ngủ",
   beds: "giường",
+  bedOne: "giường",
   bathrooms: "phòng tắm",
+  bathroomOne: "phòng tắm",
   inquiryOnlyHint:
     "Gửi yêu cầu — chúng tôi xác nhận lịch. Chưa thanh toán trên web.",
   inquiryBadge: "Yêu cầu miễn phí · chưa thu tiền",

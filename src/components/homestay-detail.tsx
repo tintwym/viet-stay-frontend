@@ -249,9 +249,10 @@ export function HomestayDetail({ stay }: { stay: Homestay }) {
             <FadeIn>
               <p className="text-sm font-medium text-[var(--ink)]">
                 {stay.bedrooms} {tx(stay.bedrooms === 1 ? copy.bedroomOne : copy.bedrooms)} ·{" "}
-                {stay.beds} {tx(copy.beds)}{" "}
-                · {stay.bathrooms} {tx(copy.bathrooms)} · {stay.maxGuests}{" "}
-                {tx(copy.guests)}
+                {stay.beds} {tx(stay.beds === 1 ? copy.bedOne : copy.beds)}{" "}
+                · {stay.bathrooms}{" "}
+                {tx(stay.bathrooms === 1 ? copy.bathroomOne : copy.bathrooms)} · {stay.maxGuests}{" "}
+                {tx(stay.maxGuests === 1 ? copy.guestOne : copy.guestMany)}
               </p>
               <p className="mt-4 leading-relaxed text-[var(--ink-soft)]">
                 {tx(stay.summary)}
@@ -375,7 +376,7 @@ export function HomestayDetail({ stay }: { stay: Homestay }) {
                   ) : null}
                   <p>
                     {tx(stay.neighborhood)}, {tx(stay.city)} · {stay.maxGuests}{" "}
-                    {tx(copy.guests)}
+                    {tx(stay.maxGuests === 1 ? copy.guestOne : copy.guestMany)}
                     {guests > 0
                       ? ` · ${guests} ${tx(guests === 1 ? copy.guestOne : copy.guestMany)}`
                       : ""}

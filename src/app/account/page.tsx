@@ -7,7 +7,9 @@ import { FadeIn } from "@/components/fade-in";
 import { LoadingBlock } from "@/components/loading-block";
 import { PageContainer } from "@/components/page-container";
 import { PageHero } from "@/components/page-hero";
+import { ErrorBlock } from "@/components/loading-block";
 import { useLocale } from "@/components/locale-provider";
+import { t as localized } from "@/lib/i18n";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -47,7 +49,7 @@ function tripBucket(booking: GuestBooking): Exclude<TripFilter, "all"> {
 }
 
 export default function AccountPage() {
-  const { copy, tx } = useLocale();
+  const { copy, tx, locale } = useLocale();
   const { user, loading, refresh } = useGuestSession();
   const { openAuth } = useAuthModal();
   const { saved } = useSaved();
@@ -62,10 +64,12 @@ export default function AccountPage() {
   const [points, setPoints] = useState(100);
   const [note, setNote] = useState("");
   const [error, setError] = useState<string | null>(null);
+  const [tripsLoadError, setTripsLoadError] = useState(false);
   const [pending, startTransition] = useTransition();
 
-  useEffect(() => {
+  function loadAccountData() {
     if (!user) return;
+    setTripsLoadError(false);
     Promise.all([
       fetchMyBookings(),
       fetchMyLedger(),
@@ -79,8 +83,8 @@ export default function AccountPage() {
         setRedemptions(nextRedemptions);
         setPlans(nextPlans);
         const nextLabels: Record<string, string> = {};
-        targets.forEach((t) => {
-          nextLabels[t.value] = t.label.en;
+        targets.forEach((target) => {
+          nextLabels[target.value] = localized(target.label, locale);
         });
         setLabels(nextLabels);
       })
@@ -89,8 +93,14 @@ export default function AccountPage() {
         setLedger([]);
         setRedemptions([]);
         setPlans([]);
+        setTripsLoadError(true);
       });
-  }, [user]);
+  }
+
+  useEffect(() => {
+    loadAccountData();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [user, locale]);
 
   useEffect(() => {
     if (!user || typeof window === "undefined") return;
@@ -283,7 +293,11 @@ export default function AccountPage() {
               {tx(copy.accountTripHub)}
             </h2>
             <p className="mt-1 text-sm text-[var(--ink-soft)]">{tx(copy.accountTripHubSupport)}</p>
-            {bookings.length === 0 ? (
+            {tripsLoadError ? (
+              <div className="mt-4">
+                <ErrorBlock onRetry={loadAccountData} />
+              </div>
+            ) : bookings.length === 0 ? (
               <div className="av-empty-panel mt-4 px-5 py-8">
                 <p className="text-sm text-[var(--ink-soft)]">{tx(copy.accountEmptyTrips)}</p>
                 <Link
