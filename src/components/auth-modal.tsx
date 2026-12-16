@@ -22,6 +22,11 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { guestForgotPassword } from "@/lib/api";
 import { useGuestSession } from "@/lib/auth";
+import {
+  passwordRuleStates,
+  passwordStrengthOk,
+  type PasswordRuleId,
+} from "@/lib/password-rules";
 import { cn } from "@/lib/utils";
 
 type AuthMode = "login" | "register";
@@ -187,7 +192,11 @@ function AuthModal({
     }
 
     if (!password) next.password = tx(copy.authErrPasswordRequired);
-    else if (password.length < 8) next.password = tx(copy.authErrPasswordShort);
+    else if (panel === "register" && !passwordStrengthOk(password)) {
+      next.password = tx(copy.authErrPasswordWeak);
+    } else if (panel === "login" && password.length < 8) {
+      next.password = tx(copy.authErrPasswordShort);
+    }
 
     if (panel === "register") {
       if (!confirmPassword) next.confirmPassword = tx(copy.authErrConfirmRequired);
@@ -391,12 +400,15 @@ function AuthModal({
                   <PasswordField
                     id="auth-password"
                     label={tx(copy.authPassword)}
-                    liveRule={
+                    ruleChecklist={
                       panel === "register"
                         ? {
-                            label: tx(copy.authPasswordHint),
-                            ok: password.length >= 8,
                             active: password.length > 0,
+                            items: passwordRuleStates(password).map((rule) => ({
+                              id: rule.id,
+                              ok: rule.ok,
+                              label: passwordRuleLabel(rule.id, tx, copy),
+                            })),
                           }
                         : undefined
                     }
@@ -429,23 +441,27 @@ function AuthModal({
                       </button>
                     </div>
                   ) : null}
-                  <p className="text-xs text-[var(--ink-soft)]">{tx(copy.authTrustLine)}</p>
 
                   {panel === "register" ? (
                     <>
                       <PasswordField
                         id="auth-confirm"
                         label={tx(copy.authConfirmPassword)}
-                        liveRule={{
-                          label:
-                            confirmPassword.length > 0 && confirmPassword === password
-                              ? tx(copy.authPasswordMatch)
-                              : tx(copy.authPasswordMismatch),
-                          ok:
-                            confirmPassword.length > 0 &&
-                            password.length >= 8 &&
-                            confirmPassword === password,
+                        ruleChecklist={{
                           active: confirmPassword.length > 0,
+                          items: [
+                            {
+                              id: "match",
+                              ok:
+                                confirmPassword.length > 0 &&
+                                passwordStrengthOk(password) &&
+                                confirmPassword === password,
+                              label:
+                                confirmPassword.length > 0 && confirmPassword === password
+                                  ? tx(copy.authPasswordMatch)
+                                  : tx(copy.authPasswordMismatch),
+                            },
+                          ],
                         }}
                         value={confirmPassword}
                         onChange={(value) => {
@@ -622,11 +638,29 @@ function Field({
   );
 }
 
+function passwordRuleLabel(
+  id: PasswordRuleId,
+  tx: (value: { en: string; my: string; vi?: string }) => string,
+  copy: typeof import("@/lib/i18n").ui,
+) {
+  switch (id) {
+    case "length":
+      return tx(copy.authPasswordRuleLength);
+    case "lower":
+      return tx(copy.authPasswordRuleLower);
+    case "upper":
+      return tx(copy.authPasswordRuleUpper);
+    case "digit":
+      return tx(copy.authPasswordRuleDigit);
+    case "special":
+      return tx(copy.authPasswordRuleSpecial);
+  }
+}
+
 function PasswordField({
   id,
   label,
-  hint,
-  liveRule,
+  ruleChecklist,
   value,
   onChange,
   autoComplete,
@@ -638,9 +672,11 @@ function PasswordField({
 }: {
   id: string;
   label: string;
-  hint?: string;
-  /** Live ✓ / ✕ rule under the label (e.g. min length while typing). */
-  liveRule?: { label: string; ok: boolean; active: boolean };
+  /** Live ✓ / ✕ rules rendered under the input (replaces trust-line slot). */
+  ruleChecklist?: {
+    active: boolean;
+    items: { id: string; ok: boolean; label: string }[];
+  };
   value: string;
   onChange: (value: string) => void;
   autoComplete?: string;
@@ -650,37 +686,15 @@ function PasswordField({
   hideLabel: string;
   error?: string;
 }) {
-  const ruleId = liveRule ? `${id}-rule` : undefined;
-  const showRule = Boolean(liveRule);
-  const ruleTone = !liveRule?.active
-    ? "text-[var(--ink-soft)]"
-    : liveRule.ok
-      ? "text-emerald-700"
-      : "text-red-700";
+  const rulesId = ruleChecklist ? `${id}-rules` : undefined;
+  const allOk =
+    Boolean(ruleChecklist?.active) &&
+    (ruleChecklist?.items.every((item) => item.ok) ?? false);
+  const anyFail = Boolean(ruleChecklist?.active) && !allOk;
 
   return (
     <div>
       <Label htmlFor={id}>{label}</Label>
-      {showRule && liveRule ? (
-        <p
-          id={ruleId}
-          className={cn("mt-0.5 flex items-center gap-1.5 text-xs font-medium", ruleTone)}
-          aria-live="polite"
-        >
-          {liveRule.active ? (
-            liveRule.ok ? (
-              <Check className="size-3.5 shrink-0" aria-hidden />
-            ) : (
-              <X className="size-3.5 shrink-0" aria-hidden />
-            )
-          ) : (
-            <span className="inline-block size-3.5 shrink-0 rounded-full border border-current/30" aria-hidden />
-          )}
-          <span>{liveRule.label}</span>
-        </p>
-      ) : hint ? (
-        <p className="mt-0.5 text-xs text-[var(--ink-soft)]">{hint}</p>
-      ) : null}
       <div className="relative mt-1.5">
         <Input
           id={id}
@@ -688,15 +702,15 @@ function PasswordField({
           value={value}
           onChange={(event) => onChange(event.target.value)}
           autoComplete={autoComplete}
-          aria-invalid={Boolean(error) || Boolean(liveRule?.active && !liveRule.ok)}
+          aria-invalid={Boolean(error) || anyFail}
           aria-describedby={
-            [error ? `${id}-error` : null, ruleId].filter(Boolean).join(" ") || undefined
+            [error ? `${id}-error` : null, rulesId].filter(Boolean).join(" ") || undefined
           }
           className={cn(
             "pr-11",
             error && "border-[var(--alert-border)] focus-visible:ring-[color-mix(in_oklab,#9a4538_20%,transparent)]",
-            !error && liveRule?.active && liveRule.ok && "border-emerald-500/50",
-            !error && liveRule?.active && !liveRule.ok && "border-red-400/60",
+            !error && allOk && "border-emerald-500/50",
+            !error && anyFail && "border-red-400/60",
           )}
         />
         <button
@@ -708,6 +722,32 @@ function PasswordField({
           {show ? <EyeOff className="size-4" aria-hidden /> : <Eye className="size-4" aria-hidden />}
         </button>
       </div>
+      {ruleChecklist ? (
+        <ul id={rulesId} className="mt-2 space-y-1" aria-live="polite">
+          {ruleChecklist.items.map((item) => {
+            const tone = !ruleChecklist.active
+              ? "text-[var(--ink-soft)]"
+              : item.ok
+                ? "text-emerald-700"
+                : "text-red-700";
+            return (
+              <li key={item.id} className={cn("flex items-center gap-1.5 text-xs font-medium", tone)}>
+                {!ruleChecklist.active ? (
+                  <span
+                    className="inline-block size-3.5 shrink-0 rounded-full border border-current/30"
+                    aria-hidden
+                  />
+                ) : item.ok ? (
+                  <Check className="size-3.5 shrink-0" aria-hidden />
+                ) : (
+                  <X className="size-3.5 shrink-0" aria-hidden />
+                )}
+                <span>{item.label}</span>
+              </li>
+            );
+          })}
+        </ul>
+      ) : null}
       {error ? (
         <p id={`${id}-error`} className="av-field-error" role="alert">
           {error}

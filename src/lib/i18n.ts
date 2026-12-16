@@ -1029,8 +1029,28 @@ const uiBase = {
   },
   authPassword: { en: "Password", my: "စကားဝှက်" },
   authPasswordHint: {
-    en: "At least 8 characters.",
-    my: "အနည်းဆုံး ၈ လုံး။",
+    en: "Use 8+ characters with upper, lower, number, and a symbol.",
+    my: "အနည်းဆုံး ၈ လုံး — စာလုံးကြီး/သေး၊ ဂဏန်း၊ သင်္ကေတ ပါရပါမယ်။",
+  },
+  authPasswordRuleLength: {
+    en: "At least 8 characters",
+    my: "အနည်းဆုံး ၈ လုံး",
+  },
+  authPasswordRuleLower: {
+    en: "One lowercase letter (a–z)",
+    my: "စာလုံးသေး တစ်လုံး (a–z)",
+  },
+  authPasswordRuleUpper: {
+    en: "One uppercase letter (A–Z)",
+    my: "စာလုံးကြီး တစ်လုံး (A–Z)",
+  },
+  authPasswordRuleDigit: {
+    en: "One number (0–9)",
+    my: "ဂဏန်း တစ်လုံး (0–9)",
+  },
+  authPasswordRuleSpecial: {
+    en: "One symbol (!@#$…)",
+    my: "သင်္ကေတ တစ်လုံး (!@#$…)",
   },
   authTrustLine: {
     en: "Passwords are hashed on our servers. We never email your password.",
@@ -1076,6 +1096,10 @@ const uiBase = {
   authErrPasswordShort: {
     en: "Password must be at least 8 characters.",
     my: "စကားဝှက် အနည်းဆုံး ၈ လုံး ရှိရပါမယ်။",
+  },
+  authErrPasswordWeak: {
+    en: "Use 8+ characters with upper, lower, number, and a symbol.",
+    my: "စာလုံးကြီး/သေး၊ ဂဏန်း၊ သင်္ကေတ ပါအောင် ၈ လုံးနှင့်အထက် သုံးပါ။",
   },
   authErrConfirmRequired: {
     en: "Please confirm your password.",
