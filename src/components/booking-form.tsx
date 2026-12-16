@@ -735,17 +735,16 @@ export function BookingForm() {
           </div>
         </div>
       ) : (
-        <p className="rounded-xl border border-[var(--jade)]/15 bg-white/70 px-3 py-2.5 text-sm leading-relaxed text-[var(--ink-soft)]">
+        <div className="flex flex-wrap items-center gap-x-3 gap-y-2 rounded-xl border border-[var(--jade)]/15 bg-white/70 px-3 py-2.5 text-sm leading-relaxed text-[var(--ink-soft)]">
           <button
             type="button"
             onClick={() => openAuth("login")}
-            className="font-medium text-[var(--jade-deep)] underline-offset-2 hover:underline"
+            className="inline-flex h-9 shrink-0 items-center justify-center rounded-full bg-[var(--jade-deep)] px-4 text-sm font-medium text-white shadow-sm transition hover:bg-[var(--jade)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--lagoon)]/40"
           >
-            {tx(copy.navSignIn)}
+            {tx(copy.bookingSignInCta)}
           </button>
-          {" — "}
-          {tx(copy.bookingSignInHint)}
-        </p>
+          <span>{tx(copy.bookingSignInHint)}</span>
+        </div>
       )}
 
       <div className="flex flex-col gap-1.5">

@@ -8,7 +8,7 @@ export const metadata: Metadata = {
   title,
   description,
   alternates: { canonical: "/booking" },
-  openGraph: { title, description, url: "/booking", images: ["/images/mekong.jpg"] },
+  openGraph: { title, description, url: "/booking", images: ["/images/stays/da-nang-hero.jpg"] },
 };
 
 export default function BookingLayout({ children }: { children: React.ReactNode }) {

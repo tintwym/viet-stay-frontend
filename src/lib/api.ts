@@ -200,6 +200,20 @@ export function guestLogin(payload: { email: string; password: string }) {
   );
 }
 
+export function guestForgotPassword(payload: { email: string }) {
+  return request<{ ok: true }>("/api/auth/forgot-password", {
+    method: "POST",
+    body: JSON.stringify(payload),
+  });
+}
+
+export function guestResetPassword(payload: { token: string; password: string }) {
+  return request<{ ok: true }>("/api/auth/reset-password", {
+    method: "POST",
+    body: JSON.stringify(payload),
+  });
+}
+
 export function guestLogout() {
   return request<{ ok: true }>("/api/auth/logout", { method: "POST", body: "{}" });
 }

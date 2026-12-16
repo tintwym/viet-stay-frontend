@@ -20,10 +20,12 @@ import { useLocale } from "@/components/locale-provider";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { guestForgotPassword } from "@/lib/api";
 import { useGuestSession } from "@/lib/auth";
 import { cn } from "@/lib/utils";
 
 type AuthMode = "login" | "register";
+type AuthPanel = AuthMode | "forgot";
 
 type FieldKey = "name" | "email" | "phone" | "password" | "confirmPassword" | "terms";
 
@@ -95,9 +97,11 @@ function AuthModal({
   const { copy, tx } = useLocale();
   const router = useRouter();
   const { user, login, register } = useGuestSession();
+  const [panel, setPanel] = useState<AuthPanel>(mode);
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
   const [phone, setPhone] = useState("");
+  const [forgotSent, setForgotSent] = useState(false);
   const [password, setPassword] = useState("");
   const [confirmPassword, setConfirmPassword] = useState("");
   const [acceptedTerms, setAcceptedTerms] = useState(false);
@@ -109,6 +113,8 @@ function AuthModal({
 
   useEffect(() => {
     if (!open) return;
+    setPanel(mode);
+    setForgotSent(false);
     setFieldErrors({});
     setFormError(null);
     setShowPassword(false);
@@ -128,6 +134,15 @@ function AuthModal({
     setPassword("");
     setConfirmPassword("");
     setAcceptedTerms(false);
+    setForgotSent(false);
+    setFieldErrors({});
+    setFormError(null);
+  }
+
+  function switchMode(next: AuthMode) {
+    onModeChange(next);
+    setPanel(next);
+    setForgotSent(false);
     setFieldErrors({});
     setFormError(null);
   }
@@ -158,21 +173,23 @@ function AuthModal({
     const trimmedName = name.trim();
     const trimmedPhone = phone.trim();
 
-    if (mode === "register") {
-      if (!trimmedName) next.name = tx(copy.authErrNameRequired);
-    }
-
     if (!trimmedEmail) next.email = tx(copy.authErrEmailRequired);
     else if (!EMAIL_RE.test(trimmedEmail)) next.email = tx(copy.authErrEmailInvalid);
 
-    if (mode === "register" && trimmedPhone && phoneDigits(trimmedPhone).length < 8) {
+    if (panel === "forgot") return next;
+
+    if (panel === "register") {
+      if (!trimmedName) next.name = tx(copy.authErrNameRequired);
+    }
+
+    if (panel === "register" && trimmedPhone && phoneDigits(trimmedPhone).length < 8) {
       next.phone = tx(copy.authErrPhoneInvalid);
     }
 
     if (!password) next.password = tx(copy.authErrPasswordRequired);
     else if (password.length < 8) next.password = tx(copy.authErrPasswordShort);
 
-    if (mode === "register") {
+    if (panel === "register") {
       if (!confirmPassword) next.confirmPassword = tx(copy.authErrConfirmRequired);
       else if (password !== confirmPassword) next.confirmPassword = tx(copy.authPasswordMismatch);
       if (!acceptedTerms) next.terms = tx(copy.authTermsRequired);
@@ -190,7 +207,12 @@ function AuthModal({
 
     startTransition(async () => {
       try {
-        if (mode === "register") {
+        if (panel === "forgot") {
+          await guestForgotPassword({ email: email.trim() });
+          setForgotSent(true);
+          return;
+        }
+        if (panel === "register") {
           await register(name.trim(), email.trim(), password, phone.trim() || undefined);
         } else {
           await login(email.trim(), password);
@@ -215,6 +237,19 @@ function AuthModal({
       }
     });
   }
+
+  const title =
+    panel === "forgot"
+      ? tx(copy.authForgotTitle)
+      : panel === "login"
+        ? tx(copy.authTitle)
+        : tx(copy.authRegisterTitle);
+  const support =
+    panel === "forgot"
+      ? tx(copy.authForgotSupport)
+      : panel === "login"
+        ? tx(copy.authSupport)
+        : tx(copy.authRegisterSupport);
 
   return (
     <Dialog.Root
@@ -247,41 +282,39 @@ function AuthModal({
                   {copy.brandMark}
                 </p>
                 <Dialog.Title className="mt-0.5 font-[family-name:var(--font-display),family-name:var(--font-myanmar)] text-2xl text-[var(--jade-deep)]">
-                  {tx(mode === "login" ? copy.authTitle : copy.authRegisterTitle)}
+                  {title}
                 </Dialog.Title>
                 <Dialog.Description className="mt-0.5 text-sm text-[var(--ink-soft)]">
-                  {tx(mode === "login" ? copy.authSupport : copy.authRegisterSupport)}
+                  {support}
                 </Dialog.Description>
               </div>
             </div>
 
-            <div
-              className="mt-4 grid grid-cols-2 rounded-full bg-white/90 p-1 ring-1 ring-[var(--lagoon)]/15"
-              role="tablist"
-              aria-label={tx(copy.authTabsLabel)}
-            >
-              {(["login", "register"] as const).map((tab) => (
-                <button
-                  key={tab}
-                  type="button"
-                  role="tab"
-                  aria-selected={mode === tab}
-                  className={cn(
-                    "rounded-full px-3 py-2 text-sm font-medium transition-colors",
-                    mode === tab
-                      ? "bg-[var(--jade-deep)] text-white shadow-sm"
-                      : "text-[var(--ink-soft)] hover:text-[var(--ink)]",
-                  )}
-                  onClick={() => {
-                    onModeChange(tab);
-                    setFieldErrors({});
-                    setFormError(null);
-                  }}
-                >
-                  {tx(tab === "login" ? copy.authSignIn : copy.authRegister)}
-                </button>
-              ))}
-            </div>
+            {panel !== "forgot" ? (
+              <div
+                className="mt-4 grid grid-cols-2 rounded-full bg-white/90 p-1 ring-1 ring-[var(--lagoon)]/15"
+                role="tablist"
+                aria-label={tx(copy.authTabsLabel)}
+              >
+                {(["login", "register"] as const).map((tab) => (
+                  <button
+                    key={tab}
+                    type="button"
+                    role="tab"
+                    aria-selected={panel === tab}
+                    className={cn(
+                      "rounded-full px-3 py-2 text-sm font-medium transition-colors",
+                      panel === tab
+                        ? "bg-[var(--jade-deep)] text-white shadow-sm"
+                        : "text-[var(--ink-soft)] hover:text-[var(--ink)]",
+                    )}
+                    onClick={() => switchMode(tab)}
+                  >
+                    {tx(tab === "login" ? copy.authSignIn : copy.authRegister)}
+                  </button>
+                ))}
+              </div>
+            ) : null}
           </div>
 
           <form
@@ -290,131 +323,171 @@ function AuthModal({
             className="flex min-h-0 flex-1 flex-col overflow-y-auto px-5 py-5"
           >
             <div className="space-y-4">
-              {mode === "register" ? (
-                <>
+              {panel === "forgot" ? (
+                forgotSent ? (
+                  <p className="rounded-xl border border-[var(--jade)]/15 bg-[var(--mist)]/50 px-3 py-3 text-sm leading-relaxed text-[var(--ink)]">
+                    {tx(copy.authForgotSent)}
+                  </p>
+                ) : (
                   <Field
-                    id="auth-name"
-                    label={tx(copy.authName)}
-                    value={name}
+                    id="auth-forgot-email"
+                    label={tx(copy.authEmail)}
+                    type="email"
+                    value={email}
                     onChange={(value) => {
-                      setName(value);
-                      clearFieldError("name");
+                      setEmail(value);
+                      clearFieldError("email");
+                      setFormError(null);
                     }}
-                    autoComplete="name"
-                    error={fieldErrors.name}
+                    autoComplete="email"
+                    error={fieldErrors.email}
                   />
-                  <Field
-                    id="auth-phone"
-                    label={tx(copy.authPhone)}
-                    hint={tx(copy.authPhoneHint)}
-                    type="tel"
-                    value={phone}
-                    onChange={(value) => {
-                      setPhone(value);
-                      clearFieldError("phone");
-                    }}
-                    autoComplete="tel"
-                    error={fieldErrors.phone}
-                  />
-                </>
-              ) : null}
-
-              <Field
-                id="auth-email"
-                label={tx(copy.authEmail)}
-                type="email"
-                value={email}
-                onChange={(value) => {
-                  setEmail(value);
-                  clearFieldError("email");
-                  setFormError(null);
-                }}
-                autoComplete="email"
-                error={fieldErrors.email}
-              />
-
-              <PasswordField
-                id="auth-password"
-                label={tx(copy.authPassword)}
-                hint={mode === "register" ? tx(copy.authPasswordHint) : undefined}
-                value={password}
-                onChange={(value) => {
-                  setPassword(value);
-                  clearFieldError("password");
-                  setFormError(null);
-                }}
-                autoComplete={mode === "login" ? "current-password" : "new-password"}
-                show={showPassword}
-                onToggleShow={() => setShowPassword((v) => !v)}
-                showLabel={tx(copy.authShowPassword)}
-                hideLabel={tx(copy.authHidePassword)}
-                error={fieldErrors.password}
-              />
-              <p className="text-xs text-[var(--ink-soft)]">{tx(copy.authTrustLine)}</p>
-
-              {mode === "register" ? (
+                )
+              ) : (
                 <>
+                  {panel === "register" ? (
+                    <>
+                      <Field
+                        id="auth-name"
+                        label={tx(copy.authName)}
+                        value={name}
+                        onChange={(value) => {
+                          setName(value);
+                          clearFieldError("name");
+                        }}
+                        autoComplete="name"
+                        error={fieldErrors.name}
+                      />
+                      <Field
+                        id="auth-phone"
+                        label={tx(copy.authPhone)}
+                        hint={tx(copy.authPhoneHint)}
+                        type="tel"
+                        value={phone}
+                        onChange={(value) => {
+                          setPhone(value);
+                          clearFieldError("phone");
+                        }}
+                        autoComplete="tel"
+                        error={fieldErrors.phone}
+                      />
+                    </>
+                  ) : null}
+
+                  <Field
+                    id="auth-email"
+                    label={tx(copy.authEmail)}
+                    type="email"
+                    value={email}
+                    onChange={(value) => {
+                      setEmail(value);
+                      clearFieldError("email");
+                      setFormError(null);
+                    }}
+                    autoComplete="email"
+                    error={fieldErrors.email}
+                  />
+
                   <PasswordField
-                    id="auth-confirm"
-                    label={tx(copy.authConfirmPassword)}
-                    value={confirmPassword}
+                    id="auth-password"
+                    label={tx(copy.authPassword)}
+                    hint={panel === "register" ? tx(copy.authPasswordHint) : undefined}
+                    value={password}
                     onChange={(value) => {
-                      setConfirmPassword(value);
-                      clearFieldError("confirmPassword");
+                      setPassword(value);
+                      clearFieldError("password");
+                      setFormError(null);
                     }}
-                    autoComplete="new-password"
-                    show={showConfirm}
-                    onToggleShow={() => setShowConfirm((v) => !v)}
+                    autoComplete={panel === "login" ? "current-password" : "new-password"}
+                    show={showPassword}
+                    onToggleShow={() => setShowPassword((v) => !v)}
                     showLabel={tx(copy.authShowPassword)}
                     hideLabel={tx(copy.authHidePassword)}
-                    error={fieldErrors.confirmPassword}
+                    error={fieldErrors.password}
                   />
-                  <div>
-                    <label className="flex items-start gap-2.5 text-sm text-[var(--ink-soft)]">
-                      <input
-                        id="auth-terms"
-                        type="checkbox"
-                        checked={acceptedTerms}
-                        onChange={(event) => {
-                          setAcceptedTerms(event.target.checked);
-                          clearFieldError("terms");
+                  {panel === "login" ? (
+                    <div className="flex justify-end">
+                      <button
+                        type="button"
+                        className="text-sm font-medium text-[var(--jade-deep)] underline-offset-2 hover:underline"
+                        onClick={() => {
+                          setPanel("forgot");
+                          setForgotSent(false);
+                          setFieldErrors({});
+                          setFormError(null);
                         }}
-                        aria-invalid={Boolean(fieldErrors.terms)}
-                        aria-describedby={fieldErrors.terms ? "auth-terms-error" : undefined}
-                        className="mt-1 size-4 rounded border-[var(--ink-soft)]/30 text-[var(--jade-deep)] accent-[var(--jade-deep)]"
+                      >
+                        {tx(copy.authForgotPassword)}
+                      </button>
+                    </div>
+                  ) : null}
+                  <p className="text-xs text-[var(--ink-soft)]">{tx(copy.authTrustLine)}</p>
+
+                  {panel === "register" ? (
+                    <>
+                      <PasswordField
+                        id="auth-confirm"
+                        label={tx(copy.authConfirmPassword)}
+                        value={confirmPassword}
+                        onChange={(value) => {
+                          setConfirmPassword(value);
+                          clearFieldError("confirmPassword");
+                        }}
+                        autoComplete="new-password"
+                        show={showConfirm}
+                        onToggleShow={() => setShowConfirm((v) => !v)}
+                        showLabel={tx(copy.authShowPassword)}
+                        hideLabel={tx(copy.authHidePassword)}
+                        error={fieldErrors.confirmPassword}
                       />
-                      <span>
-                        {tx(copy.authTermsIntro)}
-                        <Link
-                          href="/terms"
-                          target="_blank"
-                          rel="noopener noreferrer"
-                          className="font-medium text-[var(--jade-deep)] underline-offset-2 hover:underline"
-                          onClick={(event) => event.stopPropagation()}
-                        >
-                          {tx(copy.footerTerms)}
-                        </Link>
-                        {tx(copy.authTermsJoin)}
-                        <Link
-                          href="/privacy"
-                          target="_blank"
-                          rel="noopener noreferrer"
-                          className="font-medium text-[var(--jade-deep)] underline-offset-2 hover:underline"
-                          onClick={(event) => event.stopPropagation()}
-                        >
-                          {tx(copy.footerPrivacy)}
-                        </Link>
-                        {tx(copy.authTermsEnd)}
-                      </span>
-                    </label>
-                    {fieldErrors.terms ? (
-                      <p id="auth-terms-error" className="av-field-error" role="alert">
-                        {fieldErrors.terms}
-                      </p>
-                    ) : null}
-                  </div>
+                      <div>
+                        <label className="flex items-start gap-2.5 text-sm text-[var(--ink-soft)]">
+                          <input
+                            id="auth-terms"
+                            type="checkbox"
+                            checked={acceptedTerms}
+                            onChange={(event) => {
+                              setAcceptedTerms(event.target.checked);
+                              clearFieldError("terms");
+                            }}
+                            aria-invalid={Boolean(fieldErrors.terms)}
+                            aria-describedby={fieldErrors.terms ? "auth-terms-error" : undefined}
+                            className="mt-1 size-4 rounded border-[var(--ink-soft)]/30 text-[var(--jade-deep)] accent-[var(--jade-deep)]"
+                          />
+                          <span>
+                            {tx(copy.authTermsIntro)}
+                            <Link
+                              href="/terms"
+                              target="_blank"
+                              rel="noopener noreferrer"
+                              className="font-medium text-[var(--jade-deep)] underline-offset-2 hover:underline"
+                              onClick={(event) => event.stopPropagation()}
+                            >
+                              {tx(copy.footerTerms)}
+                            </Link>
+                            {tx(copy.authTermsJoin)}
+                            <Link
+                              href="/privacy"
+                              target="_blank"
+                              rel="noopener noreferrer"
+                              className="font-medium text-[var(--jade-deep)] underline-offset-2 hover:underline"
+                              onClick={(event) => event.stopPropagation()}
+                            >
+                              {tx(copy.footerPrivacy)}
+                            </Link>
+                            {tx(copy.authTermsEnd)}
+                          </span>
+                        </label>
+                        {fieldErrors.terms ? (
+                          <p id="auth-terms-error" className="av-field-error" role="alert">
+                            {fieldErrors.terms}
+                          </p>
+                        ) : null}
+                      </div>
+                    </>
+                  ) : null}
                 </>
-              ) : null}
+              )}
 
               {formError ? (
                 <p className="av-alert" role="alert">
@@ -424,31 +497,59 @@ function AuthModal({
             </div>
 
             <div className="mt-6 space-y-3">
-              <Button
-                type="submit"
-                variant="marketing"
-                size="pill"
-                className="w-full"
-                disabled={pending}
-                aria-busy={pending}
-              >
-                {pending ? <Loader2 className="size-4 animate-spin" aria-hidden /> : null}
-                {tx(mode === "login" ? copy.authSignIn : copy.authRegister)}
-              </Button>
-              <p className="text-center text-sm text-[var(--ink-soft)]">
-                {tx(mode === "login" ? copy.authNeedAccount : copy.authHaveAccount)}{" "}
-                <button
+              {panel === "forgot" && forgotSent ? (
+                <Button
                   type="button"
-                  className="font-medium text-[var(--jade-deep)] underline-offset-2 hover:underline"
-                  onClick={() =>
-                    onModeChange(mode === "login" ? "register" : "login")
-                  }
+                  variant="marketing"
+                  size="pill"
+                  className="w-full"
+                  onClick={() => switchMode("login")}
                 >
+                  {tx(copy.authForgotBack)}
+                </Button>
+              ) : (
+                <Button
+                  type="submit"
+                  variant="marketing"
+                  size="pill"
+                  className="w-full"
+                  disabled={pending}
+                  aria-busy={pending}
+                >
+                  {pending ? <Loader2 className="size-4 animate-spin" aria-hidden /> : null}
                   {tx(
-                    mode === "login" ? copy.authSwitchRegister : copy.authSwitchSignIn,
+                    panel === "forgot"
+                      ? copy.authForgotSubmit
+                      : panel === "login"
+                        ? copy.authSignIn
+                        : copy.authRegister,
                   )}
-                </button>
-              </p>
+                </Button>
+              )}
+              {panel === "forgot" && !forgotSent ? (
+                <p className="text-center text-sm text-[var(--ink-soft)]">
+                  <button
+                    type="button"
+                    className="font-medium text-[var(--jade-deep)] underline-offset-2 hover:underline"
+                    onClick={() => switchMode("login")}
+                  >
+                    {tx(copy.authForgotBack)}
+                  </button>
+                </p>
+              ) : panel !== "forgot" ? (
+                <p className="text-center text-sm text-[var(--ink-soft)]">
+                  {tx(panel === "login" ? copy.authNeedAccount : copy.authHaveAccount)}{" "}
+                  <button
+                    type="button"
+                    className="font-medium text-[var(--jade-deep)] underline-offset-2 hover:underline"
+                    onClick={() => switchMode(panel === "login" ? "register" : "login")}
+                  >
+                    {tx(
+                      panel === "login" ? copy.authSwitchRegister : copy.authSwitchSignIn,
+                    )}
+                  </button>
+                </p>
+              ) : null}
             </div>
           </form>
         </Dialog.Popup>

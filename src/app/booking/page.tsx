@@ -16,8 +16,8 @@ function BookingContent() {
       <PageHero
         title={tx(copy.bookingTitle)}
         support={tx(copy.bookingSupport)}
-        image="/images/mekong.jpg"
-        imageAlt="Green Mekong Delta waterways"
+        image="/images/stays/da-nang-hero.jpg"
+        imageAlt="Da Nang coastline at soft morning light"
         compact
         homeHref="/"
         homeLabel={tx(copy.navHome)}
