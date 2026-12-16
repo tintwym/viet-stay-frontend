@@ -86,6 +86,25 @@ function ResetPasswordForm() {
             ) : null}
             <div className="space-y-1.5">
               <Label htmlFor="reset-password">{tx(copy.authPassword)}</Label>
+              <p
+                className={`flex items-center gap-1.5 text-xs font-medium ${
+                  password.length === 0
+                    ? "text-[var(--ink-soft)]"
+                    : password.length >= 8
+                      ? "text-emerald-700"
+                      : "text-red-700"
+                }`}
+                aria-live="polite"
+              >
+                {password.length === 0 ? (
+                  <span className="inline-block size-3.5 rounded-full border border-current/30" aria-hidden />
+                ) : password.length >= 8 ? (
+                  <span aria-hidden>✓</span>
+                ) : (
+                  <span aria-hidden>✕</span>
+                )}
+                {tx(copy.authPasswordHint)}
+              </p>
               <Input
                 id="reset-password"
                 type="password"
@@ -93,11 +112,30 @@ function ResetPasswordForm() {
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
                 disabled={!token || pending}
+                aria-invalid={password.length > 0 && password.length < 8}
               />
-              <p className="text-xs text-[var(--ink-soft)]">{tx(copy.authPasswordHint)}</p>
             </div>
             <div className="space-y-1.5">
               <Label htmlFor="reset-confirm">{tx(copy.authConfirmPassword)}</Label>
+              {confirm.length > 0 ? (
+                <p
+                  className={`flex items-center gap-1.5 text-xs font-medium ${
+                    password.length >= 8 && confirm === password
+                      ? "text-emerald-700"
+                      : "text-red-700"
+                  }`}
+                  aria-live="polite"
+                >
+                  {password.length >= 8 && confirm === password ? (
+                    <span aria-hidden>✓</span>
+                  ) : (
+                    <span aria-hidden>✕</span>
+                  )}
+                  {password.length >= 8 && confirm === password
+                    ? tx(copy.authPasswordMatch)
+                    : tx(copy.authPasswordMismatch)}
+                </p>
+              ) : null}
               <Input
                 id="reset-confirm"
                 type="password"
@@ -105,6 +143,7 @@ function ResetPasswordForm() {
                 value={confirm}
                 onChange={(e) => setConfirm(e.target.value)}
                 disabled={!token || pending}
+                aria-invalid={confirm.length > 0 && confirm !== password}
               />
             </div>
             {error ? (

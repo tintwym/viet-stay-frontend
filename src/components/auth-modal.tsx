@@ -14,7 +14,7 @@ import {
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { Dialog } from "@base-ui/react/dialog";
-import { Eye, EyeOff, Loader2, X } from "lucide-react";
+import { Check, Eye, EyeOff, Loader2, X } from "lucide-react";
 import { BrandMark } from "@/components/brand-mark";
 import { useLocale } from "@/components/locale-provider";
 import { Button } from "@/components/ui/button";
@@ -391,7 +391,15 @@ function AuthModal({
                   <PasswordField
                     id="auth-password"
                     label={tx(copy.authPassword)}
-                    hint={panel === "register" ? tx(copy.authPasswordHint) : undefined}
+                    liveRule={
+                      panel === "register"
+                        ? {
+                            label: tx(copy.authPasswordHint),
+                            ok: password.length >= 8,
+                            active: password.length > 0,
+                          }
+                        : undefined
+                    }
                     value={password}
                     onChange={(value) => {
                       setPassword(value);
@@ -428,6 +436,17 @@ function AuthModal({
                       <PasswordField
                         id="auth-confirm"
                         label={tx(copy.authConfirmPassword)}
+                        liveRule={{
+                          label:
+                            confirmPassword.length > 0 && confirmPassword === password
+                              ? tx(copy.authPasswordMatch)
+                              : tx(copy.authPasswordMismatch),
+                          ok:
+                            confirmPassword.length > 0 &&
+                            password.length >= 8 &&
+                            confirmPassword === password,
+                          active: confirmPassword.length > 0,
+                        }}
                         value={confirmPassword}
                         onChange={(value) => {
                           setConfirmPassword(value);
@@ -607,6 +626,7 @@ function PasswordField({
   id,
   label,
   hint,
+  liveRule,
   value,
   onChange,
   autoComplete,
@@ -619,6 +639,8 @@ function PasswordField({
   id: string;
   label: string;
   hint?: string;
+  /** Live ✓ / ✕ rule under the label (e.g. min length while typing). */
+  liveRule?: { label: string; ok: boolean; active: boolean };
   value: string;
   onChange: (value: string) => void;
   autoComplete?: string;
@@ -628,10 +650,37 @@ function PasswordField({
   hideLabel: string;
   error?: string;
 }) {
+  const ruleId = liveRule ? `${id}-rule` : undefined;
+  const showRule = Boolean(liveRule);
+  const ruleTone = !liveRule?.active
+    ? "text-[var(--ink-soft)]"
+    : liveRule.ok
+      ? "text-emerald-700"
+      : "text-red-700";
+
   return (
     <div>
       <Label htmlFor={id}>{label}</Label>
-      {hint ? <p className="mt-0.5 text-xs text-[var(--ink-soft)]">{hint}</p> : null}
+      {showRule && liveRule ? (
+        <p
+          id={ruleId}
+          className={cn("mt-0.5 flex items-center gap-1.5 text-xs font-medium", ruleTone)}
+          aria-live="polite"
+        >
+          {liveRule.active ? (
+            liveRule.ok ? (
+              <Check className="size-3.5 shrink-0" aria-hidden />
+            ) : (
+              <X className="size-3.5 shrink-0" aria-hidden />
+            )
+          ) : (
+            <span className="inline-block size-3.5 shrink-0 rounded-full border border-current/30" aria-hidden />
+          )}
+          <span>{liveRule.label}</span>
+        </p>
+      ) : hint ? (
+        <p className="mt-0.5 text-xs text-[var(--ink-soft)]">{hint}</p>
+      ) : null}
       <div className="relative mt-1.5">
         <Input
           id={id}
@@ -639,11 +688,15 @@ function PasswordField({
           value={value}
           onChange={(event) => onChange(event.target.value)}
           autoComplete={autoComplete}
-          aria-invalid={Boolean(error)}
-          aria-describedby={error ? `${id}-error` : undefined}
+          aria-invalid={Boolean(error) || Boolean(liveRule?.active && !liveRule.ok)}
+          aria-describedby={
+            [error ? `${id}-error` : null, ruleId].filter(Boolean).join(" ") || undefined
+          }
           className={cn(
             "pr-11",
             error && "border-[var(--alert-border)] focus-visible:ring-[color-mix(in_oklab,#9a4538_20%,transparent)]",
+            !error && liveRule?.active && liveRule.ok && "border-emerald-500/50",
+            !error && liveRule?.active && !liveRule.ok && "border-red-400/60",
           )}
         />
         <button

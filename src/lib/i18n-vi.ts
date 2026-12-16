@@ -192,6 +192,7 @@ export const uiVi: Record<string, string> = {
   authTrustLine: "Mật khẩu được mã hóa trên máy chủ. Chúng tôi không gửi mật khẩu qua email.",
   authConfirmPassword: "Xác nhận mật khẩu",
   authPasswordMismatch: "Mật khẩu không khớp.",
+  authPasswordMatch: "Mật khẩu khớp.",
   authTermsRequired: "Vui lòng chấp nhận điều khoản để tạo tài khoản.",
   authErrNameRequired: "Vui lòng nhập họ và tên.",
   authErrEmailRequired: "Vui lòng nhập email.",

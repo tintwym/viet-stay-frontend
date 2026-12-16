@@ -1045,6 +1045,10 @@ const uiBase = {
     en: "Passwords do not match.",
     my: "စကားဝှက် မတူဘူး။",
   },
+  authPasswordMatch: {
+    en: "Passwords match.",
+    my: "စကားဝှက် တူညီပါတယ်။",
+  },
   authTermsRequired: {
     en: "Please accept the terms to create an account.",
     my: "အကောင့်ဖွင့်ဖို့ စည်းကမ်း လက်ခံပေးပါ။",
