@@ -48,11 +48,12 @@ export function isISODate(value: string | null | undefined): value is string {
 export function formatShortDate(value: string, locale: Locale) {
   const date = parseISODate(value);
   if (!date) return value;
-  const intl =
-    locale === "vi" ? "vi-VN" : locale === "my" ? "my-MM" : "en-GB";
+  // my-MM short dates differ between Node ("ဒီ ၂၀") and Chrome ("20 Dec").
+  const intl = locale === "vi" ? "vi-VN" : "en-GB";
   return new Intl.DateTimeFormat(intl, {
     day: "numeric",
     month: "short",
+    numberingSystem: "latn",
   }).format(date);
 }
 

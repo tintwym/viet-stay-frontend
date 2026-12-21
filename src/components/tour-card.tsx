@@ -16,7 +16,7 @@ export function TourCard({
   tour: Tour;
   upcoming?: TourUpcomingDeparture | null;
 }) {
-  const { copy, tx, locale } = useLocale();
+  const { copy, tx, txTitle, locale } = useLocale();
   const formatPrice = useFormatPrice();
   const bookHref =
     upcoming && upcoming.seatsLeft > 0
@@ -52,7 +52,7 @@ export function TourCard({
               </span>
             </p>
             <h3 className="mt-1 font-[family-name:var(--font-display),family-name:var(--font-myanmar)] text-[1.25rem] leading-[1.28] [overflow-wrap:anywhere] md:text-[1.65rem] md:leading-tight">
-              {tx(tour.title)}
+              {txTitle(tour.title)}
             </h3>
             <p className="av-photo-card-muted mt-1.5 line-clamp-2 text-xs leading-relaxed md:mt-2 md:text-sm">
               {tx(tour.summary)}
@@ -88,7 +88,7 @@ export function TourCard({
       ) : null}
       <SaveButton
         itemKey={`tour:${tour.slug}`}
-        label={tx(tour.title)}
+        label={txTitle(tour.title)}
         className="absolute top-3 right-3"
       />
     </div>

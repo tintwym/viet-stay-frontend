@@ -8,11 +8,11 @@ import type { Locale } from "@/lib/i18n";
 function formatMonth(value: string, locale: Locale) {
   const [year, month] = value.split("-").map(Number);
   if (!year || !month) return value;
-  const intl =
-    locale === "vi" ? "vi-VN" : locale === "my" ? "my-MM" : "en-GB";
+  const intl = locale === "vi" ? "vi-VN" : "en-GB";
   return new Intl.DateTimeFormat(intl, {
     month: "long",
     year: "numeric",
+    numberingSystem: "latn",
   }).format(new Date(year, month - 1, 1));
 }
 
@@ -20,6 +20,9 @@ export function StayReviews({ reviews }: { reviews: Review[] | null }) {
   const { locale, copy, tx } = useLocale();
 
   const moderated = reviews?.filter((review) => review.source !== "sample") ?? [];
+  const samples = reviews?.filter((review) => review.source === "sample") ?? [];
+  const shown = moderated.length > 0 ? moderated : samples;
+  const showingExamples = moderated.length === 0 && samples.length > 0;
 
   return (
     <section
@@ -39,11 +42,15 @@ export function StayReviews({ reviews }: { reviews: Review[] | null }) {
             <div key={key} className="h-32 animate-pulse rounded-2xl bg-[var(--jade)]/5" />
           ))}
         </div>
-      ) : moderated.length > 0 ? (
+      ) : shown.length > 0 ? (
         <>
-          <p className="mt-2 text-sm text-[var(--ink-soft)]">{tx(copy.reviewsVerifiedNote)}</p>
+          <p className="mt-2 text-sm text-[var(--ink-soft)]">
+            {showingExamples
+              ? tx(copy.reviewsExamplesNote)
+              : tx(copy.reviewsVerifiedNote)}
+          </p>
           <ul className="mt-6 grid gap-4 md:grid-cols-2">
-            {moderated.map((review) => (
+            {shown.map((review) => (
               <li
                 key={`${review.name}-${review.date}`}
                 className="rounded-2xl border border-[var(--ink-soft)]/10 bg-white/80 p-5"

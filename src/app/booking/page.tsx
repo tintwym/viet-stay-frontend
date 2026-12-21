@@ -20,7 +20,7 @@ function BookingContent() {
         imageAlt="Da Nang coastline at soft morning light"
         compact
         homeHref="/"
-        homeLabel={tx(copy.navHome)}
+        homeLabel={tx(copy.backToHome)}
       />
       <PageContainer as="section" pull>
         <div className="mx-auto flex w-full max-w-2xl flex-col items-stretch gap-5">

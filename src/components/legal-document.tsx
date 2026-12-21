@@ -11,7 +11,7 @@ export function LegalDocument({
 }) {
   return (
     <FadeIn>
-      <article className="rounded-[1.75rem] border border-[var(--ink-soft)]/10 bg-white p-6 shadow-[0_18px_50px_-28px_rgba(18,63,54,0.45)] sm:p-8 md:p-10">
+      <article className="rounded-[1.75rem] border border-[var(--ink-soft)]/10 bg-white p-6 text-center shadow-[0_18px_50px_-28px_rgba(18,63,54,0.45)] sm:p-8 md:p-10">
         <div className="space-y-8 md:space-y-10">
           {sections.map((section) => (
             <section key={section.title}>

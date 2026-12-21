@@ -1,6 +1,6 @@
 # An Việt frontend
 
-Next.js UI. Talks to the Express API in `../backend`.
+Next.js guest site. Talks to the Spring Boot API in `../backend`.
 
 ```bash
 cp .env.example .env

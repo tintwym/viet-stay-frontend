@@ -45,7 +45,7 @@ export function AvailabilityCalendar({
   const [offset, setOffset] = useState(0);
   const [draftIn, setDraftIn] = useState<string | null>(null);
 
-  const intlLocale = locale === "my" ? "my-MM" : "en-GB";
+  const intlLocale = locale === "vi" ? "vi-VN" : "en-GB";
   const start = draftIn ?? checkIn;
   const end = draftIn ? "" : checkOut;
 

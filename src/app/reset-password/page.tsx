@@ -219,7 +219,7 @@ export default function ResetPasswordPage() {
         imageAlt="Da Nang coastline"
         compact
         homeHref="/"
-        homeLabel={tx(copy.navHome)}
+        homeLabel={tx(copy.backToHome)}
       />
       <PageContainer as="section" pull>
         <Suspense fallback={<div className="mx-auto min-h-40 w-full max-w-md" />}>

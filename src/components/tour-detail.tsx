@@ -20,7 +20,7 @@ import type { Tour } from "@/lib/types";
 import { cn } from "@/lib/utils";
 
 export function TourDetail({ tour }: { tour: Tour }) {
-  const { copy, tx } = useLocale();
+  const { copy, tx, txTitle } = useLocale();
   const { user } = useGuestSession();
   const formatPrice = useFormatPrice();
   useDarkHeroHeader();
@@ -42,27 +42,35 @@ export function TourDetail({ tour }: { tour: Tour }) {
           fill
           priority
           sizes="100vw"
-          className="object-cover"
+          className="animate-hero-kenburns object-cover"
         />
         <div className="av-hero-scrim absolute inset-0" />
         <div className="av-hero-scrim-edge absolute inset-0" />
         <div className={cn(avPageClass, "animate-mist-reveal relative flex min-h-[52vh] flex-col justify-end pb-12 pt-28 sm:min-h-[58vh] sm:pb-16")}>
-          <Link
-            href="/tours"
-            className="av-photo-card-muted mb-4 w-fit text-sm hover:text-white"
-          >
-            ← {tx(copy.backToTours)}
-          </Link>
+          <div className="mb-4 flex flex-wrap items-center gap-x-4 gap-y-1">
+            <Link
+              href="/"
+              className="av-hero-support inline-flex items-center gap-1.5 text-sm font-medium text-white/90 underline-offset-4 hover:text-white hover:underline"
+            >
+              ← {tx(copy.backToHome)}
+            </Link>
+            <Link
+              href="/tours"
+              className="av-photo-card-muted w-fit text-sm hover:text-white"
+            >
+              {tx(copy.backToTours)}
+            </Link>
+          </div>
           <p className="av-hero-eyebrow text-xs font-semibold tracking-[0.14em] uppercase">
             {tx(tour.region)}
           </p>
           <h1 className="av-hero-title mt-2 max-w-3xl font-[family-name:var(--font-display),family-name:var(--font-myanmar)] text-[2rem] leading-[1.28] [overflow-wrap:anywhere] sm:text-5xl sm:leading-[1.1]">
-            {tx(tour.title)}
+            {txTitle(tour.title)}
           </h1>
           <div className="mt-4 flex flex-wrap items-center gap-2">
             <SaveButton
               itemKey={`tour:${tour.slug}`}
-              label={tx(tour.title)}
+              label={txTitle(tour.title)}
               variant="inline"
               className="border-white/30 bg-white/15 text-white backdrop-blur hover:bg-white/25"
             />
@@ -93,41 +101,26 @@ export function TourDetail({ tour }: { tour: Tour }) {
       </div>
 
       <section className={cn(avPageClass, "py-12 sm:py-16")}>
-        <div className="grid gap-12 lg:grid-cols-[minmax(0,1fr)_15rem_minmax(0,22rem)]">
+        <div className="grid gap-12 lg:grid-cols-[minmax(0,1fr)_minmax(0,22rem)]">
           <div>
             <FadeIn>
               <p className="text-sm font-medium tracking-wide text-[var(--jade-deep)]">
                 {tour.days} {daysLabel} · {tx(copy.from)} {formatPrice(tour.priceFromUsd)}
                 {tx(copy.perPerson)}
               </p>
-              <p className="mt-3 text-xs text-[var(--ink-soft)]">{tx(copy.itinerarySupport)}</p>
             </FadeIn>
 
-            <FadeIn className="mt-12" delayMs={80}>
+            <FadeIn className="mt-10" delayMs={80}>
               <h2 className="font-[family-name:var(--font-display),family-name:var(--font-myanmar)] text-3xl text-[var(--ink)]">
                 {tx(copy.itinerary)}
               </h2>
               <p className="mt-2 text-sm text-[var(--ink-soft)]">
                 {tx(copy.itinerarySupport)}
               </p>
-              <div className="mt-8 border-l border-[var(--jade)]/20 pl-6 md:pl-8">
+              <div className="mt-8">
                 <ItineraryTimeline days={tour.itinerary} />
               </div>
             </FadeIn>
-          </div>
-
-          <div className="hidden lg:block">
-            <aside className="sticky top-28 space-y-3 border-l border-[var(--ink-soft)]/12 pl-4">
-              {tour.itinerary.map((day) => (
-                <p key={day.day} className="text-xs text-[var(--ink-soft)]">
-                  <span className="font-semibold text-[var(--jade-deep)]">
-                    {tx(copy.days)} {day.day}
-                  </span>
-                  <br />
-                  {tx(day.title)}
-                </p>
-              ))}
-            </aside>
           </div>
 
           <aside className="h-fit space-y-8 lg:sticky lg:top-28">
@@ -160,7 +153,7 @@ export function TourDetail({ tour }: { tour: Tour }) {
                     className="w-full"
                     interest="tour"
                     selection={`tour:${tour.slug}`}
-                    selectionLabel={tx(tour.title)}
+                    selectionLabel={txTitle(tour.title)}
                   />
                 </div>
               </div>
@@ -170,7 +163,7 @@ export function TourDetail({ tour }: { tour: Tour }) {
       </section>
 
       <MobileStickyCta
-        title={tx(tour.title)}
+        title={txTitle(tour.title)}
         meta={priceMeta}
         href={bookingHref}
         ctaLabel={tx(copy.bookThisTour)}

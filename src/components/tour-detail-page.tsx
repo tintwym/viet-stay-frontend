@@ -8,13 +8,18 @@ import { useLocale } from "@/components/locale-provider";
 import { avPageClass } from "@/components/page-container";
 import { useApiData } from "@/hooks/use-api-data";
 import { fetchTour } from "@/lib/api";
+import type { Tour } from "@/lib/types";
 import { cn } from "@/lib/utils";
 
-export function TourDetailBody() {
+export function TourDetailBody({
+  initialTour,
+}: {
+  initialTour?: Tour | null;
+}) {
   const { copy, tx } = useLocale();
   const params = useParams<{ slug: string }>();
   const slug = params.slug;
-  const state = useApiData(() => fetchTour(slug), [slug]);
+  const state = useApiData(() => fetchTour(slug), [slug], initialTour);
 
   if (state.status === "loading") {
     return (

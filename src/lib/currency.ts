@@ -29,29 +29,26 @@ export function intlLocale(locale: Locale): string {
   return "en-US";
 }
 
+function formatWhole(amount: number): string {
+  // en-US grouping is identical in Node SSR and browsers. Locale currency
+  // patterns are not: my-MM is "1,180 US$" on Node and "US$1,180" in Chrome.
+  return new Intl.NumberFormat("en-US", {
+    maximumFractionDigits: 0,
+    numberingSystem: "latn",
+  }).format(amount);
+}
+
 /** Format a USD anchor amount in the visitor's chosen display currency. */
 export function formatMoney(
   amountUsd: number,
   currency: DisplayCurrency,
-  locale: Locale,
+  _locale: Locale,
 ): string {
   if (currency === "VND") {
-    return new Intl.NumberFormat(intlLocale(locale), {
-      style: "currency",
-      currency: "VND",
-      maximumFractionDigits: 0,
-    }).format(convertUsdToVnd(amountUsd));
+    return `₫${formatWhole(convertUsdToVnd(amountUsd))}`;
   }
   if (currency === "MMK") {
-    return new Intl.NumberFormat(intlLocale(locale), {
-      style: "currency",
-      currency: "MMK",
-      maximumFractionDigits: 0,
-    }).format(convertUsdToMmk(amountUsd));
+    return `MMK ${formatWhole(convertUsdToMmk(amountUsd))}`;
   }
-  return new Intl.NumberFormat(intlLocale(locale), {
-    style: "currency",
-    currency: "USD",
-    maximumFractionDigits: 0,
-  }).format(amountUsd);
+  return `$${formatWhole(amountUsd)}`;
 }

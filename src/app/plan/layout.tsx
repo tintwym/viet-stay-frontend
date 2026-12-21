@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 
-const title = "AI Trip Planner";
+const title = "Plan with AI";
 const description =
   "Tell us your dates, budget, and interests — get a day-by-day Vietnam plan with matching tours and Da Nang stays.";
 

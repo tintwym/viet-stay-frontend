@@ -20,7 +20,7 @@ export function PackageDetail({
   pkg: TravelPackage;
   itemLabels?: Record<string, { en: string; my: string }>;
 }) {
-  const { copy, tx } = useLocale();
+  const { copy, tx, txTitle } = useLocale();
   const formatPrice = useFormatPrice();
   useDarkHeroHeader();
 
@@ -39,26 +39,34 @@ export function PackageDetail({
           fill
           priority
           sizes="100vw"
-          className="object-cover"
+          className="animate-hero-kenburns object-cover"
         />
         <div className="av-hero-scrim absolute inset-0" />
         <div className="av-hero-scrim-edge absolute inset-0" />
         <div className={cn(avPageClass, "animate-mist-reveal relative flex min-h-[50vh] flex-col justify-end pb-12 pt-28 sm:min-h-[56vh] sm:pb-14")}>
-          <Link
-            href="/packages"
-            className="av-photo-card-muted mb-4 w-fit text-sm hover:text-white"
-          >
-            ← {tx(copy.backToPackages)}
-          </Link>
+          <div className="mb-4 flex flex-wrap items-center gap-x-4 gap-y-1">
+            <Link
+              href="/"
+              className="av-hero-support inline-flex items-center gap-1.5 text-sm font-medium text-white/90 underline-offset-4 hover:text-white hover:underline"
+            >
+              ← {tx(copy.backToHome)}
+            </Link>
+            <Link
+              href="/packages"
+              className="av-photo-card-muted w-fit text-sm hover:text-white"
+            >
+              {tx(copy.backToPackages)}
+            </Link>
+          </div>
           <p className="av-hero-eyebrow text-xs font-semibold tracking-[0.14em] uppercase">
             {tx(pkg.region)}
           </p>
           <h1 className="av-hero-title mt-2 max-w-3xl font-[family-name:var(--font-display),family-name:var(--font-myanmar)] text-[2rem] leading-[1.28] [overflow-wrap:anywhere] sm:text-5xl sm:leading-[1.1]">
-            {tx(pkg.title)}
+            {txTitle(pkg.title)}
           </h1>
           <SaveButton
             itemKey={`package:${pkg.slug}`}
-            label={tx(pkg.title)}
+            label={txTitle(pkg.title)}
             variant="inline"
             className="mt-4 border-white/30 bg-white/15 text-white backdrop-blur hover:bg-white/25"
           />
@@ -145,7 +153,7 @@ export function PackageDetail({
                         className="w-full"
                         interest="package"
                         selection={`package:${pkg.slug}`}
-                        selectionLabel={tx(pkg.title)}
+                        selectionLabel={txTitle(pkg.title)}
                       />
                     </div>
                   </>
@@ -170,7 +178,7 @@ export function PackageDetail({
       </section>
 
       <MobileStickyCta
-        title={tx(pkg.title)}
+        title={txTitle(pkg.title)}
         meta={
           inquiryOpen ? priceMeta : tx(copy.packageInquiryClosed)
         }

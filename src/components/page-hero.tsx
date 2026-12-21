@@ -4,6 +4,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { ArrowLeft } from "lucide-react";
 import { FadeIn } from "@/components/fade-in";
+import { useLocale } from "@/components/locale-provider";
 import { avPageClass } from "@/components/page-container";
 import { cn } from "@/lib/utils";
 
@@ -21,10 +22,13 @@ export function PageHero({
   image: string;
   imageAlt: string;
   compact?: boolean;
-  /** Show a back-to-home control in the hero (Packages / Plan). */
+  /** Back-to-home control in the hero (default: Home). Pass null to hide. */
   homeHref?: string | null;
   homeLabel?: string;
 }) {
+  const { copy, tx } = useLocale();
+  const label = homeLabel ?? tx(copy.backToHome);
+
   return (
     <section
       className={cn(
@@ -40,7 +44,7 @@ export function PageHero({
         fill
         priority={!compact}
         sizes="100vw"
-        className="object-cover"
+        className="animate-hero-kenburns object-cover"
       />
       <div className="av-hero-scrim absolute inset-0" />
       <div className="av-hero-scrim-edge absolute inset-0" />
@@ -54,19 +58,15 @@ export function PageHero({
         )}
       >
         <FadeIn>
-          {homeHref && homeLabel ? (
+          {homeHref ? (
             <Link
               href={homeHref}
               className="av-hero-support mb-3 inline-flex items-center gap-1.5 text-sm font-medium text-white/90 underline-offset-4 hover:text-white hover:underline"
             >
               <ArrowLeft className="size-4" aria-hidden />
-              {homeLabel}
+              {label}
             </Link>
-          ) : (
-            <p className="av-hero-eyebrow mb-2 text-xs font-semibold tracking-[0.18em] uppercase md:mb-3">
-              An Việt
-            </p>
-          )}
+          ) : null}
           <h1 className="av-hero-title max-w-2xl font-[family-name:var(--font-display),family-name:var(--font-myanmar)] text-[2rem] leading-[1.28] [overflow-wrap:anywhere] md:max-w-3xl md:text-5xl md:leading-[1.1] xl:text-[3.25rem]">
             {title}
           </h1>

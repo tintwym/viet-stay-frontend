@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 
-const title = "Booking Inquiry";
+const title = "Send Inquiry";
 const description =
   "Send a free inquiry for a Vietnam tour or a Da Nang stay. No payment online — we confirm availability within one business day.";
 

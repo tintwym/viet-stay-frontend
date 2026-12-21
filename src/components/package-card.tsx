@@ -8,7 +8,7 @@ import { SaveButton } from "@/components/save-button";
 import type { TravelPackage } from "@/lib/types";
 
 export function PackageCard({ pkg }: { pkg: TravelPackage }) {
-  const { copy, tx } = useLocale();
+  const { copy, tx, txTitle } = useLocale();
   const formatPrice = useFormatPrice();
 
   return (
@@ -40,7 +40,7 @@ export function PackageCard({ pkg }: { pkg: TravelPackage }) {
               </span>
             </p>
             <h3 className="mt-1 font-[family-name:var(--font-display),family-name:var(--font-myanmar)] text-2xl leading-tight [overflow-wrap:anywhere]">
-              {tx(pkg.title)}
+              {txTitle(pkg.title)}
             </h3>
             <p className="av-photo-card-muted mt-2 line-clamp-2 text-sm leading-relaxed">
               {tx(pkg.summary)}
@@ -56,7 +56,7 @@ export function PackageCard({ pkg }: { pkg: TravelPackage }) {
       </Link>
       <SaveButton
         itemKey={`package:${pkg.slug}`}
-        label={tx(pkg.title)}
+        label={txTitle(pkg.title)}
         className="absolute top-3 right-3"
       />
     </div>

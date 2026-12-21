@@ -50,15 +50,12 @@ export function HomePageClient({
           fill
           priority
           sizes="100vw"
-          className="object-cover"
+          className="animate-hero-kenburns object-cover"
         />
         <div className="av-hero-scrim absolute inset-0" />
         <div className="av-hero-scrim-edge absolute inset-0" />
         <div className={cn(avPageClass, "relative flex min-h-[100svh] flex-col justify-end pb-[max(5.5rem,calc(env(safe-area-inset-bottom)+4.25rem))] pt-28 md:pb-24 xl:pb-28")}>
-          <p className="av-hero-eyebrow animate-hero-rise text-xs font-semibold tracking-[0.18em] uppercase">
-            {copy.brandMark}
-          </p>
-          <h1 className="av-hero-title animate-hero-rise-delay mt-3 max-w-xl font-[family-name:var(--font-display),family-name:var(--font-myanmar)] text-[1.85rem] leading-[1.28] [overflow-wrap:anywhere] md:mt-4 md:max-w-2xl md:text-5xl md:leading-[1.1] xl:text-[3.25rem]">
+          <h1 className="av-hero-title animate-hero-rise mt-3 max-w-xl font-[family-name:var(--font-display),family-name:var(--font-myanmar)] text-[1.85rem] leading-[1.28] [overflow-wrap:anywhere] md:mt-4 md:max-w-2xl md:text-5xl md:leading-[1.1] xl:text-[3.25rem]">
             {tx(copy.heroHeadline)}
           </h1>
           <p className="av-hero-support animate-hero-rise-delay-2 mt-3 max-w-sm text-sm leading-relaxed md:mt-4 md:max-w-lg md:text-lg">
@@ -77,6 +74,25 @@ export function HomePageClient({
             >
               {tx(copy.heroCtaTours)}
             </Link>
+          </div>
+          <div className="animate-hero-rise-delay-2 mt-4 flex w-full max-w-xl flex-col items-center gap-2 sm:mt-5 sm:items-start">
+            <p className="text-xs font-medium tracking-[0.12em] text-white/75 uppercase">
+              {tx(copy.heroMoreTools)}
+            </p>
+            <div className="flex w-full flex-col items-center gap-2 sm:flex-row sm:flex-wrap sm:items-center">
+              <Link
+                href="/packages"
+                className="inline-flex h-11 items-center justify-center rounded-full border border-white/40 bg-white/10 px-5 text-sm font-medium text-white backdrop-blur-sm transition hover:bg-white/20"
+              >
+                {tx(copy.heroCtaPackages)}
+              </Link>
+              <Link
+                href="/plan"
+                className="inline-flex h-11 items-center justify-center rounded-full border border-white/40 bg-white/10 px-5 text-sm font-medium text-white backdrop-blur-sm transition hover:bg-white/20"
+              >
+                {tx(copy.heroCtaPlan)}
+              </Link>
+            </div>
           </div>
         </div>
       </section>

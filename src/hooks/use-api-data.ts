@@ -31,7 +31,9 @@ export function useApiData<T>(
 
   if (loadedKey !== key) {
     setLoadedKey(key);
-    setState(LOADING);
+    setState((current) =>
+      current.status === "success" ? current : LOADING,
+    );
   }
 
   const reload = useCallback(() => {
@@ -48,12 +50,16 @@ export function useApiData<T>(
       })
       .catch((error: unknown) => {
         if (!active) return;
-        setState({
-          status: "error",
-          data: null,
-          error: error instanceof Error ? error.message : "Request failed",
-          notFound: error instanceof ApiError && error.status === 404,
-        });
+        setState((current) =>
+          current.status === "success"
+            ? current
+            : {
+                status: "error",
+                data: null,
+                error: error instanceof Error ? error.message : "Request failed",
+                notFound: error instanceof ApiError && error.status === 404,
+              },
+        );
       });
 
     return () => {

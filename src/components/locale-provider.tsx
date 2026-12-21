@@ -16,12 +16,14 @@ import {
   type Locale,
   type LocalizedString,
 } from "@/lib/i18n";
+import { titleCaseEn } from "@/lib/title-case";
 
 type LocaleContextValue = {
   locale: Locale;
   setLocale: (locale: Locale) => void;
   copy: typeof ui;
   tx: (value: LocalizedString) => string;
+  txTitle: (value: LocalizedString) => string;
 };
 
 const LocaleContext = createContext<LocaleContextValue | null>(null);
@@ -50,9 +52,17 @@ export function LocaleProvider({
     [locale],
   );
 
+  const txTitle = useCallback(
+    (value: LocalizedString) => {
+      const text = t(value, locale);
+      return locale === "en" ? titleCaseEn(text) : text;
+    },
+    [locale],
+  );
+
   const value = useMemo(
-    () => ({ locale, setLocale, copy: ui, tx }),
-    [locale, setLocale, tx],
+    () => ({ locale, setLocale, copy: ui, tx, txTitle }),
+    [locale, setLocale, tx, txTitle],
   );
 
   return (

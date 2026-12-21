@@ -80,7 +80,7 @@ const PHONE_COUNTRY_CODES = [
 ] as const;
 
 export function BookingForm() {
-  const { locale, copy, tx } = useLocale();
+  const { locale, copy, tx, txTitle } = useLocale();
   const { user } = useGuestSession();
   const { openAuth } = useAuthModal();
   const router = useRouter();
@@ -503,7 +503,7 @@ export function BookingForm() {
           <div className="flex flex-col gap-1.5">
             <Label htmlFor="selection">{tx(copy.formSelection)}</Label>
             <Select
-              items={options.map((item) => ({ value: item.value, label: tx(item.label) }))}
+              items={options.map((item) => ({ value: item.value, label: txTitle(item.label) }))}
               value={form.selection || null}
               onValueChange={(value) => update("selection", value ?? "")}
             >
@@ -513,7 +513,7 @@ export function BookingForm() {
               <SelectContent>
                 {options.map((item) => (
                   <SelectItem key={item.value} value={item.value}>
-                    {tx(item.label)}
+                    {txTitle(item.label)}
                   </SelectItem>
                 ))}
               </SelectContent>

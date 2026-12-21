@@ -2,17 +2,15 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { BedDouble, Heart, Home, Map, Sparkles } from "lucide-react";
+import { BedDouble, ClipboardList, Home, Map } from "lucide-react";
 import { useLocale } from "@/components/locale-provider";
-import { useSaved } from "@/lib/saved";
 import { cn } from "@/lib/utils";
 
 const TABS = [
   { href: "/", labelKey: "navHome" as const, icon: Home },
   { href: "/tours", labelKey: "navTours" as const, icon: Map },
   { href: "/homestays", labelKey: "navHomestays" as const, icon: BedDouble },
-  { href: "/saved", labelKey: "navSaved" as const, icon: Heart },
-  { href: "/plan", labelKey: "navPlan" as const, icon: Sparkles },
+  { href: "/booking", labelKey: "navBooking" as const, icon: ClipboardList },
 ];
 
 function shouldHideTabBar(pathname: string) {
@@ -33,7 +31,6 @@ function isTabActive(pathname: string, href: string) {
 export function MobileTabBar() {
   const pathname = usePathname();
   const { copy, tx } = useLocale();
-  const { saved } = useSaved();
 
   if (shouldHideTabBar(pathname)) return null;
 
@@ -70,11 +67,6 @@ export function MobileTabBar() {
                       )}
                       aria-hidden
                     />
-                    {tab.href === "/saved" && saved.length ? (
-                      <span className="absolute -top-1 -right-2 flex h-4 min-w-4 items-center justify-center rounded-full bg-[var(--lantern)] px-1 text-[10px] font-semibold text-white tabular-nums shadow-sm">
-                        {saved.length}
-                      </span>
-                    ) : null}
                   </span>
                   <span className="max-w-full truncate px-0.5">
                     {tx(copy[tab.labelKey])}

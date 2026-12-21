@@ -1,5 +1,5 @@
 import { cacheLife } from "next/cache";
-import type { Homestay, Tour, TravelPackage } from "@/lib/types";
+import type { BookingTarget, Homestay, Tour, TravelPackage } from "@/lib/types";
 
 const API_URL =
   process.env.NEXT_PUBLIC_API_URL?.replace(/\/$/, "") ?? "http://localhost:4851";
@@ -47,6 +47,18 @@ export async function getHomestaysCatalog(): Promise<Homestay[] | null> {
   return getJson<Homestay[]>("/api/homestays");
 }
 
+export async function getToursCatalog(): Promise<Tour[] | null> {
+  return getJson<Tour[]>("/api/tours");
+}
+
+export async function getPackagesCatalog(): Promise<TravelPackage[] | null> {
+  return getJson<TravelPackage[]>("/api/packages");
+}
+
+export async function getBookingTargetsCatalog(): Promise<BookingTarget[] | null> {
+  return getJson<BookingTarget[]>("/api/booking-targets");
+}
+
 /** Cached server-side reads for metadata; the UI still fetches live on the client. */
 export async function getCatalogTour(slug: string) {
   "use cache";
@@ -58,6 +70,12 @@ export async function getCatalogHomestay(slug: string) {
   "use cache";
   cacheLife("hours");
   return getJson<Homestay>(`/api/homestays/${encodeURIComponent(slug)}`);
+}
+
+export async function getCatalogPackage(slug: string) {
+  "use cache";
+  cacheLife("hours");
+  return getJson<TravelPackage>(`/api/packages/${encodeURIComponent(slug)}`);
 }
 
 /**

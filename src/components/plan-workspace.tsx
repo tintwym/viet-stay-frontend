@@ -285,7 +285,7 @@ export function PlanWorkspace() {
         ) : !plan ? (
           <div className="flex min-h-[16rem] flex-col items-center justify-center px-4 py-10 text-center sm:min-h-[22rem]">
             <p className="text-xs font-semibold tracking-[0.16em] text-[var(--lantern)] uppercase">
-              An Việt
+              {tx(copy.planResult)}
             </p>
             <p className="mt-3 font-[family-name:var(--font-display),family-name:var(--font-myanmar)] text-2xl text-[var(--ink)]">
               {tx(copy.planEmptyTitle)}

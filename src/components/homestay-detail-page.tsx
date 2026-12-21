@@ -8,13 +8,18 @@ import { useLocale } from "@/components/locale-provider";
 import { avPageClass } from "@/components/page-container";
 import { useApiData } from "@/hooks/use-api-data";
 import { fetchHomestay } from "@/lib/api";
+import type { Homestay } from "@/lib/types";
 import { cn } from "@/lib/utils";
 
-export function HomestayDetailBody() {
+export function HomestayDetailBody({
+  initialStay,
+}: {
+  initialStay?: Homestay | null;
+}) {
   const { copy, tx } = useLocale();
   const params = useParams<{ slug: string }>();
   const slug = params.slug;
-  const state = useApiData(() => fetchHomestay(slug), [slug]);
+  const state = useApiData(() => fetchHomestay(slug), [slug], initialStay);
 
   if (state.status === "loading") {
     return (

@@ -27,7 +27,7 @@ import type { Homestay } from "@/lib/types";
 import { cn } from "@/lib/utils";
 
 export function HomestayDetail({ stay }: { stay: Homestay }) {
-  const { locale, copy, tx } = useLocale();
+  const { locale, copy, tx, txTitle } = useLocale();
   const { user } = useGuestSession();
   const formatPrice = useFormatPrice();
   const router = useRouter();
@@ -103,19 +103,27 @@ export function HomestayDetail({ stay }: { stay: Homestay }) {
   return (
     <>
       <section className={cn(avPageClass, "pt-24 sm:pt-28")}>
-        <Link
-          href="/homestays"
-          className="text-sm text-[var(--ink-soft)] hover:text-[var(--jade-deep)]"
-        >
-          ← {tx(copy.backToHomestays)}
-        </Link>
+        <div className="flex flex-wrap items-center gap-x-4 gap-y-1">
+          <Link
+            href="/"
+            className="text-sm font-medium text-[var(--jade-deep)] hover:underline"
+          >
+            ← {tx(copy.backToHome)}
+          </Link>
+          <Link
+            href="/homestays"
+            className="text-sm text-[var(--ink-soft)] hover:text-[var(--jade-deep)]"
+          >
+            {tx(copy.backToHomestays)}
+          </Link>
+        </div>
         <div className="mt-4 flex flex-wrap items-end justify-between gap-3">
           <div>
             <p className="text-xs tracking-[0.14em] text-[var(--lantern)] uppercase">
               {tx(stay.neighborhood)} · {tx(stay.city)}
             </p>
             <h1 className="mt-2 font-[family-name:var(--font-display),family-name:var(--font-myanmar)] text-4xl text-[var(--ink)] sm:text-5xl">
-              {tx(stay.title)}
+              {txTitle(stay.title)}
             </h1>
             <p className="mt-2 text-sm text-[var(--ink-soft)]">
               {tx(
@@ -132,7 +140,7 @@ export function HomestayDetail({ stay }: { stay: Homestay }) {
           <div className="flex flex-wrap items-center gap-2">
             <SaveButton
               itemKey={`homestay:${stay.slug}`}
-              label={tx(stay.title)}
+              label={txTitle(stay.title)}
               variant="inline"
             />
             <PriceAlertButton kind="homestay" slug={stay.slug} />
@@ -408,7 +416,7 @@ export function HomestayDetail({ stay }: { stay: Homestay }) {
                     variant="inline"
                     interest="homestay"
                     selection={`homestay:${stay.slug}`}
-                    selectionLabel={tx(stay.title)}
+                    selectionLabel={txTitle(stay.title)}
                     checkIn={checkIn || undefined}
                     checkOut={checkOut || undefined}
                     guests={guests || undefined}
@@ -418,7 +426,7 @@ export function HomestayDetail({ stay }: { stay: Homestay }) {
                     className="w-full"
                     interest="homestay"
                     selection={`homestay:${stay.slug}`}
-                    selectionLabel={tx(stay.title)}
+                    selectionLabel={txTitle(stay.title)}
                     checkIn={checkIn || undefined}
                     checkOut={checkOut || undefined}
                     guests={guests || undefined}

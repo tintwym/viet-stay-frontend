@@ -18,8 +18,8 @@ export default function TravelTipsPage() {
         compact
       />
       <PageContainer as="section" pull>
-        <div className="max-w-3xl space-y-6">
-          <article className="rounded-2xl border border-[var(--line)] bg-white/80 p-5">
+        <div className="mx-auto max-w-3xl space-y-6">
+          <article className="rounded-2xl border border-[var(--line)] bg-white/80 p-5 text-center">
             <h2 className="font-[family-name:var(--font-display),serif] text-xl text-[var(--jade-deep)]">
               {tx(copy.travelTipsVisaTitle)}
             </h2>
@@ -27,7 +27,7 @@ export default function TravelTipsPage() {
               {tx(copy.travelTipsVisaBody)}
             </p>
           </article>
-          <article className="rounded-2xl border border-[var(--line)] bg-white/80 p-5">
+          <article className="rounded-2xl border border-[var(--line)] bg-white/80 p-5 text-center">
             <h2 className="font-[family-name:var(--font-display),serif] text-xl text-[var(--jade-deep)]">
               {tx(copy.travelTipsFlightTitle)}
             </h2>
@@ -35,7 +35,7 @@ export default function TravelTipsPage() {
               {tx(copy.travelTipsFlightBody)}
             </p>
           </article>
-          <article className="rounded-2xl border border-[var(--line)] bg-white/80 p-5">
+          <article className="rounded-2xl border border-[var(--line)] bg-white/80 p-5 text-center">
             <h2 className="font-[family-name:var(--font-display),serif] text-xl text-[var(--jade-deep)]">
               {tx(copy.travelTipsMoneyTitle)}
             </h2>
@@ -43,8 +43,8 @@ export default function TravelTipsPage() {
               {tx(copy.travelTipsMoneyBody)}
             </p>
           </article>
-          <div className="rounded-2xl border border-[var(--line)] bg-white p-5 shadow-[0_12px_36px_-28px_rgba(18,63,54,0.3)]">
-            <div className="flex flex-wrap gap-3">
+          <div className="rounded-2xl border border-[var(--line)] bg-white p-5 text-center shadow-[0_12px_36px_-28px_rgba(18,63,54,0.3)]">
+            <div className="flex flex-wrap justify-center gap-3">
               <Link
                 href="/phrases"
                 className="inline-flex h-11 items-center justify-center rounded-full border border-[var(--jade)]/30 bg-white px-5 text-sm font-medium text-[var(--jade-deep)] hover:bg-[var(--mist)]"

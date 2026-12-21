@@ -28,7 +28,7 @@ function MapFallback({
   query?: string;
   reason: "no-tiles" | "tile-error";
 }) {
-  const { copy, tx } = useLocale();
+  const { copy, tx, txTitle } = useLocale();
   const formatPrice = useFormatPrice();
   return (
     <div className="relative isolate h-[62svh] min-h-[22rem] overflow-hidden rounded-[1.75rem] border border-[var(--ink-soft)]/10 bg-[var(--mist)] md:h-[34rem]">
@@ -54,7 +54,7 @@ function MapFallback({
               >
                 <span className="min-w-0">
                   <span className="block truncate font-medium text-[var(--ink)]">
-                    {tx(stay.title)}
+                    {txTitle(stay.title)}
                   </span>
                   <span className="block truncate text-xs text-[var(--ink-soft)]">
                     {tx(stay.neighborhood)}
@@ -81,7 +81,7 @@ export function StaysMap({
   query?: string;
   nights?: number;
 }) {
-  const { copy, tx } = useLocale();
+  const { copy, tx, txTitle } = useLocale();
   const formatPrice = useFormatPrice();
   const containerRef = useRef<HTMLDivElement>(null);
   const mapRef = useRef<LeafletMap | null>(null);
@@ -164,7 +164,7 @@ export function StaysMap({
           iconAnchor: [28, 15],
         }),
         keyboard: true,
-        title: tx(stay.title),
+        title: txTitle(stay.title),
         riseOnHover: true,
       });
       marker.on("click", (event) => {
@@ -253,7 +253,7 @@ export function StaysMap({
                   {tx(active.neighborhood)}
                 </span>
                 <span className="mt-0.5 block truncate font-[family-name:var(--font-display),family-name:var(--font-myanmar)] text-lg leading-tight text-[var(--ink)]">
-                  {tx(active.title)}
+                  {txTitle(active.title)}
                 </span>
                 <span className="mt-1 block text-sm text-[var(--ink)]">
                   <span className="font-semibold">{formatPrice(active.priceFromUsd)}</span>

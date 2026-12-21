@@ -94,18 +94,18 @@ export function SiteFooter() {
           <p className="text-[11px] font-semibold tracking-[0.14em] text-[var(--lantern-on-dark)] uppercase">
             {tx(copy.footerContact)}
           </p>
-          <p className="mt-1.5 hidden text-sm leading-snug text-white/70 md:mt-2 md:block">
+          <p className="mt-2.5 hidden text-sm leading-relaxed text-white/70 md:mt-3 md:block">
             {tx(copy.footerContactHint)}
           </p>
 
-          <ul className="mt-2 space-y-1.5 text-[13px] text-white/85 md:mt-3 md:space-y-2 md:text-sm">
-            <li className="flex items-center gap-2 md:gap-2.5">
+          <ul className="mt-3 space-y-3 text-[13px] text-white/85 md:mt-4 md:space-y-3.5 md:text-sm">
+            <li className="flex items-center gap-2.5 md:gap-3">
               <Mail className="size-3.5 shrink-0 text-[var(--lantern-on-dark)] md:size-4" aria-hidden />
               <a href={`mailto:${CONTACT.email}`} className="min-w-0 truncate hover:text-white">
                 {CONTACT.email}
               </a>
             </li>
-            <li className="flex flex-wrap items-center gap-x-2 gap-y-0.5">
+            <li className="flex flex-wrap items-center gap-x-2.5 gap-y-1">
               <Phone className="size-3.5 shrink-0 text-[var(--lantern-on-dark)] md:size-4" aria-hidden />
               <a href={`tel:${CONTACT.phoneTel}`} className="hover:text-white">
                 {CONTACT.phoneDisplay}
@@ -120,7 +120,7 @@ export function SiteFooter() {
                 {tx(copy.footerWhatsAppLabel)}
               </a>
             </li>
-            <li className="flex items-center gap-2 md:gap-2.5">
+            <li className="flex items-center gap-2.5 md:gap-3">
               <MessageCircle
                 className="size-3.5 shrink-0 text-[var(--lantern-on-dark)] md:size-4"
                 aria-hidden
@@ -134,19 +134,19 @@ export function SiteFooter() {
                 @{CONTACT.telegram}
               </a>
             </li>
-            <li className="flex items-start gap-2 md:gap-2.5">
+            <li className="flex items-start gap-2.5 md:gap-3">
               <MapPin className="mt-0.5 size-3.5 shrink-0 text-[var(--lantern-on-dark)] md:size-4" aria-hidden />
-              <p className="leading-snug">{tx(copy.footerAddressValue)}</p>
+              <p className="leading-relaxed">{tx(copy.footerAddressValue)}</p>
             </li>
-            <li className="flex items-start gap-2 md:gap-2.5">
+            <li className="flex items-start gap-2.5 md:gap-3">
               <Clock className="mt-0.5 size-3.5 shrink-0 text-[var(--lantern-on-dark)] md:size-4" aria-hidden />
-              <p className="leading-snug">{tx(copy.footerHoursValue)}</p>
+              <p className="leading-relaxed">{tx(copy.footerHoursValue)}</p>
             </li>
           </ul>
 
           <Link
             href="/booking"
-            className="mt-3 inline-flex h-8 items-center rounded-full bg-white/10 px-3 text-[13px] font-medium text-white ring-1 ring-white/20 transition hover:bg-white/15 md:mt-4 md:h-9 md:px-3.5 md:text-sm"
+            className="mt-5 inline-flex h-9 items-center rounded-full bg-white/10 px-3.5 text-[13px] font-medium text-white ring-1 ring-white/20 transition hover:bg-white/15 md:mt-6 md:h-10 md:px-4 md:text-sm"
           >
             {tx(copy.footerInquiryCta)}
           </Link>

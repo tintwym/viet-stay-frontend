@@ -47,6 +47,12 @@ export function SavedList() {
   const header = (
     <div className="flex flex-wrap items-end justify-between gap-4">
       <div>
+        <Link
+          href="/"
+          className="mb-3 inline-flex text-sm font-medium text-[var(--jade-deep)] hover:underline"
+        >
+          ← {tx(copy.backToHome)}
+        </Link>
         <h1 className="font-[family-name:var(--font-display),family-name:var(--font-myanmar)] text-4xl text-[var(--ink)] sm:text-5xl">
           {tx(copy.savedTitle)}
         </h1>

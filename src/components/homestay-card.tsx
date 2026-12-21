@@ -28,7 +28,7 @@ export function HomestayCard({
   query?: string;
   nights?: number;
 }) {
-  const { copy, tx } = useLocale();
+  const { copy, tx, txTitle } = useLocale();
   const formatPrice = useFormatPrice();
   const estimate =
     nights > 0 ? estimateStayPrice(stay.priceFromUsd, nights) : null;
@@ -81,7 +81,7 @@ export function HomestayCard({
               </span>
             </p>
             <h3 className="mt-1 font-[family-name:var(--font-display),family-name:var(--font-myanmar)] text-[1.15rem] leading-[1.3] text-[var(--ink)] [overflow-wrap:anywhere] md:text-xl md:leading-tight">
-              {tx(stay.title)}
+              {txTitle(stay.title)}
             </h3>
           </div>
           <p className="mt-1 text-xs leading-relaxed text-[var(--ink-soft)] md:text-sm">
@@ -108,7 +108,7 @@ export function HomestayCard({
       </Link>
       <SaveButton
         itemKey={`homestay:${stay.slug}`}
-        label={tx(stay.title)}
+        label={txTitle(stay.title)}
         className="absolute top-3 right-3"
       />
     </div>

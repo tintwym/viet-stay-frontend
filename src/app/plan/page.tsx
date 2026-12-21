@@ -18,7 +18,7 @@ export default function PlanPage() {
         imageAlt="Quiet Mekong Delta waterways at soft light"
         compact
         homeHref="/"
-        homeLabel={tx(copy.navHome)}
+        homeLabel={tx(copy.backToHome)}
       />
       <PageContainer as="section" pull>
         <FadeIn>

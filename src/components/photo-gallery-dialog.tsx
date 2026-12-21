@@ -51,9 +51,9 @@ export function PhotoGalleryDialog({
   return (
     <Dialog.Root open={open} onOpenChange={onOpenChange}>
       <Dialog.Portal>
-        <Dialog.Backdrop className="fixed inset-0 z-50 bg-black/92 transition-opacity duration-200 data-[ending-style]:opacity-0 data-[starting-style]:opacity-0" />
+        <Dialog.Backdrop className="fixed inset-0 z-50 bg-black/92 transition-opacity duration-300 data-[ending-style]:opacity-0 data-[starting-style]:opacity-0" />
         <Dialog.Popup
-          className="fixed inset-0 z-50 flex flex-col outline-none transition-opacity duration-200 data-[ending-style]:opacity-0 data-[starting-style]:opacity-0"
+          className="fixed inset-0 z-50 flex flex-col outline-none transition-opacity duration-300 data-[ending-style]:opacity-0 data-[starting-style]:opacity-0"
           onKeyDown={(event) => {
             if (event.key === "ArrowRight") go(index + 1);
             if (event.key === "ArrowLeft") go(index - 1);
@@ -73,14 +73,18 @@ export function PhotoGalleryDialog({
           <div className="relative min-h-0 flex-1">
             <div
               ref={trackRef}
-              className="flex h-full snap-x snap-mandatory overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+              className="animate-gallery-fade-in flex h-full snap-x snap-mandatory overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
               onScroll={(event) => {
                 const track = event.currentTarget;
                 setIndex(Math.round(track.scrollLeft / track.clientWidth));
               }}
             >
               {photos.map((photo, i) => (
-                <div key={`${photo}-${i}`} className="relative h-full w-full shrink-0 snap-center">
+                <div
+                  key={`${photo}-${i}`}
+                  className="relative h-full w-full shrink-0 snap-center transition-opacity duration-300"
+                  style={{ opacity: i === index ? 1 : 0.55 }}
+                >
                   <Image
                     src={photo}
                     alt={alt}

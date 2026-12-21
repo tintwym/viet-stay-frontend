@@ -19,7 +19,7 @@ export default function TermsPage() {
         compact
       />
       <PageContainer as="section" pull>
-        <div className="max-w-3xl">
+        <div className="mx-auto max-w-3xl">
           <LegalDocument
             sections={termsSections(locale)}
             footnote={tx(copy.legalUpdated)}
