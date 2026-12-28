@@ -7,6 +7,7 @@ import {
   Bridge,
   CalendarDays,
   MapPin,
+  Moon,
   Mountain,
   Sailboat,
   Search,
@@ -27,7 +28,9 @@ import { Input } from "@/components/ui/input";
 import {
   Select,
   SelectContent,
+  SelectGroup,
   SelectItem,
+  SelectLabel,
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
@@ -35,10 +38,26 @@ import type { LocalizedString, UiKey } from "@/lib/i18n";
 import type { LocalizedString as Loc, Tour, TourUpcomingDeparture } from "@/lib/types";
 import { cn } from "@/lib/utils";
 
+/** One-day tours that start in the afternoon and run into the evening. */
+function isNightTour(tour: Tour) {
+  if (tour.days !== 1) return false;
+  const parts = (tour.itinerary ?? []).flatMap((day) => (day.blocks ?? []).map((block) => block.part));
+  return parts.includes("evening") && !parts.includes("morning");
+}
+
+function regionKey(region: Loc) {
+  return region.en.trim().toLowerCase();
+}
+
+function toggle<T>(list: T[], value: T) {
+  return list.includes(value) ? list.filter((item) => item !== value) : [...list, value];
+}
+
 const FORMATS = [
   { key: "any", label: "filterAll" as const, test: () => true },
-  { key: "day", label: "tourFormatDay" as const, test: (days: number) => days === 1 },
-  { key: "multi", label: "tourFormatMulti" as const, test: (days: number) => days > 1 },
+  { key: "day", label: "tourFormatDay" as const, test: (tour: Tour) => tour.days === 1 },
+  { key: "night", label: "tourFormatNight" as const, test: isNightTour },
+  { key: "multi", label: "tourFormatMulti" as const, test: (tour: Tour) => tour.days > 1 },
 ] as const;
 
 const SORTS = [
@@ -46,6 +65,7 @@ const SORTS = [
   { key: "price-asc", label: "tourSortPriceLow" },
   { key: "price-desc", label: "tourSortPriceHigh" },
   { key: "days-asc", label: "tourSortShortest" },
+  { key: "soonest", label: "tourSortSoonest" },
 ] as const;
 
 type FormatKey = (typeof FORMATS)[number]["key"];
@@ -67,6 +87,7 @@ const HUB_FILTERS: {
 const FORMAT_ICONS = {
   any: CalendarDays,
   day: Sun,
+  night: Moon,
   multi: CalendarDays,
 } as const;
 
@@ -114,15 +135,15 @@ function matchesKeyword(tour: Tour, keyword: string, locale: string) {
 }
 
 export function TourBrowser({ tours }: { tours: Tour[] }) {
-  const { locale, copy, tx } = useLocale();
+  const { locale, copy, tx, txTitle } = useLocale();
   const upcomingState = useApiData(fetchUpcomingTourDepartures, []);
   const upcomingBySlug = useMemo(() => {
     const map = new Map<string, TourUpcomingDeparture>();
     (upcomingState.data ?? []).forEach((row) => map.set(row.tourSlug, row));
     return map;
   }, [upcomingState.data]);
-  const [region, setRegion] = useState("");
-  const [baseHub, setBaseHub] = useState<BaseCityFilter>("all");
+  const [selectedRegions, setSelectedRegions] = useState<string[]>([]);
+  const [baseHubs, setBaseHubs] = useState<BaseCityFilter[]>([]);
   const [format, setFormat] = useState<FormatKey>("any");
   const [sort, setSort] = useState<SortKey>("recommended");
   const [sheetOpen, setSheetOpen] = useState(false);
@@ -133,33 +154,42 @@ export function TourBrowser({ tours }: { tours: Tour[] }) {
 
   const regions = useMemo(() => {
     const seen = new Map<string, Tour["region"]>();
-    tours.forEach((tour) => seen.set(tour.region.en, tour.region));
+    tours.forEach((tour) => seen.set(regionKey(tour.region), tour.region));
     return [...seen.values()];
   }, [tours]);
 
   const visible = useMemo(() => {
     const formatTest = FORMATS.find((item) => item.key === format)?.test ?? (() => true);
     const list = tours.filter((tour) => {
-      const regionOk = !region || tour.region.en === region;
+      const regionOk =
+        selectedRegions.length === 0 || selectedRegions.includes(regionKey(tour.region));
       const hubOk =
-        baseHub === "all" ||
-        (tour.baseCity != null && tour.baseCity === baseHub);
-      return regionOk && hubOk && formatTest(tour.days) && matchesKeyword(tour, keyword, locale);
+        baseHubs.length === 0 ||
+        (tour.baseCity != null && baseHubs.includes(tour.baseCity as BaseCityFilter));
+      return regionOk && hubOk && formatTest(tour) && matchesKeyword(tour, keyword, locale);
     });
     if (sort === "price-asc") return [...list].sort((a, b) => a.priceFromUsd - b.priceFromUsd);
     if (sort === "price-desc") return [...list].sort((a, b) => b.priceFromUsd - a.priceFromUsd);
     if (sort === "days-asc") return [...list].sort((a, b) => a.days - b.days);
+    if (sort === "soonest") {
+      const next = (tour: Tour) => upcomingBySlug.get(tour.slug)?.departureDate ?? "9999-12-31";
+      return [...list].sort((a, b) => next(a).localeCompare(next(b)));
+    }
     return list;
-  }, [tours, region, baseHub, format, sort, keyword, locale]);
+  }, [tours, selectedRegions, baseHubs, format, sort, keyword, locale, upcomingBySlug]);
+
+  const sorts = SORTS.filter(
+    (item) => item.key !== "soonest" || upcomingBySlug.size > 0 || sort === "soonest",
+  );
 
   const filtered =
-    region !== "" || baseHub !== "all" || format !== "any" || keyword.trim() !== "";
+    selectedRegions.length > 0 || baseHubs.length > 0 || format !== "any" || keyword.trim() !== "";
   const activeFilterCount =
-    (baseHub !== "all" ? 1 : 0) + (region !== "" ? 1 : 0) + (format !== "any" ? 1 : 0);
+    baseHubs.length + selectedRegions.length + (format !== "any" ? 1 : 0);
 
   function resetFilters() {
-    setRegion("");
-    setBaseHub("all");
+    setSelectedRegions([]);
+    setBaseHubs([]);
     setFormat("any");
     setKeyword("");
     setQuery("");
@@ -180,15 +210,11 @@ export function TourBrowser({ tours }: { tours: Tour[] }) {
         const filters = interpreted.tours;
         if (filters) {
           const hub = (filters.baseHub ?? "all") as BaseCityFilter;
-          setBaseHub(HUB_FILTERS.some((item) => item.key === hub) ? hub : "all");
-          if (filters.region) {
-            const match = regions.find(
-              (item) => item.en.toLowerCase() === filters.region!.toLowerCase(),
-            );
-            setRegion(match?.en ?? "");
-          } else {
-            setRegion("");
-          }
+          setBaseHubs(hub !== "all" && HUB_FILTERS.some((item) => item.key === hub) ? [hub] : []);
+          const match = filters.region
+            ? regions.find((item) => regionKey(item) === filters.region!.trim().toLowerCase())
+            : undefined;
+          setSelectedRegions(match ? [regionKey(match)] : []);
           const nextFormat = (filters.format ?? "any") as FormatKey;
           setFormat(FORMATS.some((item) => item.key === nextFormat) ? nextFormat : "any");
           setKeyword(filters.q?.trim() ?? "");
@@ -203,14 +229,14 @@ export function TourBrowser({ tours }: { tours: Tour[] }) {
 
   function renderHubChips() {
     return (
-      <div role="group" aria-label={tx(copy.tourFromDaNang)} className="flex flex-wrap gap-2">
+      <div role="group" aria-label={tx(copy.tourRegion)} className="flex flex-wrap gap-2">
         {HUB_FILTERS.filter((item) => item.key !== "all").map((item) => {
           const Icon = item.Icon;
           return (
             <Chip
               key={item.key}
-              active={baseHub === item.key}
-              onClick={() => setBaseHub(item.key === baseHub ? "all" : item.key)}
+              active={baseHubs.includes(item.key)}
+              onClick={() => setBaseHubs((prev) => toggle(prev, item.key))}
             >
               <Icon className="size-3.5" aria-hidden />
               {tx(copy[item.label] as LocalizedString)}
@@ -224,16 +250,16 @@ export function TourBrowser({ tours }: { tours: Tour[] }) {
   function renderRegionChips() {
     return (
       <div role="group" aria-label={tx(copy.tourRegion)} className="flex flex-wrap gap-2">
-        <Chip active={region === ""} onClick={() => setRegion("")}>
+        <Chip active={selectedRegions.length === 0} onClick={() => setSelectedRegions([])}>
           {tx(copy.tourAllRegions)}
         </Chip>
         {regions.map((item) => (
           <Chip
-            key={item.en}
-            active={region === item.en}
-            onClick={() => setRegion(item.en)}
+            key={regionKey(item)}
+            active={selectedRegions.includes(regionKey(item))}
+            onClick={() => setSelectedRegions((prev) => toggle(prev, regionKey(item)))}
           >
-            {tx(item)}
+            {txTitle(item)}
           </Chip>
         ))}
       </div>
@@ -250,7 +276,7 @@ export function TourBrowser({ tours }: { tours: Tour[] }) {
         <div
           role="group"
           aria-label={tx(copy.tourLength)}
-          className="inline-flex rounded-full border border-[var(--ink)]/20 bg-white p-0.5"
+          className="inline-flex flex-wrap rounded-3xl border border-[var(--ink)]/20 bg-white p-0.5"
         >
           {FORMATS.map((item) => {
             const Icon = FORMAT_ICONS[item.key];
@@ -262,7 +288,7 @@ export function TourBrowser({ tours }: { tours: Tour[] }) {
                 aria-pressed={active}
                 onClick={() => setFormat(item.key)}
                 className={cn(
-                  "inline-flex h-8 items-center gap-1.5 rounded-full px-3 text-xs font-medium transition-colors",
+                  "inline-flex h-8 items-center gap-1.5 rounded-full px-3 text-xs font-medium whitespace-nowrap transition-colors",
                   active
                     ? "bg-[var(--jade-deep)] text-white"
                     : "text-[var(--ink)] hover:bg-[var(--mist)]",
@@ -286,19 +312,23 @@ export function TourBrowser({ tours }: { tours: Tour[] }) {
           className="inline-flex items-center gap-1.5 text-sm text-[var(--ink-soft)]"
         >
           <ArrowUpDown className="size-3.5" aria-hidden />
-          {tx(copy.tourSort)}:
+          <span className="sr-only md:not-sr-only">{tx(copy.tourSort)}:</span>
         </label>
         <Select
-          items={SORTS.map((item) => ({ value: item.key, label: tx(copy[item.label]) }))}
+          items={sorts.map((item) => ({ value: item.key, label: tx(copy[item.label]) }))}
           value={sort}
           onValueChange={(value) => value && setSort(value as SortKey)}
         >
-          <SelectTrigger id={id} className="h-9 w-auto min-w-[10rem] rounded-full shadow-none">
-            <SelectValue />
+          <SelectTrigger id={id} className="h-9 w-auto min-w-[9.5rem] rounded-full shadow-none md:min-w-[12rem]">
+            <SelectValue className="whitespace-nowrap" />
           </SelectTrigger>
-          <SelectContent>
-            {SORTS.map((item) => (
-              <SelectItem key={item.key} value={item.key}>
+          <SelectContent className="w-max min-w-[max(var(--anchor-width),13rem)]">
+            {sorts.map((item) => (
+              <SelectItem
+                key={item.key}
+                value={item.key}
+                className="[&>div]:whitespace-nowrap"
+              >
                 {tx(copy[item.label])}
               </SelectItem>
             ))}
@@ -388,6 +418,7 @@ export function TourBrowser({ tours }: { tours: Tour[] }) {
                     <p className="text-xs font-medium text-[var(--ink-soft)]">
                       {tx(copy.tourRegion)}
                     </p>
+                    <p className="text-xs text-[var(--ink-soft)]/80">{tx(copy.tourRegionMultiHint)}</p>
                     {renderRegionChips()}
                   </div>
                   <div className="space-y-2">
@@ -431,23 +462,46 @@ export function TourBrowser({ tours }: { tours: Tour[] }) {
                 {tx(copy.tourRegion)}:
               </span>
               <Select
+                multiple
                 items={[
                   { value: "all", label: tx(copy.tourAllRegions) },
-                  ...regions.map((item) => ({ value: item.en, label: tx(item) })),
+                  ...regions.map((item) => ({ value: regionKey(item), label: txTitle(item) })),
                 ]}
-                value={region || "all"}
-                onValueChange={(value) => setRegion(!value || value === "all" ? "" : value)}
+                value={selectedRegions.length > 0 ? selectedRegions : ["all"]}
+                onValueChange={(value) => {
+                  const next = value as string[];
+                  if (selectedRegions.length > 0 && next.includes("all")) {
+                    setSelectedRegions([]);
+                    return;
+                  }
+                  setSelectedRegions(next.filter((item) => item !== "all"));
+                }}
               >
-                <SelectTrigger className="h-9 w-auto min-w-[9rem] rounded-full shadow-none">
-                  <SelectValue />
+                <SelectTrigger
+                  aria-label={tx(copy.tourRegion)}
+                  className="h-9 w-auto max-w-[18rem] min-w-[9rem] rounded-full shadow-none"
+                >
+                  <SelectValue className="truncate whitespace-nowrap">
+                    {() => {
+                      if (selectedRegions.length === 0) return tx(copy.tourAllRegions);
+                      const first = regions.find((item) => regionKey(item) === selectedRegions[0]);
+                      const label = first ? txTitle(first) : "";
+                      return selectedRegions.length === 1
+                        ? label
+                        : `${label} +${selectedRegions.length - 1}`;
+                    }}
+                  </SelectValue>
                 </SelectTrigger>
-                <SelectContent>
-                  <SelectItem value="all">{tx(copy.tourAllRegions)}</SelectItem>
-                  {regions.map((item) => (
-                    <SelectItem key={item.en} value={item.en}>
-                      {tx(item)}
-                    </SelectItem>
-                  ))}
+                <SelectContent className="w-max min-w-[max(var(--anchor-width),15rem)]">
+                  <SelectGroup>
+                    <SelectLabel>{tx(copy.tourRegionMultiHint)}</SelectLabel>
+                    <SelectItem value="all">{tx(copy.tourAllRegions)}</SelectItem>
+                    {regions.map((item) => (
+                      <SelectItem key={regionKey(item)} value={regionKey(item)}>
+                        {txTitle(item)}
+                      </SelectItem>
+                    ))}
+                  </SelectGroup>
                 </SelectContent>
               </Select>
               {renderHubChips()}

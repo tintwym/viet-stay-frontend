@@ -1,8 +1,8 @@
 "use client";
 
-import { useEffect, useMemo, useState, useTransition } from "react";
+import { useEffect, useMemo, useRef, useState, useTransition } from "react";
 import Link from "next/link";
-import { useRouter, useSearchParams } from "next/navigation";
+import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { CheckCircle2, MessageCircle } from "lucide-react";
 import { useAuthModal } from "@/components/auth-modal";
 import { DateRangeFields } from "@/components/date-range-fields";
@@ -43,7 +43,8 @@ import {
   rangesOverlap,
 } from "@/lib/dates";
 import { bookingConflictCopy } from "@/lib/booking-query";
-import type { BookingTarget } from "@/lib/types";
+import type { BookingTarget, ContactMethod } from "@/lib/types";
+import { clearPlanInquiry, readPlanInquiry } from "@/lib/plan-inquiry";
 import { cn } from "@/lib/utils";
 
 type FormState = {
@@ -60,6 +61,13 @@ type FormState = {
 
 const BOOKING_DRAFT_KEY = "anviet-booking-draft";
 const NOTES_MAX = 500;
+
+const CONTACT_METHODS = [
+  { value: "email", label: "contactEmail" },
+  { value: "whatsapp", label: "contactWhatsapp" },
+  { value: "zalo", label: "contactZalo" },
+  { value: "phone", label: "contactPhone" },
+] as const satisfies readonly { value: ContactMethod; label: string }[];
 
 const PHONE_COUNTRY_CODES = [
   { value: "+84", label: "VN +84" },
@@ -79,7 +87,51 @@ const PHONE_COUNTRY_CODES = [
   { value: "+1", label: "US/CA +1" },
 ] as const;
 
+function splitPhone(phone: string) {
+  const value = phone.trim();
+  const match = [...PHONE_COUNTRY_CODES]
+    .sort((a, b) => b.value.length - a.value.length)
+    .find((item) => value.startsWith(item.value));
+  if (!match) return { code: null, number: value.replace(/^\+\d+\s*/, "") };
+  return { code: match.value, number: value.slice(match.value.length).trim() };
+}
+
+function normalizeQuery(query: string) {
+  return new URLSearchParams(query).toString();
+}
+
+/**
+ * Next.js keeps visited pages alive, so a new link into /booking must start a
+ * fresh form while the form's own URL updates keep the current one.
+ */
 export function BookingForm() {
+  const searchParams = useSearchParams();
+  const pathname = usePathname();
+  const query = normalizeQuery(searchParams.toString());
+  const [session, setSession] = useState({ query, own: [] as string[], key: 0 });
+
+  // A hidden, kept-alive page also sees the URL of whichever route is active.
+  if (pathname === "/booking" && query !== session.query) {
+    const ownIndex = session.own.indexOf(query);
+    setSession(
+      ownIndex >= 0
+        ? { ...session, query, own: session.own.slice(ownIndex + 1) }
+        : { query, own: [], key: session.key + 1 },
+    );
+  }
+
+  function onOwnQuery(next: string) {
+    const normalized = normalizeQuery(next);
+    setSession((prev) => {
+      const latest = prev.own.at(-1) ?? prev.query;
+      return latest === normalized ? prev : { ...prev, own: [...prev.own, normalized] };
+    });
+  }
+
+  return <BookingFormFields key={session.key} onOwnQuery={onOwnQuery} />;
+}
+
+function BookingFormFields({ onOwnQuery }: { onOwnQuery: (query: string) => void }) {
   const { locale, copy, tx, txTitle } = useLocale();
   const { user } = useGuestSession();
   const { openAuth } = useAuthModal();
@@ -100,6 +152,9 @@ export function BookingForm() {
     { id: string; name: string; email: string; phone: string | null }[]
   >([]);
   const [phoneCode, setPhoneCode] = useState("+84");
+  const [flexibleDates, setFlexibleDates] = useState(false);
+  const [contactMethod, setContactMethod] = useState<ContactMethod>("email");
+  const needsPhone = contactMethod !== "email";
   const [form, setForm] = useState<FormState>(() => {
     const paramIn = searchParams.get("checkIn");
     const paramOut = searchParams.get("checkOut");
@@ -108,7 +163,9 @@ export function BookingForm() {
       name: "",
       email: "",
       phone: "",
-      interest: preset.startsWith("homestay:")
+      interest: searchParams.get("interest") === "both"
+        ? "both"
+        : preset.startsWith("homestay:")
         ? "homestay"
         : preset.startsWith("tour:")
           ? "tour"
@@ -118,7 +175,7 @@ export function BookingForm() {
       selection: preset,
       checkIn: isISODate(paramIn) ? paramIn : "",
       checkOut: isISODate(paramOut) ? paramOut : "",
-      guests: paramGuests >= 1 ? Math.min(20, paramGuests) : 2,
+      guests: paramGuests >= 1 ? Math.min(20, Math.floor(paramGuests)) : 2,
       message: "",
     };
   });
@@ -129,29 +186,32 @@ export function BookingForm() {
       .catch(() => setTargets([]));
   }, []);
 
+  const statusRef = useRef(status);
   useEffect(() => {
-    const preset = searchParams.get("for") ?? "";
-    const paramIn = searchParams.get("checkIn");
-    const paramOut = searchParams.get("checkOut");
-    const paramGuests = Number(searchParams.get("guests"));
-    const derivedInterest: FormState["interest"] | null = preset.startsWith("homestay:")
-      ? "homestay"
-      : preset.startsWith("tour:")
-        ? "tour"
-        : preset.startsWith("package:")
-          ? "package"
-          : null;
+    statusRef.current = status;
+  }, [status]);
 
-    setForm((prev) => ({
-      ...prev,
-      ...(derivedInterest ? { interest: derivedInterest } : {}),
-      selection: preset || prev.selection,
-      checkIn: isISODate(paramIn) ? paramIn : prev.checkIn,
-      checkOut: isISODate(paramOut) ? paramOut : prev.checkOut,
-      guests:
-        paramGuests >= 1 ? Math.min(20, paramGuests) : prev.guests || 2,
-    }));
-  }, [searchParams]);
+  // Coming back to a finished inquiry should offer a fresh form.
+  useEffect(
+    () => () => {
+      if (statusRef.current !== "success") return;
+      setStatus("idle");
+      setFlexibleDates(false);
+      setRedemptionId("");
+      setPromoCode("");
+      setForm((prev) => ({ ...prev, message: "" }));
+    },
+    [],
+  );
+
+  const [planId] = useState(() => searchParams.get("plan"));
+  const planApplied = useRef(false);
+  useEffect(() => {
+    if (!planId || planApplied.current) return;
+    planApplied.current = true;
+    const planNotes = readPlanInquiry(planId).slice(0, NOTES_MAX);
+    if (planNotes) setForm((prev) => ({ ...prev, message: prev.message || planNotes }));
+  }, [planId]);
 
   useEffect(() => {
     if (!user) {
@@ -222,6 +282,9 @@ export function BookingForm() {
 
   function persistTripQuery(merged: FormState) {
     const params = new URLSearchParams(searchParams.toString());
+    if (merged.interest === "both" && merged.selection) params.set("interest", "both");
+    else params.delete("interest");
+    params.delete("plan");
     if (merged.selection) params.set("for", merged.selection);
     else params.delete("for");
     if (merged.checkIn) params.set("checkIn", merged.checkIn);
@@ -231,7 +294,11 @@ export function BookingForm() {
     if (merged.guests) params.set("guests", String(merged.guests));
     else params.delete("guests");
     const qs = params.toString();
-    router.replace(qs ? `/booking?${qs}` : "/booking", { scroll: false });
+    // Called from state updaters, so navigate after the current render.
+    queueMicrotask(() => {
+      onOwnQuery(qs);
+      router.replace(qs ? `/booking?${qs}` : "/booking", { scroll: false });
+    });
     try {
       sessionStorage.setItem(
         BOOKING_DRAFT_KEY,
@@ -272,7 +339,8 @@ export function BookingForm() {
       !form.email.trim() ||
       !form.checkIn ||
       !form.checkOut ||
-      !form.guests
+      !form.guests ||
+      (needsPhone && !form.phone.trim())
     ) {
       setStatus("error");
       return;
@@ -306,7 +374,10 @@ export function BookingForm() {
           website: website || undefined,
           redemptionId: redemptionId || undefined,
           promoCode: promoCode.trim() || undefined,
+          flexibleDates: flexibleDates || undefined,
+          contactMethod,
         });
+        clearPlanInquiry();
         setStatus("success");
         window.scrollTo({ top: 0, behavior: "smooth" });
       } catch (error) {
@@ -332,6 +403,10 @@ export function BookingForm() {
     });
   }
 
+  const contactLabel = tx(
+    copy[CONTACT_METHODS.find((item) => item.value === contactMethod)!.label],
+  );
+
   if (status === "success") {
     const nights = nightsBetween(form.checkIn, form.checkOut);
     return (
@@ -346,8 +421,19 @@ export function BookingForm() {
             {tx(copy.successTitle)}
           </h2>
           <p className="mt-2 text-sm text-[var(--ink-soft)]">
-            {tx(copy.successReply)}{" "}
-            <span className="font-medium break-all text-[var(--ink)]">{form.email}</span>
+            {needsPhone ? (
+              <>
+                {tx(copy.successReplyVia)} {contactLabel}{" "}
+                <span className="font-medium text-[var(--ink)]">
+                  {phoneCode} {form.phone.trim()}
+                </span>
+              </>
+            ) : (
+              <>
+                {tx(copy.successReply)}{" "}
+                <span className="font-medium break-all text-[var(--ink)]">{form.email}</span>
+              </>
+            )}
           </p>
         </div>
 
@@ -368,6 +454,7 @@ export function BookingForm() {
             <dd className="text-right font-medium text-[var(--ink)]">
               {formatDateRange(form.checkIn, form.checkOut, locale)} · {nights}{" "}
               {nights === 1 ? tx(copy.night) : tx(copy.nights)}
+              {flexibleDates ? ` · ${tx(copy.summaryFlexible)}` : ""}
             </dd>
           </div>
           <div className="flex justify-between gap-4 py-3">
@@ -421,7 +508,12 @@ export function BookingForm() {
             type="button"
             onClick={() => {
               setStatus("idle");
-              setForm((prev) => ({ ...prev, selection: "", message: "" }));
+              setFlexibleDates(false);
+              setRedemptionId("");
+              setPromoCode("");
+              const next = { ...form, selection: "", message: "" };
+              setForm(next);
+              persistTripQuery(next);
             }}
             className="h-11 text-sm font-medium text-[var(--jade-deep)] underline underline-offset-4"
           >
@@ -436,6 +528,9 @@ export function BookingForm() {
   const formErrorId = "booking-form-error";
   const nameMissing = status === "error" && !form.name.trim();
   const emailMissing = status === "error" && !form.email.trim();
+  const phoneMissing = status === "error" && needsPhone && !form.phone.trim();
+  const onlyPhoneMissing =
+    phoneMissing && !!form.name.trim() && !!form.email.trim() && !!form.checkIn && !!form.checkOut;
 
   const sectionClass =
     "space-y-4 rounded-2xl border border-[var(--ink-soft)]/10 bg-[var(--mist)]/40 p-4 sm:space-y-4 sm:p-5";
@@ -443,7 +538,7 @@ export function BookingForm() {
   return (
     <form
       onSubmit={onSubmit}
-      className="space-y-6 pb-[calc(5.5rem+env(safe-area-inset-bottom))] md:space-y-5 md:pb-0"
+      className="space-y-6 pb-[calc(7rem+env(safe-area-inset-bottom))] md:space-y-5 md:pb-0"
       noValidate
     >
       {selectedLabel || stayEstimate ? (
@@ -485,8 +580,10 @@ export function BookingForm() {
               value={form.interest}
               onValueChange={(value) => {
                 if (value == null) return;
-                update("interest", value as FormState["interest"]);
-                update("selection", "");
+                setStatus("idle");
+                const next = { ...form, interest: value as FormState["interest"], selection: "" };
+                setForm(next);
+                persistTripQuery(next);
               }}
             >
               <SelectTrigger id="interest" className={cn(fieldClass, "w-full")}>
@@ -546,6 +643,20 @@ export function BookingForm() {
             />
           </div>
         </div>
+        <div className="space-y-1">
+          <label className="inline-flex cursor-pointer items-center gap-2 text-sm text-[var(--ink)]">
+            <input
+              type="checkbox"
+              checked={flexibleDates}
+              onChange={(e) => setFlexibleDates(e.target.checked)}
+              className="size-4 accent-[var(--jade)]"
+            />
+            {tx(copy.formFlexibleDates)}
+          </label>
+          {flexibleDates ? (
+            <p className="pl-6 text-xs text-[var(--ink-soft)]">{tx(copy.formFlexibleDatesHint)}</p>
+          ) : null}
+        </div>
       </fieldset>
       {datesTaken ? (
         <p role="alert" className="av-alert -mt-2">
@@ -592,11 +703,13 @@ export function BookingForm() {
                 if (!value || value === "none") return;
                 const person = travelers.find((item) => item.id === value);
                 if (!person) return;
+                const phone = person.phone ? splitPhone(person.phone) : null;
+                if (phone?.code) setPhoneCode(phone.code);
                 setForm((prev) => ({
                   ...prev,
                   name: person.name,
                   email: person.email,
-                  phone: person.phone?.replace(/^\+\d+\s*/, "") ?? prev.phone,
+                  phone: phone?.number ?? prev.phone,
                 }));
               }}
             >
@@ -644,7 +757,36 @@ export function BookingForm() {
             />
           </div>
           <div className="flex flex-col gap-1.5 md:col-span-2">
-            <Label htmlFor="phone">{tx(copy.formPhone)}</Label>
+            <p id="contact-method-label" className="text-sm leading-snug font-medium text-[var(--ink)]">
+              {tx(copy.formContactMethod)}
+            </p>
+            <div role="group" aria-labelledby="contact-method-label" className="flex flex-wrap gap-2">
+              {CONTACT_METHODS.map((item) => {
+                const active = contactMethod === item.value;
+                return (
+                  <button
+                    key={item.value}
+                    type="button"
+                    aria-pressed={active}
+                    onClick={() => {
+                      setStatus("idle");
+                      setContactMethod(item.value);
+                    }}
+                    className={cn(
+                      "h-9 rounded-full border px-4 text-sm font-medium transition-colors",
+                      active
+                        ? "border-[var(--jade)] bg-[var(--jade)] text-white"
+                        : "border-[var(--ink-soft)]/20 bg-white text-[var(--ink-soft)] hover:border-[var(--jade)]/40",
+                    )}
+                  >
+                    {tx(copy[item.label])}
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+          <div className="flex flex-col gap-1.5 md:col-span-2">
+            <Label htmlFor="phone">{tx(needsPhone ? copy.formPhoneRequired : copy.formPhone)}</Label>
             <div className="grid grid-cols-[8.5rem_minmax(0,1fr)] gap-2">
               <Select
                 items={PHONE_COUNTRY_CODES.map((item) => ({
@@ -678,6 +820,9 @@ export function BookingForm() {
                 value={form.phone}
                 onChange={(e) => update("phone", e.target.value)}
                 autoComplete="tel-national"
+                required={needsPhone}
+                aria-invalid={phoneMissing || undefined}
+                aria-describedby={phoneMissing ? formErrorId : undefined}
               />
             </div>
           </div>
@@ -769,7 +914,7 @@ export function BookingForm() {
 
       {status === "error" ? (
         <p id={formErrorId} className="av-alert" role="alert">
-          {tx(copy.formError)}
+          {tx(onlyPhoneMissing ? copy.formPhoneMissing : copy.formError)}
         </p>
       ) : null}
       {status === "date-error" ? (
@@ -785,7 +930,7 @@ export function BookingForm() {
 
       <div className="hidden flex-col gap-3 md:flex md:flex-row md:items-center md:justify-between">
         <p className="text-xs text-[var(--ink-soft)]">
-          {tx(copy.inquiryBadge)}
+          {tx(copy.inquiryBadge)} · {tx(copy.inquiryReplyTime)}
         </p>
         <Button
           type="submit"
@@ -804,7 +949,7 @@ export function BookingForm() {
         <div className={avPageClass}>
           <div className="mx-auto flex max-w-2xl flex-col gap-2">
             <p className="text-center text-[11px] leading-relaxed text-[var(--ink-soft)]">
-              {tx(copy.inquiryBadge)}
+              {tx(copy.inquiryBadge)} · {tx(copy.inquiryReplyTime)}
             </p>
             <Button
               type="submit"

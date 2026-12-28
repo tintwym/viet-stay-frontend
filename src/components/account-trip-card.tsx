@@ -1,17 +1,21 @@
 "use client";
 
 import Link from "next/link";
-import { useMemo, useState, useTransition } from "react";
+import { useRouter } from "next/navigation";
+import { useEffect, useMemo, useState, useTransition } from "react";
 import { useLocale } from "@/components/locale-provider";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import {
   cancelMyBooking,
+  createMyBookingDepositLink,
+  fetchShareQuoteMmqr,
   shareMyBooking,
-  startMyBookingDepositCheckout,
   submitBookingReview,
+  type MmqrGuestView,
 } from "@/lib/api";
+import { formatMmk } from "@/lib/payment-image";
 import { bookingHrefFromQuote } from "@/lib/booking-query";
 import { TripMessages } from "@/components/trip-messages";
 import {
@@ -29,6 +33,7 @@ type Props = {
 
 export function AccountTripCard({ item, title, onChanged }: Props) {
   const { copy, tx, locale } = useLocale();
+  const router = useRouter();
   const status = (item.status ?? "new").toLowerCase();
   const [rating, setRating] = useState(5);
   const [reviewText, setReviewText] = useState("");
@@ -39,6 +44,27 @@ export function AccountTripCard({ item, title, onChanged }: Props) {
   const [depositError, setDepositError] = useState<string | null>(null);
   const [depositPending, startDeposit] = useTransition();
   const [cancelPending, startCancel] = useTransition();
+  const [mmqr, setMmqr] = useState<MmqrGuestView | null>(null);
+  const depositOpen =
+    Boolean(item.depositRequested) &&
+    item.depositStatus !== "paid" &&
+    status !== "closed" &&
+    status !== "canceled";
+  const mmqrToken = depositOpen ? item.guestShareToken : null;
+
+  useEffect(() => {
+    if (!mmqrToken) return;
+    let active = true;
+    fetchShareQuoteMmqr(mmqrToken)
+      .then((next) => {
+        if (active) setMmqr(next.available ? next : null);
+      })
+      .catch(() => undefined);
+    return () => {
+      active = false;
+    };
+  }, [mmqrToken]);
+  const activeMmqr = mmqrToken ? mmqr : null;
 
   const statusLabel = useMemo(() => {
     const map = {
@@ -137,9 +163,13 @@ export function AccountTripCard({ item, title, onChanged }: Props) {
             : `${item.refundStatus}${item.refundAmountUsd != null ? ` · $${item.refundAmountUsd}` : ""}`}
         </p>
       ) : null}
-      {item.depositRequested && item.depositStatus ? (
+      {item.depositRequested && item.depositStatus && (depositOpen || item.depositStatus === "paid") ? (
         <p className="mt-1 text-sm text-[var(--ink-soft)]">
-          {item.depositStatus === "paid" ? tx(copy.accountDepositPaid) : tx(copy.accountDepositPending)}
+          {item.depositStatus === "paid"
+            ? tx(copy.accountDepositPaid)
+            : activeMmqr
+              ? `${tx(activeMmqr.status === "review" ? copy.mmqrReviewTitle : copy.accountDepositPending)} · ${formatMmk(activeMmqr.amountMmk)}`
+              : tx(copy.accountDepositPending)}
         </p>
       ) : null}
 
@@ -153,14 +183,14 @@ export function AccountTripCard({ item, title, onChanged }: Props) {
       ) : null}
 
       {item.message ? (
-        <p className="mt-3 text-sm text-[var(--ink-soft)]">
+        <p className="mt-3 text-sm whitespace-pre-line text-[var(--ink-soft)]">
           <span className="text-[var(--ink)]">{tx(copy.accountNoteLabel)}: </span>
           {item.message}
         </p>
       ) : null}
 
       <div className="mt-4 flex flex-wrap gap-2">
-        {item.depositRequested && item.depositStatus !== "paid" ? (
+        {depositOpen && activeMmqr?.status !== "review" ? (
           <Button
             type="button"
             variant="marketing"
@@ -168,18 +198,14 @@ export function AccountTripCard({ item, title, onChanged }: Props) {
             disabled={depositPending}
             onClick={() => {
               setDepositError(null);
+              if (item.guestShareToken) {
+                router.push(`/share/quote/${item.guestShareToken}`);
+                return;
+              }
               startDeposit(async () => {
                 try {
-                  const result = await startMyBookingDepositCheckout(item.id);
-                  if (result.stripe && result.url) {
-                    window.location.href = result.url;
-                    return;
-                  }
-                  if (item.guestShareToken) {
-                    window.location.href = `/share/quote/${item.guestShareToken}`;
-                    return;
-                  }
-                  setDepositError(tx(copy.depositCheckoutFailed));
+                  const link = await createMyBookingDepositLink(item.id);
+                  router.push(link.path);
                 } catch (err) {
                   setDepositError(
                     err instanceof Error ? err.message : tx(copy.depositCheckoutFailed),

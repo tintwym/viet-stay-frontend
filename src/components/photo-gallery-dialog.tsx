@@ -51,7 +51,7 @@ export function PhotoGalleryDialog({
   return (
     <Dialog.Root open={open} onOpenChange={onOpenChange}>
       <Dialog.Portal>
-        <Dialog.Backdrop className="fixed inset-0 z-50 bg-black/92 transition-opacity duration-300 data-[ending-style]:opacity-0 data-[starting-style]:opacity-0" />
+        <Dialog.Backdrop className="fixed inset-0 z-50 bg-black transition-opacity duration-300 data-[ending-style]:opacity-0 data-[starting-style]:opacity-0" />
         <Dialog.Popup
           className="fixed inset-0 z-50 flex flex-col outline-none transition-opacity duration-300 data-[ending-style]:opacity-0 data-[starting-style]:opacity-0"
           onKeyDown={(event) => {
@@ -60,8 +60,13 @@ export function PhotoGalleryDialog({
           }}
         >
           <div className="flex items-center justify-between px-4 pt-[max(0.75rem,env(safe-area-inset-top))] pb-3 text-white">
-            <Dialog.Title className="text-sm tabular-nums">
-              {index + 1} / {photos.length}
+            <Dialog.Title className="flex items-center gap-3 text-sm tabular-nums">
+              <span className="rounded-full bg-white px-3 py-1 font-semibold text-[var(--ink)]">
+                {photos.length} {tx(copy.photosTotal)}
+              </span>
+              <span className="text-white">
+                {index + 1} / {photos.length}
+              </span>
             </Dialog.Title>
             <Dialog.Close
               className="flex size-11 items-center justify-center rounded-full hover:bg-white/10"

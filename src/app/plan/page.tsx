@@ -17,6 +17,7 @@ export default function PlanPage() {
         image="/images/mekong.jpg"
         imageAlt="Quiet Mekong Delta waterways at soft light"
         compact
+        strongScrim
         homeHref="/"
         homeLabel={tx(copy.backToHome)}
       />

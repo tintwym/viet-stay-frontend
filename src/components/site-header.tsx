@@ -121,6 +121,7 @@ export function SiteHeader() {
         <div className="flex min-w-0 items-center gap-3 md:gap-5">
           <Link
             href="/"
+            aria-label={copy.brandMark}
             className={cn(
               "inline-flex min-w-0 shrink-0 items-center gap-2 whitespace-nowrap font-[family-name:var(--font-display),family-name:var(--font-myanmar)] text-[1.35rem] leading-none tracking-tight md:text-[1.55rem]",
               solid ? "text-[var(--jade-deep)]" : "text-white drop-shadow-sm",

@@ -1,3 +1,4 @@
+import { uiExtra } from "@/lib/i18n-extra";
 import { uiVi } from "@/lib/i18n-vi";
 
 export type Locale = "en" | "my" | "vi";
@@ -34,6 +35,7 @@ function withVi<const T extends Record<string, LocalizedString | string>>(base: 
 }
 
 const uiBase = {
+  ...uiExtra,
   brand: { en: "An Việt", my: "အန်ဗီယက်" },
   brandMark: "An Việt",
   navHome: { en: "Home", my: "ပင်မစာမျက်နှာ" },
@@ -67,12 +69,12 @@ const uiBase = {
     en: "Tell us dates, budget, and interests — get a day-by-day Vietnam itinerary.",
     my: "သွားမယ့်ရက်၊ ဘတ်ဂျက်နဲ့ ကြိုက်တာတွေ ပြောပါ — နေ့ချင်းစီ အစီအစဉ် ရပါမယ်။",
   },
-  planBudget: { en: "Budget (USD)", my: "ဘတ်ဂျက် (USD)" },
+  planBudget: { en: "Total Budget (USD)", my: "စုစုပေါင်း ဘတ်ဂျက် (USD)" },
   planInterests: { en: "Interests", my: "ကြိုက်နှစ်သက်ရာ" },
   planNotes: { en: "Extra Notes", my: "အခြားမှတ်ချက်" },
   planNotesPlaceholder: {
-    en: "Slow pace, vegetarian meals, skip nightlife…",
-    my: "ဥပမာ — ဖြည်းဖြည်းသွားချင်၊ သက်သတ်လွတ်၊ ညဘက်မသွားချင်…",
+    en: "Vegetarian meals, skip nightlife, traveling with kids…",
+    my: "ဥပမာ — သက်သတ်လွတ်၊ ညဘက်မသွားချင်၊ ကလေးပါမယ်…",
   },
   planGenerate: { en: "Generate Itinerary", my: "အစီအစဉ်လုပ်မယ်" },
   planGenerating: { en: "Planning…", my: "စီစဉ်နေတယ်…" },
@@ -87,8 +89,8 @@ const uiBase = {
     my: "နမူနာအစီအစဉ် (AI ခဏမရသေး)",
   },
   planBookCta: {
-    en: "Continue to Send Inquiry",
-    my: "ဆက်ပြီး မေးမြန်းမယ်",
+    en: "Turn into Inquiry",
+    my: "ဒီအစီအစဉ်နဲ့ မေးမြန်းမယ်",
   },
   planViewTour: { en: "View Tour", my: "ခရီးစဉ်ကြည့်မယ်" },
   planViewStay: { en: "View Stay", my: "နေစရာကြည့်မယ်" },
@@ -260,7 +262,7 @@ const uiBase = {
     en: "We’re not taking new requests for this bundle right now. Browse other packages or message us on WhatsApp for alternatives.",
     my: "အခုတော့ ဒီပေါင်းစပ် မယူသေးပါ။ တခြားခရီးကြည့်ပါ သို့မဟုတ် WhatsApp ကနေ မေးပါ။",
   },
-  packageIncludes: { en: "What's Included", my: "ဘာတွေ ပါလဲ" },
+  packageIncludes: { en: "Tour & Stay in This Package", my: "ဒီပေါင်းစပ်ခရီးထဲက ခရီးစဉ်နဲ့ နေစရာ" },
   packageCombo: { en: "Combo", my: "ပေါင်းစပ်" },
   featuredPackages: { en: "Curated Packages", my: "ရွေးချယ်ထားတဲ့ ပေါင်းစပ်ခရီး" },
   featuredPackagesSupport: {
@@ -310,7 +312,7 @@ const uiBase = {
   },
   trustKicker: { en: "Before You Send", my: "မပို့ခင် သိထားပါ" },
   trustReplyTime: {
-    en: "We usually reply within one business day (often sooner).",
+    en: "We usually reply within 24 hours (often sooner).",
     my: "ပုံမှန် တစ်ရက်အတွင်း ပြန်ပြောပါတယ် (မကြာခဏ ပိုမြန်ပါတယ်)။",
   },
   trustNoCharge: {
@@ -332,8 +334,8 @@ const uiBase = {
   },
   successTitle: { en: "Inquiry Sent", my: "ပို့ပြီးပါပြီ" },
   successReply: {
-    en: "We’ll reply within one business day to",
-    my: "တစ်ရက်အတွင်း ဒီအီးမေးလ်ကို ပြန်ပြောမယ် —",
+    en: "We’ll reply within 24 hours to",
+    my: "၂၄ နာရီအတွင်း ဒီအီးမေးလ်ကို ပြန်ပြောမယ် —",
   },
   successSummary: { en: "Your Request", my: "သင့်မေးမြန်းချက်" },
   summaryFor: { en: "For", my: "အတွက်" },
@@ -422,7 +424,7 @@ const uiBase = {
   footerExplore: { en: "Explore", my: "ကြည့်ရှုမယ်" },
   footerContact: { en: "Contact Us", my: "ဆက်သွယ်မယ်" },
   footerContactHint: {
-    en: "Questions about tours or Da Nang stays — we reply within one business day.",
+    en: "Questions about tours or Da Nang stays — we reply within 24 hours.",
     my: "ခရီးစဉ် သို့မဟုတ် နေစရာ မေးချင်ရင် — တစ်ရက်အတွင်း ပြန်ပြောပါမယ်။",
   },
   footerEmail: { en: "Email", my: "အီးမေးလ်" },
@@ -475,8 +477,8 @@ const uiBase = {
     my: "An Việt မှာ ဈေးကို USD နဲ့ ပြပါတယ် (VND / MMK လည်း ပြနိုင်)။ အပ်ငွေတောင်းရင် စာရင်းလင့်မှာ ကတ် / VietQR ပေါ်ပါတယ်။\n\nKBZPay / Wave / AYA သုံးချင်ရင် confirmation နံပါတ်နဲ့ WhatsApp သို့မဟုတ် Telegram ကနေ ဆက်သွယ်ပါ။\n\nကော်ဖီနဲ့ Grab အတွက် VND ငွေသား အနည်းငယ် ယူပါ — ဟိုင်ချောင်နဲ့ အန်ထွောင်မှာ ATM ရှိပါတယ်။",
   },
   legalUpdated: {
-    en: "Last updated December 2025. We post changes on this page.",
-    my: "နောက်ဆုံးပြင် — ဒီဇင်ဘာ ၂၀၂၅။ ပြောင်းတာတွေ ဒီစာမျက်နှာမှာ ထားပါမယ်။",
+    en: "Last updated December 2026. We post changes on this page.",
+    my: "နောက်ဆုံးပြင် — ဒီဇင်ဘာ ၂၀၂၆။ ပြောင်းတာတွေ ဒီစာမျက်နှာမှာ ထားပါမယ်။",
   },
   termsTitle: { en: "Guest Terms", my: "ဧည့်သည် စည်းကမ်း" },
   termsSupport: {
@@ -570,8 +572,8 @@ const uiBase = {
   },
   step2Title: { en: "Send an Inquiry", my: "မေးမြန်းစာ ပို့ပါ" },
   step2Body: {
-    en: "Share dates and guest count. We confirm what is free.",
-    my: "ရက်နှင့် လူဦးရေ ပြောပါ။ နေရာရမရ ပြန်ပြောပေးမည်။",
+    en: "Tell us your dates and group size, and we’ll check availability for you.",
+    my: "ရက်နဲ့ လူဦးရေ ပြောပြပါ။ နေရာရမရ ကျွန်တော်တို့ စစ်ပြီး ပြန်ပြောပေးပါမယ်။",
   },
   step3Title: { en: "Travel on a Clear Plan", my: "အစီအစဉ်နဲ့ သွားပါ" },
   step3Body: {
@@ -668,8 +670,8 @@ const uiBase = {
     my: "မြန်မာကနေ ငွေပေးချင်ရင်",
   },
   myanmarPayHint: {
-    en: "After we request a deposit, you can pay by card (when Stripe is on) or bank/VietQR on your quote. Prefer KBZPay / Wave / AYA? Message us on WhatsApp or Telegram with your confirmation number — we’ll send transfer steps.",
-    my: "အပ်ငွေတောင်းပြီးရင် ကတ် သို့မဟုတ် ဘဏ်/VietQR နဲ့ ပေးနိုင်ပါတယ်။ KBZPay / Wave / AYA သုံးချင်ရင် confirmation နံပါတ်နဲ့ WhatsApp သို့မဟုတ် Telegram ကနေ ဆက်သွယ်ပါ — လွှဲနည်း ပို့ပေးမယ်။",
+    en: "Once we set your deposit amount, you can pay here with MMQR using KBZPay, Wave, AYA Pay, or another supported app. Need help? Message us on WhatsApp or Telegram.",
+    my: "အပ်ငွေပမာဏ သတ်မှတ်ပေးပြီးရင် KBZPay၊ Wave၊ AYA Pay စတဲ့ app တွေနဲ့ MMQR ကနေ ဒီစာမျက်နှာမှာ ပေးနိုင်ပါတယ်။ အကူအညီလိုရင် WhatsApp သို့မဟုတ် Telegram ကနေ ဆက်သွယ်ပါ။",
   },
   bookingSummaryTitle: { en: "Trip Summary", my: "ခရီးအကျဉ်း" },
 
@@ -713,7 +715,7 @@ const uiBase = {
   },
   accountMyTripLabel: { en: "My Trip", my: "ငါ့ခရီး" },
   accountTripStepNew: {
-    en: "We received your inquiry — expect a reply within one business day.",
+    en: "We received your inquiry — expect a reply within 24 hours.",
     my: "မေးမြန်းစာ ရပါပြီ — တစ်ရက်အတွင်း ပြန်ပြောပါမယ်။",
   },
   accountTripStepReplied: {
@@ -865,14 +867,31 @@ const uiBase = {
   },
   accountBillingEmpty: { en: "No Saved Cards Yet.", my: "ကတ် မရှိသေးပါ။" },
   accountBillingAdd: { en: "Add Card (Stripe)", my: "ကတ် ထည့်မယ် (Stripe)" },
-  accountBillingSetupHint: {
-    en: "Stripe setup started — complete card entry on the secure Stripe flow when publishable key is configured.",
-    my: "Stripe setup စပြီး — publishable key ရှိမှ ကတ်ဖြည့်နိုင်မယ်။",
-  },
   accountBillingUnavailable: {
-    en: "Card vault unavailable (Stripe not configured).",
-    my: "ကတ် သိမ်းမရပါ (Stripe မရှိသေး).",
+    en: "Card payments aren’t available right now.",
+    my: "လောလောဆယ် ကတ်နဲ့ ငွေပေးချေလို့ မရသေးပါ။",
   },
+  stripeSaveCard: { en: "Save Card", my: "ကတ် သိမ်းမယ်" },
+  stripeSaving: { en: "Saving…", my: "သိမ်းနေပါတယ်…" },
+  stripeCardSaved: { en: "Card saved.", my: "ကတ် သိမ်းပြီးပါပြီ။" },
+  stripeCardFailed: { en: "Could not save this card. Please try again.", my: "ဒီကတ်ကို သိမ်းမရပါ။ ထပ်စမ်းကြည့်ပါ။" },
+  stripeCancel: { en: "Cancel", my: "မလုပ်တော့ပါ" },
+  stripeLoading: { en: "Loading secure payment form…", my: "လုံခြုံတဲ့ ငွေပေးချေမှု form ဖွင့်နေပါတယ်…" },
+  stripeLoadFailed: {
+    en: "Could not load the secure payment form. Please try again.",
+    my: "ငွေပေးချေမှု form ကို ဖွင့်မရပါ။ ထပ်စမ်းကြည့်ပါ။",
+  },
+  stripeSecureNote: { en: "Payments are processed securely by Stripe.", my: "ငွေပေးချေမှုကို Stripe က လုံခြုံစွာ ဆောင်ရွက်ပါတယ်။" },
+  stripeTitle: { en: "Pay by Card", my: "ကတ်နဲ့ ပေးမယ်" },
+  stripeMethodCard: { en: "Card", my: "ကတ်" },
+  stripeChooseMethod: { en: "Choose How to Pay", my: "ငွေပေးချေနည်း ရွေးပါ" },
+  stripePayAmount: { en: "Pay ${amount}", my: "${amount} ပေးမယ်" },
+  stripePaying: { en: "Processing…", my: "ဆောင်ရွက်နေပါတယ်…" },
+  stripeProcessing: {
+    en: "Your payment is processing. This page will update once it’s confirmed.",
+    my: "ငွေပေးချေမှုကို ဆောင်ရွက်နေပါတယ်။ အတည်ပြုပြီးရင် ဒီစာမျက်နှာမှာ ပြောင်းပြပါမယ်။",
+  },
+  stripeCancelled: { en: "Payment was cancelled. You can try again.", my: "ငွေပေးချေမှုကို ပယ်ဖျက်လိုက်ပါပြီ။ ပြန်စမ်းနိုင်ပါတယ်။" },
   accountPrefsTitle: { en: "Travel Preferences", my: "ခရီး ဦးစားပေး" },
   accountPrefsSupport: {
     en: "Dietary needs, accessibility, and defaults for faster inquiries.",
@@ -943,6 +962,50 @@ const uiBase = {
   accountDepositPending: { en: "Deposit Due", my: "အပ်ငွေ လိုအပ်" },
   accountPayDepositCta: { en: "Pay Deposit", my: "အပ်ငွေ ပေးမယ်" },
   depositManualTitle: { en: "Pay by Bank Transfer (VietQR)", my: "ဘဏ်လွှဲနဲ့ ပေးမယ်" },
+  mmqrTitle: { en: "Pay with MMQR", my: "MMQR နဲ့ ပေးမယ်" },
+  mmqrScanHint: {
+    en: "Scan this QR with KBZPay, Wave, AYA Pay, or another MMQR app. If you’re on the same phone, save the QR and open it from your gallery in the app.",
+    my: "KBZPay၊ Wave၊ AYA Pay သို့မဟုတ် MMQR သုံးနိုင်တဲ့ app နဲ့ ဒီ QR ကို scan ဖတ်ပါ။ ဖုန်းတစ်လုံးတည်းနဲ့ဆိုရင် QR ကို သိမ်းပြီး app ထဲက gallery ကနေ ဖွင့်ပါ။",
+  },
+  mmqrSaveQr: { en: "Save QR", my: "QR သိမ်းမယ်" },
+  mmqrRecipient: { en: "Recipient", my: "လက်ခံသူ" },
+  mmqrAmount: { en: "Amount", my: "ပမာဏ" },
+  mmqrReference: { en: "Booking Reference", my: "Booking ကိုးကားနံပါတ်" },
+  mmqrReferenceHint: {
+    en: "Put this reference in the transfer note.",
+    my: "ငွေလွှဲမှတ်ချက်မှာ ဒီနံပါတ်ကို ထည့်ပါ။",
+  },
+  mmqrWalletFallback: { en: "Or transfer to {wallet}", my: "သို့မဟုတ် {wallet} ကို လွှဲပါ" },
+  mmqrCopy: { en: "Copy", my: "ကူးမယ်" },
+  mmqrCopied: { en: "Copied", my: "ကူးပြီး" },
+  mmqrProofTitle: { en: "After You Pay", my: "ငွေလွှဲပြီးရင်" },
+  mmqrTransactionId: { en: "Transaction ID", my: "ငွေလွှဲနံပါတ် (Transaction ID)" },
+  mmqrScreenshot: { en: "Transfer Screenshot", my: "ငွေလွှဲ Screenshot" },
+  mmqrChooseImage: { en: "Choose Screenshot", my: "Screenshot ရွေးမယ်" },
+  mmqrSubmit: { en: "Submit Payment Proof", my: "ငွေလွှဲအထောက်အထား ပို့မယ်" },
+  mmqrSubmitting: { en: "Submitting…", my: "ပို့နေပါတယ်…" },
+  mmqrInvalidTransaction: {
+    en: "Enter the transaction ID from your transfer receipt.",
+    my: "ငွေလွှဲပြေစာထဲက transaction ID ကို ထည့်ပါ။",
+  },
+  mmqrInvalidImage: {
+    en: "Choose a PNG, JPEG, or WebP screenshot.",
+    my: "PNG၊ JPEG သို့မဟုတ် WebP screenshot ကို ရွေးပါ။",
+  },
+  mmqrSubmitFailed: {
+    en: "Could not submit your payment proof. Please try again.",
+    my: "ငွေလွှဲအထောက်အထား ပို့မရပါ။ ထပ်စမ်းကြည့်ပါ။",
+  },
+  mmqrReviewTitle: { en: "Payment Under Review", my: "ငွေလွှဲမှုကို စစ်ဆေးနေပါတယ်" },
+  mmqrReviewHint: {
+    en: "Thanks! We’ll confirm your deposit once we see the transfer in our account.",
+    my: "ကျေးဇူးတင်ပါတယ်။ ကျွန်ုပ်တို့အကောင့်ထဲ ငွေဝင်တာ စစ်ပြီးရင် အပ်ငွေကို အတည်ပြုပေးပါမယ်။",
+  },
+  mmqrRejectedTitle: { en: "We Couldn’t Confirm This Transfer", my: "ဒီငွေလွှဲမှုကို အတည်မပြုနိုင်ပါ" },
+  mmqrRejectedHint: {
+    en: "Please check the details and submit your proof again.",
+    my: "အချက်အလက်တွေ စစ်ပြီး အထောက်အထား ပြန်ပို့ပါ။",
+  },
   depositManualHint: {
     en: "Include your confirmation or guest name in the transfer note.",
     my: "လွှဲမှတ်ချက်မှာ အတည်ပြုနံပါတ် သို့မဟုတ် အမည် ထည့်ပါ။",
@@ -1178,9 +1241,9 @@ const uiBase = {
   tourLong: { en: "6+ Days", my: "၆ ရက်နဲ့အထက်" },
   tourSort: { en: "Sort", my: "စီမယ်" },
   tourSortPopular: { en: "Recommended", my: "အကြံပြု" },
-  tourSortPriceLow: { en: "Price: Low to High", my: "ဈေးနည်း → များ" },
-  tourSortPriceHigh: { en: "Price: High to Low", my: "ဈေးများ → နည်း" },
-  tourSortShortest: { en: "Shortest First", my: "ရက်တို အရင်" },
+  tourSortPriceLow: { en: "Price: Low–High", my: "ဈေးနည်း → များ" },
+  tourSortPriceHigh: { en: "Price: High–Low", my: "ဈေးများ → နည်း" },
+  tourSortShortest: { en: "Shortest Duration", my: "ရက်တို အရင်" },
   toursFound: { en: "Tours", my: "ခရီးစဉ်" },
   resetFilters: { en: "Reset Filters", my: "စစ်ထုတ်မှု ပြန်ချမယ်" },
   filters: { en: "Filters", my: "စစ်ထုတ်" },

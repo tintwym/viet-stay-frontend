@@ -1,16 +1,25 @@
 "use client";
 
 import { useParams, useSearchParams } from "next/navigation";
-import { useEffect, useMemo, useState, useTransition } from "react";
+import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { ErrorBlock, LoadingBlock } from "@/components/loading-block";
 import { PageContainer } from "@/components/page-container";
 import { PageHero } from "@/components/page-hero";
 import { useLocale } from "@/components/locale-provider";
-import { fetchPublicGuestQuote, startShareQuoteDepositCheckout } from "@/lib/api";
+import { MmqrPayment } from "@/components/mmqr-payment";
+import { StripeDeposit } from "@/components/stripe-deposit";
+import {
+  fetchPublicGuestQuote,
+  fetchShareQuoteDepositStatus,
+  fetchShareQuoteMmqr,
+  syncShareQuoteDeposit,
+  type MmqrGuestView,
+} from "@/lib/api";
+import { formatMmk } from "@/lib/payment-image";
 import { bookingHrefFromQuote, bookingStatusLabel } from "@/lib/booking-query";
 import { t as localized } from "@/lib/i18n";
-import type { PublicGuestQuote } from "@/lib/types";
+import type { LocalizedString, PublicGuestQuote } from "@/lib/types";
 
 export default function SharedQuotePage() {
   const { locale, copy, tx } = useLocale();
@@ -20,22 +29,85 @@ export default function SharedQuotePage() {
   const [quote, setQuote] = useState<PublicGuestQuote | null>(null);
   const [error, setError] = useState(false);
   const [companionName, setCompanionName] = useState("");
-  const [depositError, setDepositError] = useState<string | null>(null);
-  const [depositPending, startDeposit] = useTransition();
+  const [method, setMethod] = useState<"mmqr" | "card" | null>(null);
+
+  const [mmqr, setMmqr] = useState<MmqrGuestView | null>(null);
+  const [cardProcessing, setCardProcessing] = useState(false);
+  const [checkoutReturned, setCheckoutReturned] = useState<"complete" | "failed" | null>(null);
 
   useEffect(() => {
     if (!token) return;
-    fetchPublicGuestQuote(token)
-      .then(setQuote)
+    Promise.all([
+      fetchPublicGuestQuote(token).then((next) =>
+        next.depositStatus === "pending" ? syncShareQuoteDeposit(token).catch(() => next) : next,
+      ),
+      fetchShareQuoteMmqr(token).catch(() => null),
+    ])
+      .then(([nextQuote, nextMmqr]) => {
+        setMmqr(nextMmqr);
+        setQuote(nextQuote);
+      })
       .catch(() => setError(true));
   }, [token]);
 
+  const depositPaid = quote?.depositStatus === "paid";
   const depositBanner = useMemo(() => {
+    if (depositPaid) {
+      const paid = tx(copy.accountDepositPaid);
+      return mmqr?.available && mmqr.status === "paid" ? `${paid} · ${formatMmk(mmqr.amountMmk)}` : paid;
+    }
     const flag = searchParams.get("deposit");
-    if (flag === "paid") return tx(copy.accountDepositPaid);
-    if (flag === "cancelled") return null;
+    const redirect = searchParams.get("redirect_status");
+    if (flag === "paid" && checkoutReturned === "failed") return cardProcessing ? null : tx(copy.stripePaymentFailed);
+    if (flag === "paid" || (flag === "return" && (redirect === "succeeded" || redirect === "processing"))) {
+      return tx(copy.stripeProcessing);
+    }
+    if (flag === "cancelled") return tx(copy.stripeCancelled);
+    if (flag === "return" && redirect === "failed") return tx(copy.stripePaymentFailed);
     return null;
-  }, [copy, searchParams, tx]);
+  }, [cardProcessing, checkoutReturned, copy, depositPaid, mmqr, searchParams, tx]);
+
+  const depositFlag = searchParams.get("deposit");
+  const redirectStatus = searchParams.get("redirect_status");
+  const pendingCheckoutReturn = depositFlag === "paid" && Boolean(quote) && !depositPaid;
+
+  useEffect(() => {
+    if (!token || !pendingCheckoutReturn || checkoutReturned) return;
+    let active = true;
+    fetchShareQuoteDepositStatus(token)
+      .then(({ status }) => {
+        if (active) setCheckoutReturned(status === "complete" ? "complete" : "failed");
+      })
+      .catch(() => {
+        if (active) setCheckoutReturned("complete");
+      });
+    return () => {
+      active = false;
+    };
+  }, [checkoutReturned, pendingCheckoutReturn, token]);
+
+  const awaitingReturn =
+    !depositPaid &&
+    ((depositFlag === "paid" && checkoutReturned !== "failed") ||
+      (depositFlag === "return" && (redirectStatus === "succeeded" || redirectStatus === "processing")));
+
+  useEffect(() => {
+    if (!token || !awaitingReturn) return;
+    let attempts = 0;
+    const timer = window.setInterval(() => {
+      attempts += 1;
+      if (attempts > 10) {
+        window.clearInterval(timer);
+        return;
+      }
+      syncShareQuoteDeposit(token)
+        .then((next) => {
+          if (next.depositStatus === "paid") setQuote(next);
+        })
+        .catch(() => undefined);
+    }, 3000);
+    return () => window.clearInterval(timer);
+  }, [awaitingReturn, token]);
 
   const heroSupport = useMemo(() => {
     if (!quote) return "";
@@ -52,7 +124,14 @@ export default function SharedQuotePage() {
   if (error) return <ErrorBlock onRetry={() => window.location.reload()} />;
   if (!quote) return <LoadingBlock />;
 
-  const label = quote.selectionLabel ?? quote.interest;
+  const interestLabels: Record<string, LocalizedString> = {
+    tour: copy.formTypeTour,
+    homestay: copy.formTypeHomestay,
+    package: copy.formTypePackage,
+    both: copy.formTypeBoth,
+  };
+  const interestLabel = interestLabels[quote.interest];
+  const label = quote.selectionLabel ?? (interestLabel ? tx(interestLabel) : quote.interest);
   const isConfirmed = quote.status === "confirmed";
   const statusText = bookingStatusLabel(quote.status, {
     new: copy.accountStatusNew,
@@ -62,23 +141,15 @@ export default function SharedQuotePage() {
   }, locale);
   const bookingHref = bookingHrefFromQuote(quote);
   const manualInstructions = localized(quote.depositInstructions, locale);
-
-  function onPayDeposit() {
-    if (!token) return;
-    setDepositError(null);
-    startDeposit(async () => {
-      try {
-        const result = await startShareQuoteDepositCheckout(token);
-        if (result.stripe && result.url) {
-          window.location.href = result.url;
-          return;
-        }
-        setDepositError(tx(copy.depositCheckoutFailed));
-      } catch (err) {
-        setDepositError(err instanceof Error ? err.message : tx(copy.depositCheckoutFailed));
-      }
-    });
-  }
+  const mmqrActive = Boolean(!awaitingReturn && mmqr?.available && mmqr.status !== "paid" && quote.canPayDeposit);
+  const cardAvailable = Boolean(
+    !awaitingReturn && quote.canPayDeposit && quote.stripeCheckoutAvailable && mmqr?.status !== "review",
+  );
+  const chooseMethod = mmqrActive && cardAvailable && !cardProcessing;
+  const activeMethod = method ?? (locale === "my" || mmqr?.status === "rejected" ? "mmqr" : "card");
+  const showMmqr = mmqrActive && !cardProcessing && (!chooseMethod || activeMethod === "mmqr");
+  const showCard = cardAvailable && (!chooseMethod || activeMethod === "card");
+  const showManual = quote.canPayDeposit && !mmqrActive && !quote.stripeCheckoutAvailable;
 
   return (
     <>
@@ -146,45 +217,61 @@ export default function SharedQuotePage() {
             </p>
           ) : null}
 
-          {quote.canPayDeposit ? (
+          {chooseMethod ? (
+            <div className="mt-5">
+              <p className="text-sm font-medium text-[var(--jade-deep)]">{tx(copy.stripeChooseMethod)}</p>
+              <div className="mt-2 grid grid-cols-2 gap-1 rounded-full bg-[var(--mist)] p-1" role="group" aria-label={tx(copy.stripeChooseMethod)}>
+                {(["card", "mmqr"] as const).map((option) => (
+                  <button
+                    key={option}
+                    type="button"
+                    aria-pressed={activeMethod === option}
+                    onClick={() => setMethod(option)}
+                    className={`h-10 rounded-full text-sm font-medium ${
+                      activeMethod === option
+                        ? "bg-white text-[var(--jade-deep)] shadow-sm"
+                        : "text-[var(--ink-soft)] hover:text-[var(--jade-deep)]"
+                    }`}
+                  >
+                    {option === "card" ? tx(copy.stripeMethodCard) : "MMQR"}
+                  </button>
+                ))}
+              </div>
+            </div>
+          ) : null}
+
+          {showMmqr && mmqr ? <MmqrPayment token={token} payment={mmqr} onChange={setMmqr} /> : null}
+
+          {showCard ? (
+            <StripeDeposit
+              token={token}
+              amountUsd={quote.depositAmountUsd}
+              onQuote={setQuote}
+              onProcessing={() => setCardProcessing(true)}
+            />
+          ) : null}
+
+          {showManual ? (
             <div className="mt-5 rounded-xl border border-[var(--jade)]/20 bg-[var(--mist)]/40 p-4">
               <p className="text-sm font-medium text-[var(--jade-deep)]">
-                {quote.depositStatus === "paid"
-                  ? tx(copy.accountDepositPaid)
-                  : `${tx(copy.accountDepositPending)} · $${quote.depositAmountUsd}`}
+                {`${tx(copy.accountDepositPending)} · $${quote.depositAmountUsd}`}
               </p>
-              {quote.depositStatus !== "paid" ? (
-                <>
-                  {quote.stripeCheckoutAvailable ? (
-                    <button
-                      type="button"
-                      disabled={depositPending}
-                      onClick={onPayDeposit}
-                      className="mt-3 inline-flex h-11 w-full items-center justify-center rounded-full bg-[var(--jade)] text-sm font-medium text-white hover:bg-[var(--jade-deep)] disabled:opacity-60"
-                    >
-                      {tx(copy.accountPayDepositCta)}
-                    </button>
-                  ) : manualInstructions ? (
-                    <div className="mt-3 text-sm text-[var(--ink-soft)]">
-                      <p className="font-medium text-[var(--jade-deep)]">{tx(copy.depositManualTitle)}</p>
-                      <p className="mt-1 whitespace-pre-wrap">{manualInstructions}</p>
-                      <p className="mt-2 text-xs">{tx(copy.depositManualHint)}</p>
-                    </div>
-                  ) : null}
-                  {depositError ? (
-                    <p className="av-alert mt-2 text-sm" role="alert">
-                      {depositError}
-                    </p>
-                  ) : null}
-                </>
+              {manualInstructions ? (
+                <div className="mt-3 text-sm text-[var(--ink-soft)]">
+                  <p className="font-medium text-[var(--jade-deep)]">{tx(copy.depositManualTitle)}</p>
+                  <p className="mt-1 whitespace-pre-wrap">{manualInstructions}</p>
+                  <p className="mt-2 text-xs">{tx(copy.depositManualHint)}</p>
+                </div>
               ) : null}
             </div>
           ) : null}
 
-          <div className="mt-5 rounded-xl border border-[var(--line)] bg-white/70 p-4">
-            <p className="text-sm font-medium text-[var(--jade-deep)]">{tx(copy.myanmarPayTitle)}</p>
-            <p className="mt-1 text-sm text-[var(--ink-soft)]">{tx(copy.myanmarPayHint)}</p>
-          </div>
+          {!mmqrActive && !depositPaid && !awaitingReturn && !cardProcessing && quote.status !== "closed" && quote.status !== "canceled" ? (
+            <div className="mt-5 rounded-xl border border-[var(--line)] bg-white/70 p-4">
+              <p className="text-sm font-medium text-[var(--jade-deep)]">{tx(copy.myanmarPayTitle)}</p>
+              <p className="mt-1 text-sm text-[var(--ink-soft)]">{tx(copy.myanmarPayHint)}</p>
+            </div>
+          ) : null}
 
           <Link
             href={bookingHref}

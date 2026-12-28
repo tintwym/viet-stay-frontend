@@ -1,21 +1,18 @@
 "use client";
 
 import { FormEvent, useEffect, useState, useTransition } from "react";
+import { AccountBilling } from "@/components/account-billing";
 import { useLocale } from "@/components/locale-provider";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import {
-  createBillingSetupIntent,
-  deleteBillingMethod,
-  fetchBillingMethods,
   fetchMyCredits,
   fetchMyLoyalty,
   fetchMyPreferences,
   putMyPreferences,
 } from "@/lib/api";
 import type {
-  BillingMethod,
   GuestPreferences,
   LoyaltyStatus,
   PaymentCredit,
@@ -25,7 +22,6 @@ export function AccountMember() {
   const { copy, tx } = useLocale();
   const [loyalty, setLoyalty] = useState<LoyaltyStatus | null>(null);
   const [credits, setCredits] = useState<PaymentCredit[]>([]);
-  const [methods, setMethods] = useState<BillingMethod[]>([]);
   const [prefs, setPrefs] = useState<GuestPreferences | null>(null);
   const [dietary, setDietary] = useState("");
   const [accessibility, setAccessibility] = useState("");
@@ -41,12 +37,10 @@ export function AccountMember() {
     return Promise.all([
       fetchMyLoyalty().catch(() => null),
       fetchMyCredits().catch(() => [] as PaymentCredit[]),
-      fetchBillingMethods().catch(() => [] as BillingMethod[]),
       fetchMyPreferences().catch(() => null),
-    ]).then(([nextLoyalty, nextCredits, nextMethods, nextPrefs]) => {
+    ]).then(([nextLoyalty, nextCredits, nextPrefs]) => {
       setLoyalty(nextLoyalty);
       setCredits(nextCredits);
-      setMethods(nextMethods);
       if (nextPrefs) {
         setPrefs(nextPrefs);
         setDietary((nextPrefs.dietary ?? []).join(", "));
@@ -153,67 +147,7 @@ export function AccountMember() {
         </ul>
       </div>
 
-      <div className="av-marketing-surface p-6 sm:p-8">
-        <h2 className="font-[family-name:var(--font-display)] text-xl text-[var(--jade-deep)]">
-          {tx(copy.accountBillingTitle)}
-        </h2>
-        <p className="mt-1 text-sm text-[var(--ink-soft)]">{tx(copy.accountBillingSupport)}</p>
-        <ul className="mt-4 divide-y divide-[var(--ink-soft)]/10">
-          {methods.length === 0 ? (
-            <li className="py-2 text-sm text-[var(--ink-soft)]">{tx(copy.accountBillingEmpty)}</li>
-          ) : (
-            methods.map((item) => (
-              <li key={item.id} className="flex flex-wrap items-center justify-between gap-2 py-2.5 text-sm">
-                <span className="font-medium text-[var(--ink)]">
-                  {(item.brand || "Card").toUpperCase()} ···· {item.last4}
-                  {item.expMonth && item.expYear
-                    ? ` · ${item.expMonth}/${item.expYear}`
-                    : ""}
-                </span>
-                <button
-                  type="button"
-                  className="text-xs font-medium text-[var(--jade-deep)] underline-offset-2 hover:underline"
-                  onClick={() => {
-                    startTransition(async () => {
-                      try {
-                        await deleteBillingMethod(item.id);
-                        await reload();
-                      } catch (err) {
-                        setError(
-                          err instanceof Error ? err.message : tx(copy.accountExtrasFailed),
-                        );
-                      }
-                    });
-                  }}
-                >
-                  {tx(copy.accountTravelerRemove)}
-                </button>
-              </li>
-            ))
-          )}
-        </ul>
-        <Button
-          type="button"
-          variant="outline"
-          size="pill"
-          className="mt-4"
-          disabled={pending}
-          onClick={() => {
-            startTransition(async () => {
-              try {
-                await createBillingSetupIntent();
-                setNote(tx(copy.accountBillingSetupHint));
-              } catch (err) {
-                setError(
-                  err instanceof Error ? err.message : tx(copy.accountBillingUnavailable),
-                );
-              }
-            });
-          }}
-        >
-          {tx(copy.accountBillingAdd)}
-        </Button>
-      </div>
+      <AccountBilling />
 
       <div className="av-marketing-surface p-6 sm:p-8">
         <h2 className="font-[family-name:var(--font-display)] text-xl text-[var(--jade-deep)]">

@@ -3,6 +3,7 @@
 import { useEffect } from "react";
 import Image from "next/image";
 import Link from "next/link";
+import { DetailBreadcrumb } from "@/components/detail-breadcrumb";
 import { FadeIn } from "@/components/fade-in";
 import { useDarkHeroHeader } from "@/components/header-surface";
 import { ItineraryTimeline } from "@/components/itinerary-timeline";
@@ -47,20 +48,12 @@ export function TourDetail({ tour }: { tour: Tour }) {
         <div className="av-hero-scrim absolute inset-0" />
         <div className="av-hero-scrim-edge absolute inset-0" />
         <div className={cn(avPageClass, "animate-mist-reveal relative flex min-h-[52vh] flex-col justify-end pb-12 pt-28 sm:min-h-[58vh] sm:pb-16")}>
-          <div className="mb-4 flex flex-wrap items-center gap-x-4 gap-y-1">
-            <Link
-              href="/"
-              className="av-hero-support inline-flex items-center gap-1.5 text-sm font-medium text-white/90 underline-offset-4 hover:text-white hover:underline"
-            >
-              ← {tx(copy.backToHome)}
-            </Link>
-            <Link
-              href="/tours"
-              className="av-photo-card-muted w-fit text-sm hover:text-white"
-            >
-              {tx(copy.backToTours)}
-            </Link>
-          </div>
+          <DetailBreadcrumb
+            className="mb-4"
+            sectionHref="/tours"
+            sectionLabel={tx(copy.navTours)}
+            current={txTitle(tour.title)}
+          />
           <p className="av-hero-eyebrow text-xs font-semibold tracking-[0.14em] uppercase">
             {tx(tour.region)}
           </p>

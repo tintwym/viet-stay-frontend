@@ -16,6 +16,8 @@ export function PageHero({
   compact = false,
   homeHref = "/",
   homeLabel,
+  wideSupport = false,
+  strongScrim = false,
 }: {
   title: string;
   support: string;
@@ -25,6 +27,10 @@ export function PageHero({
   /** Back-to-home control in the hero (default: Home). Pass null to hide. */
   homeHref?: string | null;
   homeLabel?: string;
+  /** Let the support line use the full content width. */
+  wideSupport?: boolean;
+  /** Darken the right side of busy hero photos. */
+  strongScrim?: boolean;
 }) {
   const { copy, tx } = useLocale();
   const label = homeLabel ?? tx(copy.backToHome);
@@ -48,6 +54,7 @@ export function PageHero({
       />
       <div className="av-hero-scrim absolute inset-0" />
       <div className="av-hero-scrim-edge absolute inset-0" />
+      {strongScrim ? <div className="av-hero-scrim-strong absolute inset-0" /> : null}
       <div
         className={cn(
           avPageClass,
@@ -70,7 +77,12 @@ export function PageHero({
           <h1 className="av-hero-title max-w-2xl font-[family-name:var(--font-display),family-name:var(--font-myanmar)] text-[2rem] leading-[1.28] [overflow-wrap:anywhere] md:max-w-3xl md:text-5xl md:leading-[1.1] xl:text-[3.25rem]">
             {title}
           </h1>
-          <p className="av-hero-support mt-2.5 max-w-md text-sm leading-relaxed md:mt-3 md:max-w-xl md:text-lg">
+          <p
+            className={cn(
+              "av-hero-support mt-2.5 text-sm leading-relaxed md:mt-3 md:text-lg",
+              wideSupport ? "max-w-none" : "max-w-md md:max-w-xl",
+            )}
+          >
             {support}
           </p>
         </FadeIn>

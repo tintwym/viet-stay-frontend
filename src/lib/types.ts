@@ -174,7 +174,11 @@ export type BookingPayload = {
   website?: string;
   redemptionId?: string;
   promoCode?: string;
+  flexibleDates?: boolean;
+  contactMethod?: ContactMethod;
 };
+
+export type ContactMethod = "email" | "whatsapp" | "zalo" | "phone";
 
 export type GuestTraveler = {
   id: string;
@@ -371,8 +375,9 @@ export type DepositPublicConfig = {
 };
 
 export type DepositCheckoutResponse = {
-  url: string;
+  clientSecret: string;
   stripe: boolean;
+  amountUsd: number;
 };
 
 export type ShareLink = {
@@ -388,7 +393,12 @@ export type TripPlanRequest = {
   guests: number;
   interests: string[];
   notes?: string;
+  startRegion?: PlanRegion;
+  pace?: PlanPace;
 };
+
+export type PlanRegion = "north" | "central" | "south" | "any";
+export type PlanPace = "relaxed" | "balanced" | "packed";
 
 export type TripPlanDay = TourDay & {
   suggestedTourSlug?: string;

@@ -16,10 +16,11 @@ export default function TravelTipsPage() {
         image="/images/stays/da-nang-hero.jpg"
         imageAlt="My Khe beach at golden hour in Da Nang"
         compact
+        wideSupport
       />
       <PageContainer as="section" pull>
         <div className="mx-auto max-w-3xl space-y-6">
-          <article className="rounded-2xl border border-[var(--line)] bg-white/80 p-5 text-center">
+          <article className="rounded-2xl border border-[var(--line)] bg-white/80 p-5 text-left">
             <h2 className="font-[family-name:var(--font-display),serif] text-xl text-[var(--jade-deep)]">
               {tx(copy.travelTipsVisaTitle)}
             </h2>
@@ -27,7 +28,7 @@ export default function TravelTipsPage() {
               {tx(copy.travelTipsVisaBody)}
             </p>
           </article>
-          <article className="rounded-2xl border border-[var(--line)] bg-white/80 p-5 text-center">
+          <article className="rounded-2xl border border-[var(--line)] bg-white/80 p-5 text-left">
             <h2 className="font-[family-name:var(--font-display),serif] text-xl text-[var(--jade-deep)]">
               {tx(copy.travelTipsFlightTitle)}
             </h2>
@@ -35,7 +36,7 @@ export default function TravelTipsPage() {
               {tx(copy.travelTipsFlightBody)}
             </p>
           </article>
-          <article className="rounded-2xl border border-[var(--line)] bg-white/80 p-5 text-center">
+          <article className="rounded-2xl border border-[var(--line)] bg-white/80 p-5 text-left">
             <h2 className="font-[family-name:var(--font-display),serif] text-xl text-[var(--jade-deep)]">
               {tx(copy.travelTipsMoneyTitle)}
             </h2>

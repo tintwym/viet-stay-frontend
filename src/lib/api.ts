@@ -271,14 +271,73 @@ export function fetchPublicGuestQuote(token: string) {
   return request<PublicGuestQuote>(`/api/share/quote/${encodeURIComponent(token)}`);
 }
 
+export type MmqrGuestView = {
+  available: boolean;
+  status: "none" | "awaiting" | "review" | "rejected" | "paid";
+  reference: string | null;
+  amountMmk: number;
+  merchantName: string | null;
+  qrImage: string | null;
+  walletLabel: string | null;
+  walletPhone: string | null;
+  transactionId: string | null;
+  rejectReason: string | null;
+};
+
+export function fetchShareQuoteMmqr(token: string) {
+  return request<MmqrGuestView>(`/api/share/quote/${encodeURIComponent(token)}/mmqr`);
+}
+
+export function submitShareQuoteMmqrProof(token: string, transactionId: string, image: string) {
+  return request<MmqrGuestView>(`/api/share/quote/${encodeURIComponent(token)}/mmqr/proof`, {
+    method: "POST",
+    body: JSON.stringify({ transactionId, image }),
+    signal: AbortSignal.timeout(45_000),
+  });
+}
+
 export function fetchDepositConfig() {
   return request<DepositPublicConfig>("/api/deposit/config");
+}
+
+export type DepositIntentResponse = {
+  clientSecret: string;
+  customerSessionClientSecret: string | null;
+  amountUsd: number;
+};
+
+export function startShareQuoteDepositIntent(token: string) {
+  return request<DepositIntentResponse>(
+    `/api/share/quote/${encodeURIComponent(token)}/deposit-intent`,
+    { method: "POST", body: "{}", signal: AbortSignal.timeout(45_000) },
+  );
+}
+
+export function syncShareQuoteDeposit(token: string) {
+  return request<PublicGuestQuote>(
+    `/api/share/quote/${encodeURIComponent(token)}/deposit-sync`,
+    { method: "POST", body: "{}", signal: AbortSignal.timeout(30_000) },
+  );
+}
+
+export function createMyBookingDepositLink(id: string) {
+  return request<ShareLink>(`/api/me/bookings/${encodeURIComponent(id)}/deposit-link`, {
+    method: "POST",
+    body: "{}",
+  });
 }
 
 export function startShareQuoteDepositCheckout(token: string) {
   return request<DepositCheckoutResponse>(
     `/api/share/quote/${encodeURIComponent(token)}/deposit-checkout`,
-    { method: "POST", body: "{}" },
+    { method: "POST", body: "{}", signal: AbortSignal.timeout(45_000) },
+  );
+}
+
+export function fetchShareQuoteDepositStatus(token: string) {
+  return request<{ status: "open" | "complete" | "expired" }>(
+    `/api/share/quote/${encodeURIComponent(token)}/deposit-status`,
+    { signal: AbortSignal.timeout(30_000) },
   );
 }
 

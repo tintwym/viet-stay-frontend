@@ -6,6 +6,7 @@ import Link from "next/link";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { AlertCircle, Images, MapPin } from "lucide-react";
 import { AvailabilityCalendar } from "@/components/availability-calendar";
+import { DetailBreadcrumb } from "@/components/detail-breadcrumb";
 import { FadeIn } from "@/components/fade-in";
 import { useLocale } from "@/components/locale-provider";
 import { PhotoGalleryDialog } from "@/components/photo-gallery-dialog";
@@ -103,20 +104,12 @@ export function HomestayDetail({ stay }: { stay: Homestay }) {
   return (
     <>
       <section className={cn(avPageClass, "pt-24 sm:pt-28")}>
-        <div className="flex flex-wrap items-center gap-x-4 gap-y-1">
-          <Link
-            href="/"
-            className="text-sm font-medium text-[var(--jade-deep)] hover:underline"
-          >
-            ← {tx(copy.backToHome)}
-          </Link>
-          <Link
-            href="/homestays"
-            className="text-sm text-[var(--ink-soft)] hover:text-[var(--jade-deep)]"
-          >
-            {tx(copy.backToHomestays)}
-          </Link>
-        </div>
+        <DetailBreadcrumb
+          tone="light"
+          sectionHref="/homestays"
+          sectionLabel={tx(copy.navHomestays)}
+          current={txTitle(stay.title)}
+        />
         <div className="mt-4 flex flex-wrap items-end justify-between gap-3">
           <div>
             <p className="text-xs tracking-[0.14em] text-[var(--lantern)] uppercase">
@@ -202,7 +195,7 @@ export function HomestayDetail({ stay }: { stay: Homestay }) {
               className="absolute right-4 bottom-4 hidden items-center gap-2 rounded-full border border-[var(--ink)]/10 bg-white px-4 py-2 text-sm font-medium text-[var(--ink)] shadow-md transition hover:bg-[var(--mist)] md:inline-flex"
             >
               <Images className="size-4" aria-hidden />
-              {tx(copy.showAllPhotos)}
+              {tx(copy.showAllPhotos)} ({gallery.length})
             </button>
           ) : null}
         </div>

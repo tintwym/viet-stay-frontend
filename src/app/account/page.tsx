@@ -345,7 +345,15 @@ export default function AccountPage() {
                       const title =
                         (item.selection && labels[item.selection]) ||
                         item.selection ||
-                        item.interest;
+                        tx(
+                          item.interest === "tour"
+                            ? copy.formTypeTour
+                            : item.interest === "homestay"
+                              ? copy.formTypeHomestay
+                              : item.interest === "package"
+                                ? copy.formTypePackage
+                                : copy.formTypeBoth,
+                        );
                       return (
                         <AccountTripCard
                           key={item.id}

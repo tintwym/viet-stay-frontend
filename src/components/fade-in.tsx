@@ -21,12 +21,15 @@ export function FadeIn({
 
     const observer = new IntersectionObserver(
       ([entry]) => {
-        if (entry?.isIntersecting) {
+        if (!entry?.isIntersecting) return;
+        // Tall sections can never reach a 12% ratio, so also accept a visible slice of the viewport.
+        const viewport = entry.rootBounds?.height ?? window.innerHeight;
+        if (entry.intersectionRatio >= 0.12 || entry.intersectionRect.height >= viewport * 0.12) {
           setVisible(true);
           observer.disconnect();
         }
       },
-      { threshold: 0.12 },
+      { threshold: [0, 0.02, 0.05, 0.08, 0.12] },
     );
 
     observer.observe(node);
@@ -37,8 +40,9 @@ export function FadeIn({
     <div
       ref={ref}
       className={cn(
-        "translate-y-3 opacity-0 transition-[opacity,transform] duration-[450ms] ease-out motion-reduce:translate-y-0 motion-reduce:opacity-100 motion-reduce:transition-none",
-        visible && "translate-y-0 opacity-100",
+        // translate-none keeps fixed children (e.g. mobile submit bars) anchored to the viewport.
+        "translate-y-3 opacity-0 transition-[opacity,translate] duration-[450ms] ease-out motion-reduce:translate-none motion-reduce:opacity-100 motion-reduce:transition-none",
+        visible && "translate-none opacity-100",
         className,
       )}
       style={{ transitionDelay: visible ? `${delayMs}ms` : undefined }}

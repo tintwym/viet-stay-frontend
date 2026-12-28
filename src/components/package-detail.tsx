@@ -2,6 +2,7 @@
 
 import Image from "next/image";
 import Link from "next/link";
+import { DetailBreadcrumb } from "@/components/detail-breadcrumb";
 import { FadeIn } from "@/components/fade-in";
 import { useDarkHeroHeader } from "@/components/header-surface";
 import { useFormatPrice } from "@/components/currency-provider";
@@ -10,6 +11,7 @@ import { MobileStickyCta } from "@/components/mobile-sticky-cta";
 import { avPageClass } from "@/components/page-container";
 import { SaveButton } from "@/components/save-button";
 import { WhatsAppCta } from "@/components/whatsapp-cta";
+import { titleCaseEn } from "@/lib/title-case";
 import type { TravelPackage } from "@/lib/types";
 import { cn } from "@/lib/utils";
 
@@ -20,7 +22,7 @@ export function PackageDetail({
   pkg: TravelPackage;
   itemLabels?: Record<string, { en: string; my: string }>;
 }) {
-  const { copy, tx, txTitle } = useLocale();
+  const { locale, copy, tx, txTitle } = useLocale();
   const formatPrice = useFormatPrice();
   useDarkHeroHeader();
 
@@ -28,7 +30,8 @@ export function PackageDetail({
   const inquiryOpen = pkg.inquiryOpen !== false;
   const daysLabel = tx(pkg.daysHint === 1 ? copy.dayOne : copy.days);
   const nightsLabel = tx(pkg.nightsHint === 1 ? copy.nightOne : copy.nights);
-  const priceMeta = `${pkg.daysHint} ${daysLabel} · ${tx(copy.from)} ${formatPrice(pkg.priceFromUsd)}`;
+  const fromInline = locale === "en" ? tx(copy.from).toLowerCase() : tx(copy.from);
+  const priceMeta = `${pkg.daysHint} ${daysLabel} · ${fromInline} ${formatPrice(pkg.priceFromUsd)}`;
 
   return (
     <>
@@ -44,20 +47,12 @@ export function PackageDetail({
         <div className="av-hero-scrim absolute inset-0" />
         <div className="av-hero-scrim-edge absolute inset-0" />
         <div className={cn(avPageClass, "animate-mist-reveal relative flex min-h-[50vh] flex-col justify-end pb-12 pt-28 sm:min-h-[56vh] sm:pb-14")}>
-          <div className="mb-4 flex flex-wrap items-center gap-x-4 gap-y-1">
-            <Link
-              href="/"
-              className="av-hero-support inline-flex items-center gap-1.5 text-sm font-medium text-white/90 underline-offset-4 hover:text-white hover:underline"
-            >
-              ← {tx(copy.backToHome)}
-            </Link>
-            <Link
-              href="/packages"
-              className="av-photo-card-muted w-fit text-sm hover:text-white"
-            >
-              {tx(copy.backToPackages)}
-            </Link>
-          </div>
+          <DetailBreadcrumb
+            className="mb-4"
+            sectionHref="/packages"
+            sectionLabel={tx(copy.navPackages)}
+            current={txTitle(pkg.title)}
+          />
           <p className="av-hero-eyebrow text-xs font-semibold tracking-[0.14em] uppercase">
             {tx(pkg.region)}
           </p>
@@ -68,7 +63,7 @@ export function PackageDetail({
             itemKey={`package:${pkg.slug}`}
             label={txTitle(pkg.title)}
             variant="inline"
-            className="mt-4 border-white/30 bg-white/15 text-white backdrop-blur hover:bg-white/25"
+            className="mt-4 self-start border-white/30 bg-white/15 text-white backdrop-blur hover:bg-white/25"
           />
         </div>
       </section>
@@ -94,7 +89,7 @@ export function PackageDetail({
             <FadeIn>
               <p className="leading-relaxed text-[var(--ink-soft)]">{tx(pkg.summary)}</p>
               <p className="mt-4 text-sm font-medium text-[var(--jade-deep)]">
-                {pkg.daysHint} {daysLabel} · {pkg.nightsHint} {nightsLabel} · {tx(copy.from)}{" "}
+                {pkg.daysHint} {daysLabel} · {pkg.nightsHint} {nightsLabel} · {fromInline}{" "}
                 {formatPrice(pkg.priceFromUsd)}
               </p>
             </FadeIn>
@@ -110,13 +105,15 @@ export function PackageDetail({
                   return (
                     <li key={`${item.kind}-${item.slug}`} className="flex flex-wrap items-center gap-2">
                       <span className="rounded-full bg-[var(--mist)] px-2.5 py-0.5 text-xs font-medium uppercase tracking-wide text-[var(--jade-deep)]">
-                        {item.kind}
+                        {tx(item.kind === "homestay" ? copy.packageKindStay : copy.packageKindTour)}
                       </span>
                       <Link
                         href={`/${item.kind === "homestay" ? "homestays" : "tours"}/${item.slug}`}
                         className="text-sm font-medium text-[var(--ink)] underline-offset-4 hover:text-[var(--jade-deep)] hover:underline"
                       >
-                        {label ? tx(label) : item.slug.replace(/-/g, " ")}
+                        {label
+                          ? txTitle(label)
+                          : titleCaseEn(item.slug.replace(/-/g, " "))}
                       </Link>
                     </li>
                   );
