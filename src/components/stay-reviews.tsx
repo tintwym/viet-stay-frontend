@@ -5,6 +5,26 @@ import { useLocale } from "@/components/locale-provider";
 import type { Review } from "@/lib/types";
 import type { Locale } from "@/lib/i18n";
 
+const COUNTRY_VI: Record<string, string> = {
+  Australia: "Úc",
+  Canada: "Canada",
+  France: "Pháp",
+  Germany: "Đức",
+  Italy: "Ý",
+  Japan: "Nhật Bản",
+  Korea: "Hàn Quốc",
+  Myanmar: "Myanmar",
+  Poland: "Ba Lan",
+  Singapore: "Singapore",
+  UK: "Anh",
+  Vietnam: "Việt Nam",
+};
+
+function countryLabel(country: string, locale: Locale) {
+  if (locale === "vi") return COUNTRY_VI[country] ?? country;
+  return country;
+}
+
 function formatMonth(value: string, locale: Locale) {
   const [year, month] = value.split("-").map(Number);
   if (!year || !month) return value;
@@ -67,7 +87,7 @@ export function StayReviews({ reviews }: { reviews: Review[] | null }) {
                       {review.name}
                     </p>
                     <p className="truncate text-xs text-[var(--ink-soft)]">
-                      {review.country} · {formatMonth(review.date, locale)}
+                      {countryLabel(review.country, locale)} · {formatMonth(review.date, locale)}
                     </p>
                   </div>
                 </div>

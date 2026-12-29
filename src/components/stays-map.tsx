@@ -28,13 +28,19 @@ function MapFallback({
   query?: string;
   reason: "no-tiles" | "tile-error";
 }) {
-  const { copy, tx, txTitle } = useLocale();
+  const { copy, tx, txTitle, locale } = useLocale();
   const formatPrice = useFormatPrice();
   return (
     <div className="relative isolate h-[62svh] min-h-[22rem] overflow-hidden rounded-[1.75rem] border border-[var(--ink-soft)]/10 bg-[var(--mist)] md:h-[34rem]">
       <Image
         src="/images/stays/da-nang-hero.jpg"
-        alt="Sunlit Da Nang coastline"
+        alt={
+          locale === "vi"
+            ? "Bờ biển Đà Nẵng trong nắng"
+            : locale === "my"
+              ? "နေရောင်အောက် ဒါနန်း ကမ်းရိုးတန်း"
+              : "Sunlit Da Nang coastline"
+        }
         fill
         className="object-cover opacity-90"
         sizes="(max-width: 768px) 100vw, 70vw"

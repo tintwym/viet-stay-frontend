@@ -7,6 +7,7 @@ import { ErrorBlock, LoadingBlock } from "@/components/loading-block";
 import { PageContainer } from "@/components/page-container";
 import { PageHero } from "@/components/page-hero";
 import { useLocale } from "@/components/locale-provider";
+import { localeAlt } from "@/lib/locale-alt";
 import { MmqrPayment } from "@/components/mmqr-payment";
 import { StripeDeposit } from "@/components/stripe-deposit";
 import {
@@ -157,7 +158,7 @@ export default function SharedQuotePage() {
         title={tx(isConfirmed ? copy.shareQuoteItineraryTitle : copy.shareQuoteTitle)}
         support={heroSupport}
         image="/images/ha-long.jpg"
-        imageAlt="Ha Long Bay"
+        imageAlt={localeAlt(locale, "Ha Long Bay", "ဟာလောင်းပင်လယ်ကွေ့", "Vịnh Hạ Long")}
         compact
       />
       <PageContainer as="section" pull>

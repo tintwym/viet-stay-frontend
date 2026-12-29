@@ -30,7 +30,7 @@ export function HomePageClient({
 }: {
   initialCatalog?: FeaturedCatalog | null;
 }) {
-  const { copy, tx } = useLocale();
+  const { copy, tx, locale } = useLocale();
   const toursState = useApiData(fetchTours, [], initialCatalog?.tours ?? null);
   const upcomingState = useApiData(fetchUpcomingTourDepartures, []);
   const staysState = useApiData(fetchHomestays, [], initialCatalog?.homestays ?? null);
@@ -46,7 +46,13 @@ export function HomePageClient({
       <section className="relative min-h-[100svh] overflow-hidden">
         <Image
           src="/images/ha-long.jpg"
-          alt="Ha Long Bay limestone islands in soft mist"
+          alt={
+            locale === "vi"
+              ? "Đảo đá vôi vịnh Hạ Long trong sương nhẹ"
+              : locale === "my"
+                ? "ဟာလောင်ပင်လယ်ကွေ့ မြူထဲက ကျောက်တောင်ကျွန်းများ"
+                : "Ha Long Bay limestone islands in soft mist"
+          }
           fill
           priority
           sizes="100vw"

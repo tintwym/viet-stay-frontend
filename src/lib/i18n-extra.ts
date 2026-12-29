@@ -67,7 +67,7 @@ export const uiExtra = {
   planPace: { en: "Travel Pace", my: "ခရီးသွားပုံ", vi: "Nhịp độ" },
   planPaceRelaxed: { en: "Relaxed", my: "အေးအေးဆေးဆေး", vi: "Thong thả" },
   planPaceBalanced: { en: "Balanced", my: "အလယ်အလတ်", vi: "Cân bằng" },
-  planPacePacked: { en: "Packed", my: "စုံစုံလင်လင်", vi: "Dày đặc" },
+  planPacePacked: { en: "Packed", my: "စုံစုံလင်လင်", vi: "Lịch dày" },
   planBudgetHint: {
     en: "Total for the whole group",
     my: "အားလုံးပေါင်း အတွက်",
@@ -98,4 +98,26 @@ export const uiExtra = {
   },
   planInquiryIntro: { en: "From my AI itinerary", my: "AI အစီအစဉ်မှ", vi: "Từ lịch trình AI" },
   planDayShort: { en: "Day", my: "နေ့", vi: "Ngày" },
+
+  faqOpen: { en: "Ask", my: "မေး", vi: "Hỏi" },
+  faqTitle: { en: "Ask An Việt", my: "An Việt ကို မေးမယ်", vi: "Hỏi An Việt" },
+  faqHint: {
+    en: "Answers about inquiries, deposits, and travel basics. A person still confirms your trip.",
+    my: "မေးမြန်းမှု၊ အပ်ငွေနဲ့ ခရီးအခြေခံကို ဖြေပါတယ်။ ခရီးကို လူက အတည်ပြုပါတယ်။",
+    vi: "Câu trả lời về yêu cầu, đặt cọc và thông tin cơ bản. Người thật vẫn xác nhận chuyến đi.",
+  },
+  faqPlaceholder: { en: "Ask a question", my: "မေးခွန်း ရိုက်ပါ", vi: "Nhập câu hỏi" },
+  faqSend: { en: "Send", my: "ပို့မယ်", vi: "Gửi" },
+  faqClose: { en: "Close", my: "ပိတ်မယ်", vi: "Đóng" },
+  faqThinking: { en: "Looking that up…", my: "ရှာနေတယ်…", vi: "Đang tìm…" },
+  faqFailed: {
+    en: "Couldn’t answer just now. Try again, or send an inquiry.",
+    my: "အခု မဖြေနိုင်သေးပါ။ ပြန်စမ်းပါ၊ သို့မဟုတ် မေးမြန်းစာ ပို့ပါ။",
+    vi: "Chưa trả lời được. Hãy thử lại hoặc gửi yêu cầu.",
+  },
+  faqChipVisa: { en: "Visa", my: "ဗီဇာ", vi: "Visa" },
+  faqChipDeposit: { en: "Deposit", my: "အပ်ငွေ", vi: "Đặt cọc" },
+  faqChipMmqr: { en: "MMQR", my: "MMQR", vi: "MMQR" },
+  faqChipCancel: { en: "Cancel", my: "ပယ်ဖျက်", vi: "Hủy" },
+  faqOpenPage: { en: "Open page", my: "စာမျက်နှာ ဖွင့်မယ်", vi: "Mở trang" },
 } as const;

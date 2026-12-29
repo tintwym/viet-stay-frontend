@@ -73,6 +73,20 @@ export function getApiUrl() {
   return API_URL;
 }
 
+export type FaqReply = { answer: string; href: string | null };
+
+export function askFaq(payload: {
+  question: string;
+  locale: string;
+  history?: { role: "user" | "assistant"; text: string }[];
+}) {
+  return request<FaqReply>("/api/ai/faq", {
+    method: "POST",
+    body: JSON.stringify(payload),
+    signal: AbortSignal.timeout(30_000),
+  });
+}
+
 export function fetchTours() {
   return request<Tour[]>("/api/tours");
 }

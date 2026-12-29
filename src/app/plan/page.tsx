@@ -5,9 +5,10 @@ import { PageHero } from "@/components/page-hero";
 import { PlanWorkspace } from "@/components/plan-workspace";
 import { FadeIn } from "@/components/fade-in";
 import { useLocale } from "@/components/locale-provider";
+import { localeAlt } from "@/lib/locale-alt";
 
 export default function PlanPage() {
-  const { copy, tx } = useLocale();
+  const { copy, tx, locale } = useLocale();
 
   return (
     <>
@@ -15,7 +16,7 @@ export default function PlanPage() {
         title={tx(copy.planTitle)}
         support={tx(copy.planSupport)}
         image="/images/mekong.jpg"
-        imageAlt="Quiet Mekong Delta waterways at soft light"
+        imageAlt={localeAlt(locale, "Quiet Mekong Delta waterways at soft light", "အလင်းပျော့မှာ မဲခေါင် ရေလမ်းများ", "Kênh rạch Đồng bằng sông Cửu Long trong ánh sáng dịu")}
         compact
         strongScrim
         homeHref="/"

@@ -5,6 +5,7 @@ import { PageContainer } from "@/components/page-container";
 import { PageHero } from "@/components/page-hero";
 import { useLocale } from "@/components/locale-provider";
 import { termsSections } from "@/lib/legal-sections";
+import { localeAlt } from "@/lib/locale-alt";
 
 export default function TermsPage() {
   const { locale, copy, tx } = useLocale();
@@ -15,7 +16,7 @@ export default function TermsPage() {
         title={tx(copy.termsTitle)}
         support={tx(copy.termsSupport)}
         image="/images/ha-long.jpg"
-        imageAlt="Ha Long Bay mist and limestone islets"
+        imageAlt={localeAlt(locale, "Ha Long Bay mist and limestone islets", "ဟာလောင်ပင်လယ်ကွေ့ မြူနှင့် ကျောက်တောင်ကျွန်းများ", "Sương vịnh Hạ Long và đảo đá vôi")}
         compact
       />
       <PageContainer as="section" pull>

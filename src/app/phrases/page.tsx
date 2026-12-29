@@ -5,6 +5,7 @@ import { Volume2 } from "lucide-react";
 import { PageContainer } from "@/components/page-container";
 import { PageHero } from "@/components/page-hero";
 import { useLocale } from "@/components/locale-provider";
+import { localeAlt } from "@/lib/locale-alt";
 import { TRAVEL_PHRASES, type TravelPhrase } from "@/lib/travel-phrases";
 import { cn } from "@/lib/utils";
 
@@ -67,7 +68,7 @@ export default function PhrasesPage() {
         title={tx(copy.phrasesTitle)}
         support={tx(copy.phrasesSupport)}
         image="/images/hoi-an.jpg"
-        imageAlt="Red lanterns glowing at night in Hoi An"
+        imageAlt={localeAlt(locale, "Red lanterns glowing at night in Hoi An", "ဟွိုင်အန်ညတွင် တောက်ပသော အနီရောင် မီးပုံးများ", "Đèn lồng đỏ sáng đêm ở Hội An")}
         compact
       />
       <PageContainer as="section" pull>

@@ -9,6 +9,7 @@ import { PageContainer } from "@/components/page-container";
 import { PageHero } from "@/components/page-hero";
 import { ErrorBlock } from "@/components/loading-block";
 import { useLocale } from "@/components/locale-provider";
+import { localeAlt } from "@/lib/locale-alt";
 import { t as localized } from "@/lib/i18n";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -140,7 +141,7 @@ export default function AccountPage() {
           title={tx(copy.accountTitle)}
           support={tx(copy.accountSupport)}
           image="/images/hoi-an.jpg"
-          imageAlt="Hoi An lantern street"
+          imageAlt={localeAlt(locale, "Hoi An lantern street", "ဟွိုင်အန် မီးပုံးလမ်း", "Phố đèn lồng Hội An")}
           compact
         />
         <PageContainer as="section" pull>
@@ -202,7 +203,7 @@ export default function AccountPage() {
         title={user.name}
         support={user.email}
         image="/images/hoi-an.jpg"
-        imageAlt="Hoi An lantern street"
+        imageAlt={localeAlt(locale, "Hoi An lantern street", "ဟွိုင်အန် မီးပုံးလမ်း", "Phố đèn lồng Hội An")}
         compact
       />
       <PageContainer as="section" pull className="space-y-6">

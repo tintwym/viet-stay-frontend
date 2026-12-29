@@ -42,7 +42,7 @@ export function MobileTabBar() {
       />
       <nav
         className="fixed inset-x-0 bottom-0 z-40 border-t border-[var(--jade)]/12 bg-[color-mix(in_oklab,var(--mist)_94%,white)]/97 backdrop-blur-md md:hidden pb-[env(safe-area-inset-bottom)]"
-        aria-label="Primary"
+        aria-label={tx(copy.navPrimaryAria)}
       >
         <ul className="mx-auto flex max-w-lg items-stretch justify-between px-1">
           {TABS.map((tab) => {

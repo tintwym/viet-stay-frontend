@@ -6,6 +6,7 @@ import { Check, Loader2, X } from "lucide-react";
 import { useAuthModal } from "@/components/auth-modal";
 import { FadeIn } from "@/components/fade-in";
 import { useLocale } from "@/components/locale-provider";
+import { localeAlt } from "@/lib/locale-alt";
 import { PageContainer } from "@/components/page-container";
 import { PageHero } from "@/components/page-hero";
 import { Button } from "@/components/ui/button";
@@ -208,7 +209,7 @@ function ResetPasswordForm() {
 }
 
 export default function ResetPasswordPage() {
-  const { copy, tx } = useLocale();
+  const { copy, tx, locale } = useLocale();
 
   return (
     <>
@@ -216,7 +217,7 @@ export default function ResetPasswordPage() {
         title={tx(copy.authResetTitle)}
         support={tx(copy.authResetSupport)}
         image="/images/stays/da-nang-hero.jpg"
-        imageAlt="Da Nang coastline"
+        imageAlt={localeAlt(locale, "Da Nang coastline", "ဒါနန်း ကမ်းရိုးတန်း", "Bờ biển Đà Nẵng")}
         compact
         homeHref="/"
         homeLabel={tx(copy.backToHome)}

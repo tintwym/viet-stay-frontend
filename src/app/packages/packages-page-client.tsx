@@ -7,6 +7,7 @@ import { PackageCard } from "@/components/package-card";
 import { PageContainer } from "@/components/page-container";
 import { PageHero } from "@/components/page-hero";
 import { useLocale } from "@/components/locale-provider";
+import { localeAlt } from "@/lib/locale-alt";
 import { useApiData } from "@/hooks/use-api-data";
 import { fetchPackages } from "@/lib/api";
 import type { TravelPackage } from "@/lib/types";
@@ -16,7 +17,7 @@ export function PackagesPageClient({
 }: {
   initialPackages?: TravelPackage[] | null;
 }) {
-  const { copy, tx } = useLocale();
+  const { copy, tx, locale } = useLocale();
   const state = useApiData(fetchPackages, [], initialPackages);
 
   return (
@@ -25,7 +26,7 @@ export function PackagesPageClient({
         title={tx(copy.packagesTitle)}
         support={tx(copy.packagesSupport)}
         image="/images/sapa.jpg"
-        imageAlt="Sapa terraces for coastal package journeys"
+        imageAlt={localeAlt(locale, "Sapa terraces for coastal package journeys", "ကမ်းခြေ ပေါင်းစပ်ခရီးအတွက် ဆာပါ လယ်ကွက်လှေကား", "Ruộng bậc thang Sa Pa cho các gói ven biển")}
         compact
         homeHref="/"
         homeLabel={tx(copy.backToHome)}

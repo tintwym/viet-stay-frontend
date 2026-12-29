@@ -4,9 +4,10 @@ import Link from "next/link";
 import { PageContainer } from "@/components/page-container";
 import { PageHero } from "@/components/page-hero";
 import { useLocale } from "@/components/locale-provider";
+import { localeAlt } from "@/lib/locale-alt";
 
 export default function TravelTipsPage() {
-  const { copy, tx } = useLocale();
+  const { copy, tx, locale } = useLocale();
 
   return (
     <>
@@ -14,7 +15,7 @@ export default function TravelTipsPage() {
         title={tx(copy.travelTipsTitle)}
         support={tx(copy.travelTipsSupport)}
         image="/images/stays/da-nang-hero.jpg"
-        imageAlt="My Khe beach at golden hour in Da Nang"
+        imageAlt={localeAlt(locale, "My Khe beach at golden hour in Da Nang", "ဒါနန်း မီခေကမ်း နေဝင်ချိန်", "Biển Mỹ Khê lúc nắng vàng ở Đà Nẵng")}
         compact
         wideSupport
       />

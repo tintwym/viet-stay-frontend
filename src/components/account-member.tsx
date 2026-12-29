@@ -162,7 +162,7 @@ export function AccountMember() {
               value={dietary}
               onChange={(e) => setDietary(e.target.value)}
               className="mt-1.5"
-              placeholder="vegetarian, no shellfish"
+              placeholder={tx(copy.accountPrefsDietaryPlaceholder)}
             />
           </div>
           <div className="sm:col-span-2">
@@ -172,7 +172,7 @@ export function AccountMember() {
               value={accessibility}
               onChange={(e) => setAccessibility(e.target.value)}
               className="mt-1.5"
-              placeholder="step-free, elevator"
+              placeholder={tx(copy.accountPrefsAccessPlaceholder)}
             />
           </div>
           <div>

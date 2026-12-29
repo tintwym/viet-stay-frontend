@@ -7,11 +7,12 @@ import { PageContainer } from "@/components/page-container";
 import { PageHero } from "@/components/page-hero";
 import { TripPlanView } from "@/components/trip-plan-view";
 import { useLocale } from "@/components/locale-provider";
+import { localeAlt } from "@/lib/locale-alt";
 import { fetchPublicTripPlan } from "@/lib/api";
 import type { TripPlan } from "@/lib/types";
 
 export default function SharedPlanPage() {
-  const { copy, tx } = useLocale();
+  const { copy, tx, locale } = useLocale();
   const params = useParams<{ token: string }>();
   const token = params.token;
   const [plan, setPlan] = useState<TripPlan | null>(null);
@@ -33,7 +34,7 @@ export default function SharedPlanPage() {
         title={tx(copy.sharePlanTitle)}
         support={tx(plan.summary)}
         image="/images/ha-long.jpg"
-        imageAlt="Ha Long Bay"
+        imageAlt={localeAlt(locale, "Ha Long Bay", "ဟာလောင်းပင်လယ်ကွေ့", "Vịnh Hạ Long")}
         compact
       />
       <PageContainer as="section" pull>

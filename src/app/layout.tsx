@@ -7,7 +7,9 @@ import {
 } from "next/font/google";
 import { BrandSplash } from "@/components/brand-splash";
 import { LocaleRoot } from "@/components/locale-root";
+import { metadataLocale, metaText } from "@/lib/page-meta";
 import { SITE_NAME, SITE_URL } from "@/lib/site";
+import { FaqChat } from "@/components/faq-chat";
 import { MobileTabBar } from "@/components/mobile-tab-bar";
 import { SiteFooter } from "@/components/site-footer";
 import { SiteHeader } from "@/components/site-header";
@@ -37,41 +39,61 @@ const myanmar = Noto_Sans_Myanmar({
   display: "swap",
 });
 
-const siteDescription =
-  "Clear Vietnam itineraries and handpicked Da Nang stays. EN / VI / မြန်မာ.";
-
-export const metadata: Metadata = {
-  metadataBase: new URL(SITE_URL),
-  title: {
-    default: "An Việt — Vietnam tours & homestays",
-    template: "%s · An Việt",
-  },
-  description: siteDescription,
-  icons: {
-    icon: [
-      { url: "/favicon.ico" },
-      { url: "/brand/app-icon.png", type: "image/png", sizes: "512x512" },
-    ],
-    apple: [{ url: "/apple-icon.png", sizes: "180x180" }],
-  },
-  openGraph: {
-    type: "website",
-    siteName: SITE_NAME,
-    title: "An Việt — Vietnam tours & homestays",
-    description: siteDescription,
-    url: SITE_URL,
-    locale: "en_US",
-    alternateLocale: ["vi_VN", "my_MM"],
-    images: [
-      { url: "/brand/splash.png", alt: "An Việt" },
-      { url: "/images/ha-long.jpg", alt: "Limestone islets rising from Ha Long Bay mist" },
-    ],
-  },
-  alternates: {
-    canonical: SITE_URL,
-  },
-  twitter: { card: "summary_large_image" },
-};
+export async function generateMetadata(): Promise<Metadata> {
+  const locale = await metadataLocale();
+  const title = metaText(
+    locale,
+    "An Việt — Vietnam tours & homestays",
+    "An Việt — ဗီယက်နမ် ခရီးစဉ်နှင့် တည်းခိုရာ",
+    "An Việt — tour Việt Nam và chỗ ở",
+  );
+  const description = metaText(
+    locale,
+    "Clear Vietnam itineraries and handpicked Da Nang stays. EN / VI / မြန်မာ.",
+    "ဗီယက်နမ် ခရီးစဉ် ရှင်းရှင်းနှင့် ဒါနန်း တည်းခိုရာ ရွေးချယ်ထားသည်။",
+    "Lịch trình Việt Nam rõ ràng và chỗ ở Đà Nẵng được chọn lọc.",
+  );
+  const imageAlt = metaText(
+    locale,
+    "Limestone islets rising from Ha Long Bay mist",
+    "ဟာလောင်ပင်လယ်ကွေ့ မြူထဲက ကျောက်တောင်ကျွန်းများ",
+    "Đảo đá vôi nhô lên từ sương vịnh Hạ Long",
+  );
+  return {
+    metadataBase: new URL(SITE_URL),
+    title: {
+      default: title,
+      template: "%s · An Việt",
+    },
+    description,
+    icons: {
+      icon: [
+        { url: "/favicon.ico" },
+        { url: "/brand/app-icon.png", type: "image/png", sizes: "512x512" },
+      ],
+      apple: [{ url: "/apple-icon.png", sizes: "180x180" }],
+    },
+    openGraph: {
+      type: "website",
+      siteName: SITE_NAME,
+      title,
+      description,
+      url: SITE_URL,
+      locale: locale === "vi" ? "vi_VN" : locale === "my" ? "my_MM" : "en_US",
+      alternateLocale: ["en_US", "vi_VN", "my_MM"].filter(
+        (item) => item !== (locale === "vi" ? "vi_VN" : locale === "my" ? "my_MM" : "en_US"),
+      ),
+      images: [
+        { url: "/brand/splash.png", alt: "An Việt" },
+        { url: "/images/ha-long.jpg", alt: imageAlt },
+      ],
+    },
+    alternates: {
+      canonical: SITE_URL,
+    },
+    twitter: { card: "summary_large_image" },
+  };
+}
 
 export default function RootLayout({
   children,
@@ -86,9 +108,9 @@ export default function RootLayout({
       <body
         className="flex min-h-full flex-col font-[family-name:var(--font-body),family-name:var(--font-myanmar),sans-serif]"
       >
-        <BrandSplash />
         <Suspense fallback={null}>
           <LocaleRoot>
+            <BrandSplash />
             <Suspense fallback={null}>
               <SiteHeader />
             </Suspense>
@@ -98,6 +120,9 @@ export default function RootLayout({
             </Suspense>
             <Suspense fallback={null}>
               <MobileTabBar />
+            </Suspense>
+            <Suspense fallback={null}>
+              <FaqChat />
             </Suspense>
           </LocaleRoot>
         </Suspense>

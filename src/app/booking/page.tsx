@@ -7,9 +7,10 @@ import { FadeIn } from "@/components/fade-in";
 import { PageContainer } from "@/components/page-container";
 import { PageHero } from "@/components/page-hero";
 import { useLocale } from "@/components/locale-provider";
+import { localeAlt } from "@/lib/locale-alt";
 
 function BookingContent() {
-  const { copy, tx } = useLocale();
+  const { copy, tx, locale } = useLocale();
 
   return (
     <>
@@ -17,7 +18,7 @@ function BookingContent() {
         title={tx(copy.bookingTitle)}
         support={tx(copy.bookingSupport)}
         image="/images/stays/da-nang-hero.jpg"
-        imageAlt="Da Nang coastline at soft morning light"
+        imageAlt={localeAlt(locale, "Da Nang coastline at soft morning light", "မနက်ခင်းအလင်းမှာ ဒါနန်း ကမ်းရိုးတန်း", "Bờ biển Đà Nẵng trong nắng sớm")}
         compact
         homeHref="/"
         homeLabel={tx(copy.backToHome)}

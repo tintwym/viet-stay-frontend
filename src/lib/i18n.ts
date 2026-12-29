@@ -898,7 +898,16 @@ const uiBase = {
     my: "အစားအသောက်၊ အဆင်ပြေမှု၊ မေးမြန်းစာ မူလတန်ဖိုးများ။",
   },
   accountPrefsDietary: { en: "Dietary (comma-separated)", my: "အစားအသောက် (ကော်မာခြား)" },
+  accountPrefsDietaryPlaceholder: {
+    en: "vegetarian, no shellfish",
+    my: "သက်သတ်လွတ်၊ ခရု မစား",
+  },
   accountPrefsAccess: { en: "Accessibility (comma-separated)", my: "အဆင်ပြေမှု (ကော်မာခြား)" },
+  accountPrefsAccessPlaceholder: {
+    en: "step-free, elevator",
+    my: "လှေကားမလို၊ ဓာတ်လှေကား",
+  },
+  navPrimaryAria: { en: "Primary", my: "ပင်မ လမ်းညွှန်" },
   accountPrefsNeighborhood: { en: "Preferred Neighborhood", my: "နှစ်သက်သော ရပ်ကွက်" },
   accountPrefsSave: { en: "Save Preferences", my: "ဦးစားပေး သိမ်းမယ်" },
   accountPrefsSaved: { en: "Preferences Saved", my: "ဦးစားပေး သိမ်းပြီး" },

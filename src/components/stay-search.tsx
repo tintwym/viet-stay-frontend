@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useState, useTransition } from "react";
+import { useEffect, useMemo, useState, useTransition } from "react";
 import dynamic from "next/dynamic";
 import { Dialog } from "@base-ui/react/dialog";
 import {
@@ -67,12 +67,12 @@ export const FILTER_TAGS = [
 ];
 
 const NEIGHBORHOODS = [
-  { value: "My Khe", label: { en: "My Khe", my: "မီခေ" } },
-  { value: "My An", label: { en: "My An", my: "မီအန်" } },
-  { value: "Hai Chau", label: { en: "Hai Chau", my: "ဟိုင်ချောင်" } },
-  { value: "Son Tra", label: { en: "Son Tra", my: "ဆွန်ထရာ" } },
-  { value: "Hoa Vang", label: { en: "Hoa Vang", my: "ဟွာဗန်း" } },
-  { value: "Ngu Hanh Son", label: { en: "Ngu Hanh Son", my: "ငူဟန်ဆွန်" } },
+  { value: "My Khe", label: { en: "My Khe", my: "မီခေ", vi: "Mỹ Khê" } },
+  { value: "My An", label: { en: "My An", my: "မီအန်", vi: "Mỹ An" } },
+  { value: "Hai Chau", label: { en: "Hai Chau", my: "ဟိုင်ချောင်", vi: "Hải Châu" } },
+  { value: "Son Tra", label: { en: "Son Tra", my: "ဆွန်ထရာ", vi: "Sơn Trà" } },
+  { value: "Hoa Vang", label: { en: "Hoa Vang", my: "ဟွာဗန်း", vi: "Hòa Vang" } },
+  { value: "Ngu Hanh Son", label: { en: "Ngu Hanh Son", my: "ငူဟန်ဆွန်", vi: "Ngũ Hành Sơn" } },
 ];
 
 export function StaySearch({ initialStays }: { initialStays: Homestay[] }) {
@@ -93,6 +93,10 @@ export function StaySearch({ initialStays }: { initialStays: Homestay[] }) {
   const [understood, setUnderstood] = useState<LocalizedString | null>(null);
   const [aiPending, setAiPending] = useState(false);
   const [visibleCount, setVisibleCount] = useState(9);
+
+  useEffect(() => {
+    if (!hasSearched) setStays(initialStays);
+  }, [initialStays, hasSearched]);
 
   const nights = nightsBetween(checkIn, checkOut);
   const hasDates = nights > 0;

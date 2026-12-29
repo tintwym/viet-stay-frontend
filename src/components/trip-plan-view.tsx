@@ -41,7 +41,7 @@ function withFoodTips(days: TripPlanDay[]): TripPlanDay[] {
           detail: {
             en: `${detailEn} 🍜 ${tip.en}`.trim(),
             my: `${block.detail?.my ?? ""} 🍜 ${tip.my}`.trim(),
-            vi: block.detail?.vi ? `${block.detail.vi} 🍜 ${tip.en}`.trim() : `🍜 ${tip.en}`,
+            vi: block.detail?.vi ? `${block.detail.vi} 🍜 ${tip.vi}`.trim() : `🍜 ${tip.vi}`,
           },
         };
       }),

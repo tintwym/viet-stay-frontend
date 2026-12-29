@@ -5,6 +5,7 @@ import { PageContainer } from "@/components/page-container";
 import { PageHero } from "@/components/page-hero";
 import { useLocale } from "@/components/locale-provider";
 import { privacySections } from "@/lib/legal-sections";
+import { localeAlt } from "@/lib/locale-alt";
 
 export default function PrivacyPage() {
   const { locale, copy, tx } = useLocale();
@@ -15,7 +16,7 @@ export default function PrivacyPage() {
         title={tx(copy.privacyTitle)}
         support={tx(copy.privacySupport)}
         image="/images/hoi-an.jpg"
-        imageAlt="Lantern-lit streets in Hoi An"
+        imageAlt={localeAlt(locale, "Lantern-lit streets in Hoi An", "ဟွိုင်အန်ရှိ မီးပုံးလမ်းများ", "Phố đèn lồng ở Hội An")}
         compact
       />
       <PageContainer as="section" pull>

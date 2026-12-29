@@ -9,6 +9,7 @@ import { useAuthModal } from "@/components/auth-modal";
 import { BrandMark } from "@/components/brand-mark";
 import { useHeaderSurface } from "@/components/header-surface";
 import { CurrencyToggle } from "@/components/currency-toggle";
+import { FaqAskButton } from "@/components/faq-chat";
 import { LanguageToggle } from "@/components/language-toggle";
 import { useLocale } from "@/components/locale-provider";
 import { avPageClass } from "@/components/page-container";
@@ -140,7 +141,7 @@ export function SiteHeader() {
         {/* Center: primary links (desktop) */}
         <nav
           className="absolute top-1/2 left-1/2 hidden -translate-x-1/2 -translate-y-1/2 items-center gap-0.5 md:flex"
-          aria-label="Primary"
+          aria-label={tx(copy.navPrimaryAria)}
         >
           {primaryLinks.map((link) => (
             <Link
@@ -185,6 +186,7 @@ export function SiteHeader() {
           </div>
 
           <div className="flex items-center gap-1 md:hidden">
+            <FaqAskButton solid={solid} />
             {renderSavedLink()}
             {user ? (
               <AccountMenu solid={solid} active={isActive("/account")} compact />
