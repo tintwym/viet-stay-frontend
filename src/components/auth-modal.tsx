@@ -118,6 +118,7 @@ function AuthModal({
 
   useEffect(() => {
     if (!open) return;
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- syncs form state with its inputs
     setPanel(mode);
     setForgotSent(false);
     setFieldErrors({});

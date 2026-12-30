@@ -1,5 +1,6 @@
 "use client";
 
+import { AccountInbox } from "@/components/site-config";
 import { FormEvent, useEffect, useState, useTransition } from "react";
 import Link from "next/link";
 import { useAuthModal } from "@/components/auth-modal";
@@ -70,7 +71,6 @@ export default function AccountPage() {
 
   function loadAccountData() {
     if (!user) return;
-    setTripsLoadError(false);
     Promise.all([
       fetchMyBookings(),
       fetchMyLedger(),
@@ -79,6 +79,7 @@ export default function AccountPage() {
       fetchBookingTargets(),
     ])
       .then(([nextBookings, nextLedger, nextRedemptions, nextPlans, targets]) => {
+        setTripsLoadError(false);
         setBookings(nextBookings);
         setLedger(nextLedger);
         setRedemptions(nextRedemptions);
@@ -296,7 +297,7 @@ export default function AccountPage() {
             <p className="mt-1 text-sm text-[var(--ink-soft)]">{tx(copy.accountTripHubSupport)}</p>
             {tripsLoadError ? (
               <div className="mt-4">
-                <ErrorBlock onRetry={loadAccountData} />
+                <ErrorBlock onRetry={() => { setTripsLoadError(false); loadAccountData(); }} />
               </div>
             ) : bookings.length === 0 ? (
               <div className="av-empty-panel mt-4 px-5 py-8">
@@ -378,6 +379,8 @@ export default function AccountPage() {
             )}
           </div>
         </FadeIn>
+
+        <AccountInbox />
 
         <FadeIn>
           <AccountExtras />

@@ -7,6 +7,7 @@ import {
   itineraryImageFor,
   stripDayPrefix,
 } from "@/lib/itinerary-visuals";
+import { titleCaseEn } from "@/lib/title-case";
 import type { TourDay } from "@/lib/types";
 import { cn } from "@/lib/utils";
 
@@ -29,14 +30,15 @@ export function ItineraryTimeline({
   days: TourDay[];
   showImages?: boolean;
 }) {
-  const { copy, tx } = useLocale();
+  const { locale, copy, tx, txTitle } = useLocale();
 
   return (
     <ol className="space-y-10">
       {days.map((day, index) => {
         const blocks = day.blocks ?? [];
         const rawTitle = tx(day.title);
-        const title = stripDayPrefix(rawTitle, day.day);
+        const stripped = stripDayPrefix(rawTitle, day.day);
+        const title = locale === "en" ? titleCaseEn(stripped) : stripped;
         const DayIcon = itineraryIconFor(
           `${rawTitle} ${blocks.map((b) => b.title?.en ?? "").join(" ")}`,
         );
@@ -106,7 +108,7 @@ export function ItineraryTimeline({
                           <BlockIcon className="size-3.5" aria-hidden />
                         </span>
                         <div className="min-w-0">
-                          <p className="font-medium text-[var(--ink)]">{tx(block.title)}</p>
+                          <p className="font-medium text-[var(--ink)]">{txTitle(block.title)}</p>
                           <p className="mt-0.5 text-sm leading-relaxed text-[var(--ink-soft)]">
                             {tx(block.detail)}
                           </p>

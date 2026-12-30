@@ -1,4 +1,7 @@
+"use client";
+
 import Image from "next/image";
+import { useSiteConfig } from "@/components/site-config";
 import { cn } from "@/lib/utils";
 
 export function BrandMark({
@@ -12,10 +15,13 @@ export function BrandMark({
   tone?: "color" | "onDark";
   priority?: boolean;
 }) {
-  const src = tone === "onDark" ? "/brand/mark-on-dark.png" : "/brand/mark.png";
+  const { logo } = useSiteConfig();
+  const custom = logo && /^(\/(?!\/)|https:\/\/)/.test(logo) ? logo : "";
+  const src = custom || (tone === "onDark" ? "/brand/mark-on-dark.png" : "/brand/mark.png");
   return (
     <Image
       src={src}
+      unoptimized={!!custom}
       alt=""
       width={size}
       height={size}

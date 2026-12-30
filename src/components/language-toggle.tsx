@@ -2,9 +2,10 @@
 
 import { useLocale } from "@/components/locale-provider";
 import type { Locale } from "@/lib/i18n";
+import { useSiteConfig } from "@/components/site-config";
 import { cn } from "@/lib/utils";
 
-const OPTIONS: { code: Locale; label: string }[] = [
+const ALL_OPTIONS: { code: Locale; label: string }[] = [
   { code: "en", label: "EN" },
   { code: "vi", label: "VI" },
   { code: "my", label: "MY" },
@@ -21,6 +22,9 @@ export function LanguageToggle({
   compact?: boolean;
 }) {
   const { locale, setLocale, copy, tx } = useLocale();
+  const enabled = useSiteConfig().languages;
+  const chosen = ALL_OPTIONS.filter((item) => Array.isArray(enabled) && enabled.includes(item.code));
+  const OPTIONS = chosen.length ? chosen : ALL_OPTIONS;
   const hero = tone === "hero";
   const active = OPTIONS.find((item) => item.code === locale) ?? OPTIONS[0];
 
@@ -29,6 +33,8 @@ export function LanguageToggle({
     const next = OPTIONS[(index + 1) % OPTIONS.length];
     setLocale(next.code);
   }
+
+  if (OPTIONS.length < 2) return null;
 
   if (compact) {
     return (

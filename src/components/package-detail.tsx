@@ -1,8 +1,9 @@
 "use client";
 
-import Image from "next/image";
+import Image from "@/components/catalog-image";
 import Link from "next/link";
 import { DetailBreadcrumb } from "@/components/detail-breadcrumb";
+import { ListingExtrasSection } from "@/components/site-config";
 import { FadeIn } from "@/components/fade-in";
 import { useDarkHeroHeader } from "@/components/header-surface";
 import { useFormatPrice } from "@/components/currency-provider";
@@ -120,6 +121,7 @@ export function PackageDetail({
                 })}
               </ul>
             </FadeIn>
+            <ListingExtrasSection kind="package" slug={pkg.slug} className="mt-12" />
           </div>
 
           <aside className="h-fit space-y-6 lg:sticky lg:top-28">

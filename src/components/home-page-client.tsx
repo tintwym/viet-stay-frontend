@@ -22,6 +22,7 @@ import {
   avPageClass,
   PageContainer,
 } from "@/components/page-container";
+import { HomeContent } from "@/components/site-config";
 import { TravelAlertsBanner } from "@/components/travel-alerts-banner";
 import { cn } from "@/lib/utils";
 
@@ -104,6 +105,7 @@ export function HomePageClient({
       </section>
 
       <div className={cn("relative z-10", avPageAfterHeroClass)}>
+        <HomeContent />
         <TravelAlertsBanner />
       </div>
 

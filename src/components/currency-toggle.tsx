@@ -3,9 +3,10 @@
 import { useCurrency } from "@/components/currency-provider";
 import { useLocale } from "@/components/locale-provider";
 import type { DisplayCurrency } from "@/lib/currency";
+import { useSiteConfig } from "@/components/site-config";
 import { cn } from "@/lib/utils";
 
-const OPTIONS: { code: DisplayCurrency; labelKey: "currencyUsd" | "currencyVnd" | "currencyMmk" }[] =
+const ALL_OPTIONS: { code: DisplayCurrency; labelKey: "currencyUsd" | "currencyVnd" | "currencyMmk" }[] =
   [
     { code: "USD", labelKey: "currencyUsd" },
     { code: "VND", labelKey: "currencyVnd" },
@@ -24,6 +25,9 @@ export function CurrencyToggle({
 }) {
   const { currency, setCurrency } = useCurrency();
   const { copy, tx } = useLocale();
+  const enabled = useSiteConfig().currencies;
+  const chosen = ALL_OPTIONS.filter((item) => Array.isArray(enabled) && enabled.includes(item.code));
+  const OPTIONS = chosen.length ? chosen : ALL_OPTIONS;
   const hero = tone === "hero";
   const active = OPTIONS.find((item) => item.code === currency) ?? OPTIONS[0];
 
@@ -32,6 +36,8 @@ export function CurrencyToggle({
     const next = OPTIONS[(index + 1) % OPTIONS.length];
     setCurrency(next.code);
   }
+
+  if (OPTIONS.length < 2) return null;
 
   if (compact) {
     return (

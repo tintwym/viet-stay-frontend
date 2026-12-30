@@ -2,7 +2,7 @@
 
 import "leaflet/dist/leaflet.css";
 import { useEffect, useMemo, useRef, useState } from "react";
-import Image from "next/image";
+import Image from "@/components/catalog-image";
 import Link from "next/link";
 import { MapPin, X } from "lucide-react";
 import type { Map as LeafletMap, Marker, TileLayer } from "leaflet";

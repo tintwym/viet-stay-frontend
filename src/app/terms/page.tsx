@@ -1,5 +1,6 @@
 "use client";
 
+import { CustomPolicy, useSiteConfig } from "@/components/site-config";
 import { LegalDocument } from "@/components/legal-document";
 import { PageContainer } from "@/components/page-container";
 import { PageHero } from "@/components/page-hero";
@@ -9,6 +10,7 @@ import { localeAlt } from "@/lib/locale-alt";
 
 export default function TermsPage() {
   const { locale, copy, tx } = useLocale();
+  const config = useSiteConfig();
 
   return (
     <>
@@ -21,10 +23,22 @@ export default function TermsPage() {
       />
       <PageContainer as="section" pull>
         <div className="mx-auto max-w-3xl">
-          <LegalDocument
-            sections={termsSections(locale)}
-            footnote={tx(copy.legalUpdated)}
-          />
+          {config.termsText?.trim() ? (
+            <CustomPolicy text={config.termsText} />
+          ) : (
+            <LegalDocument
+              sections={termsSections(locale)}
+              footnote={tx(copy.legalUpdated)}
+            />
+          )}
+          {config.cancellationText?.trim() ? (
+            <div className="mt-8 space-y-4">
+              <h2 className="font-[family-name:var(--font-display),family-name:var(--font-myanmar)] text-2xl text-[var(--jade-deep)]">
+                {localeAlt(locale, "Cancellation policy", "ပယ်ဖျက်ခြင်းမူဝါဒ", "Chính sách hủy")}
+              </h2>
+              <CustomPolicy text={config.cancellationText} />
+            </div>
+          ) : null}
         </div>
       </PageContainer>
     </>

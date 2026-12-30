@@ -31,10 +31,9 @@ export default function SharedSavedPage() {
 
   useEffect(() => {
     if (!token) return;
-    setLoading(true);
-    setError(false);
     fetchPublicSavedShare(token)
       .then(async (nextShare) => {
+        setError(false);
         setShare(nextShare);
         const keys = new Set(nextShare.items.map((item) => `${item.kind}:${item.slug}`));
         const [allStays, allTours, allPackages] = await Promise.all([

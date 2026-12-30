@@ -16,10 +16,7 @@ export function RecommendationsRail() {
   const [packages, setPackages] = useState<TravelPackage[]>([]);
 
   useEffect(() => {
-    if (!user) {
-      setItems([]);
-      return;
-    }
+    if (!user) return;
     void Promise.all([
       fetchRecommendations().catch(() => ({ items: [] as Recommendation[] })),
       fetchHomestays().catch(() => [] as Homestay[]),

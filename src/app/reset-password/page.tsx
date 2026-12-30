@@ -75,6 +75,9 @@ function ResetPasswordForm() {
         const message = err instanceof Error ? err.message : tx(copy.authErrGeneric);
         if (/invalid|expired/i.test(message)) {
           setError(tx(copy.authResetInvalid));
+        } else if (/^Password must be at least \d+ characters/.test(message)) {
+          // Length configured by an admin; the default hint only mentions 8 characters.
+          setError(message);
         } else if (/upper|lower|number|symbol|password/i.test(message)) {
           setError(tx(copy.authErrPasswordWeak));
         } else {

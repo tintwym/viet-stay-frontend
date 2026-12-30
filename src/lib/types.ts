@@ -195,6 +195,7 @@ export type GuestPromoClaim = {
   promoId: string;
   code: string;
   discountUsd: number;
+  percent?: number;
   claimedAt: string;
 };
 

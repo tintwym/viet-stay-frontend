@@ -176,7 +176,7 @@ export function AccountExtras() {
             promos.map((item) => (
               <li key={item.id} className="flex justify-between gap-3 py-2.5 text-sm">
                 <span className="font-mono font-medium text-[var(--jade-deep)]">{item.code}</span>
-                <span className="text-[var(--ink-soft)]">~${item.discountUsd}</span>
+                <span className="text-[var(--ink-soft)]">{item.percent ? `−${item.percent}%` : `~$${item.discountUsd}`}</span>
               </li>
             ))
           )}

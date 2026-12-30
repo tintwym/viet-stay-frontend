@@ -1,12 +1,13 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import Image from "next/image";
+import Image from "@/components/catalog-image";
 import Link from "next/link";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { AlertCircle, Images, MapPin } from "lucide-react";
 import { AvailabilityCalendar } from "@/components/availability-calendar";
 import { DetailBreadcrumb } from "@/components/detail-breadcrumb";
+import { ListingExtrasSection } from "@/components/site-config";
 import { FadeIn } from "@/components/fade-in";
 import { useLocale } from "@/components/locale-provider";
 import { PhotoGalleryDialog } from "@/components/photo-gallery-dialog";
@@ -113,7 +114,7 @@ export function HomestayDetail({ stay }: { stay: Homestay }) {
         <div className="mt-4 flex flex-wrap items-end justify-between gap-3">
           <div>
             <p className="text-xs tracking-[0.14em] text-[var(--lantern)] uppercase">
-              {tx(stay.neighborhood)} · {tx(stay.city)}
+              {tx(stay.neighborhood) !== tx(stay.city) ? `${tx(stay.neighborhood)} · ` : ""}{tx(stay.city)}
             </p>
             <h1 className="mt-2 font-[family-name:var(--font-display),family-name:var(--font-myanmar)] text-4xl text-[var(--ink)] sm:text-5xl">
               {txTitle(stay.title)}
@@ -260,6 +261,7 @@ export function HomestayDetail({ stay }: { stay: Homestay }) {
               </p>
             </FadeIn>
 
+            {stay.amenities.length > 0 ? (
             <FadeIn className="mt-10" delayMs={60}>
               <h2 className="font-[family-name:var(--font-display),family-name:var(--font-myanmar)] text-3xl text-[var(--ink)]">
                 {tx(copy.amenities)}
@@ -276,6 +278,7 @@ export function HomestayDetail({ stay }: { stay: Homestay }) {
                 ))}
               </ul>
             </FadeIn>
+            ) : null}
 
             <FadeIn className="mt-10" delayMs={90}>
               <div className="rounded-2xl border border-[var(--ink-soft)]/10 bg-white px-5 py-5 shadow-[0_12px_36px_-28px_rgba(18,63,54,0.35)]">
@@ -337,7 +340,10 @@ export function HomestayDetail({ stay }: { stay: Homestay }) {
               </div>
             </section>
 
+            <ListingExtrasSection kind="homestay" slug={stay.slug} className="mt-12" />
+
             <StayReviews
+              slug={stay.slug}
               reviews={reviews.status === "success" ? reviews.data : null}
             />
           </div>
@@ -376,7 +382,7 @@ export function HomestayDetail({ stay }: { stay: Homestay }) {
                     </p>
                   ) : null}
                   <p>
-                    {tx(stay.neighborhood)}, {tx(stay.city)} · {stay.maxGuests}{" "}
+                    {tx(stay.neighborhood) !== tx(stay.city) ? `${tx(stay.neighborhood)}, ` : ""}{tx(stay.city)} · {stay.maxGuests}{" "}
                     {tx(stay.maxGuests === 1 ? copy.guestOne : copy.guestMany)}
                     {guests > 0
                       ? ` · ${guests} ${tx(guests === 1 ? copy.guestOne : copy.guestMany)}`

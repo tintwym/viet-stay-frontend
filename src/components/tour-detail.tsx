@@ -1,9 +1,10 @@
 "use client";
 
 import { useEffect } from "react";
-import Image from "next/image";
+import Image from "@/components/catalog-image";
 import Link from "next/link";
 import { DetailBreadcrumb } from "@/components/detail-breadcrumb";
+import { ListingExtrasSection } from "@/components/site-config";
 import { FadeIn } from "@/components/fade-in";
 import { useDarkHeroHeader } from "@/components/header-surface";
 import { ItineraryTimeline } from "@/components/itinerary-timeline";
@@ -103,6 +104,7 @@ export function TourDetail({ tour }: { tour: Tour }) {
               </p>
             </FadeIn>
 
+            {tour.itinerary.length > 0 ? (
             <FadeIn className="mt-10" delayMs={80}>
               <h2 className="font-[family-name:var(--font-display),family-name:var(--font-myanmar)] text-3xl text-[var(--ink)]">
                 {tx(copy.itinerary)}
@@ -114,12 +116,15 @@ export function TourDetail({ tour }: { tour: Tour }) {
                 <ItineraryTimeline days={tour.itinerary} />
               </div>
             </FadeIn>
+            ) : null}
+            <ListingExtrasSection kind="tour" slug={tour.slug} className={tour.itinerary.length > 0 ? "mt-12" : "mt-10"} />
           </div>
 
           <aside className="h-fit space-y-8 lg:sticky lg:top-28">
             <TourDeparturesList tourSlug={tour.slug} tourDays={tour.days} />
             <FadeIn delayMs={120}>
               <div className="rounded-3xl border border-[var(--ink-soft)]/10 bg-white/80 p-6 backdrop-blur">
+                {tour.inclusions.length > 0 ? (<>
                 <h2 className="font-[family-name:var(--font-display),family-name:var(--font-myanmar)] text-2xl text-[var(--ink)]">
                   {tx(copy.inclusions)}
                 </h2>
@@ -134,9 +139,10 @@ export function TourDetail({ tour }: { tour: Tour }) {
                     </li>
                   ))}
                 </ul>
+                </>) : null}
                 <Link
                   href={bookingHref}
-                  className="mt-6 inline-flex h-11 w-full items-center justify-center rounded-full bg-[var(--jade)] text-sm font-medium text-white transition hover:bg-[var(--jade-deep)]"
+                  className={`${tour.inclusions.length > 0 ? "mt-6 " : ""}inline-flex h-11 w-full items-center justify-center rounded-full bg-[var(--jade)] text-sm font-medium text-white transition hover:bg-[var(--jade-deep)]`}
                 >
                   {tx(copy.bookThisTour)}
                 </Link>

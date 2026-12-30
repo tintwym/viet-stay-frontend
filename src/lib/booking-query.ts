@@ -47,6 +47,14 @@ const BOOKING_409_MARKERS = {
   packageDates: "stay in this package",
 } as const;
 
+const BOOKING_RULE_ERRORS =
+  /^(Please book at least |Stays can be booked for up to |This listing is not available right now|This trip takes up to |This departure has been cancelled|This promo code |Promo code (has expired|is fully redeemed)|Invalid promo code)/;
+
+/** True for booking-rule and promo errors whose reason the guest needs in order to fix the request. */
+export function isBookingRuleError(status: number, apiMessage: string): boolean {
+  return (status === 400 || status === 409) && BOOKING_RULE_ERRORS.test(apiMessage);
+}
+
 /** Map backend 409 inquiry errors to localized guest copy. */
 export function bookingConflictCopy(
   apiMessage: string,

@@ -43,12 +43,14 @@ export function formatMoney(
   amountUsd: number,
   currency: DisplayCurrency,
   _locale: Locale,
+  vndRate = INDICATIVE_USD_VND_RATE,
+  mmkRate = INDICATIVE_USD_MMK_RATE,
 ): string {
   if (currency === "VND") {
-    return `₫${formatWhole(convertUsdToVnd(amountUsd))}`;
+    return `₫${formatWhole(Math.round(amountUsd * vndRate))}`;
   }
   if (currency === "MMK") {
-    return `MMK ${formatWhole(convertUsdToMmk(amountUsd))}`;
+    return `MMK ${formatWhole(Math.round(amountUsd * mmkRate))}`;
   }
   return `$${formatWhole(amountUsd)}`;
 }

@@ -539,3 +539,56 @@ export function confirmEmailVerification(token: string) {
     body: JSON.stringify({ token }),
   });
 }
+
+export type SiteConfig = {
+  siteName?: string;
+  siteDescription?: string;
+  logo?: string;
+  contactEmail?: string;
+  contactPhone?: string;
+  contactAddress?: string;
+  maintenanceMode?: boolean;
+  maintenanceMessage?: string;
+  languages?: string[];
+  currencies?: string[];
+  vndPerUsd?: number | string;
+  mmkPerUsd?: number | string;
+  termsText?: string;
+  privacyText?: string;
+  cancellationText?: string;
+  content?: { id: string; kind: string; title: string; summary?: string; body?: string; image?: string; link?: string; linkLabel?: string }[];
+  promotions?: { code: string; name?: string; description?: string; type?: string; percent?: number; image?: string; discountUsd: number }[];
+};
+
+export type ListingExtras = {
+  checkInTime?: string;
+  checkOutTime?: string;
+  smokingAllowed?: boolean;
+  petsAllowed?: boolean;
+  houseRules?: string;
+  category?: string;
+  highlights?: string[];
+  inclusions?: string[];
+  exclusions?: string[];
+  meetingPoint?: string;
+  cancellationPolicy?: string;
+  minParticipants?: number | string;
+  maxParticipants?: number | string;
+  childPrice?: number | string;
+  groupPrice?: number | string;
+  groupSize?: number | string;
+  images?: string[];
+  videos?: string[];
+  itinerary?: { title?: string; detail?: string }[];
+  reviews?: { customerName: string; rating: number; comment: string; date?: string; response?: string }[];
+};
+
+export type InboxMessage = { id: string; subject: string; body: string; createdAt: string };
+
+export function fetchListingExtras(kind: string, slug: string) {
+  return request<ListingExtras>(`/api/listing/${kind}/${encodeURIComponent(slug)}`);
+}
+
+export function fetchInbox() {
+  return request<InboxMessage[]>("/api/me/inbox");
+}

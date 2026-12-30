@@ -41,12 +41,13 @@ export function TravelAlertsBanner({ limit = 2 }: { limit?: number }) {
   const [readIds, setReadIds] = useState<Set<string>>(() => new Set());
 
   useEffect(() => {
-    setDismissed(loadIdSet(DISMISS_KEY));
-    setReadIds(loadIdSet(READ_KEY));
     let active = true;
     fetchAlerts()
       .then((rows) => {
-        if (active) setAlerts(rows);
+        if (!active) return;
+        setDismissed(loadIdSet(DISMISS_KEY));
+        setReadIds(loadIdSet(READ_KEY));
+        setAlerts(rows);
       })
       .catch(() => {
         if (active) setAlerts([]);

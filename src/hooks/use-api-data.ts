@@ -51,7 +51,7 @@ export function useApiData<T>(
       .catch((error: unknown) => {
         if (!active) return;
         setState((current) =>
-          current.status === "success"
+          current.status === "success" && !(error instanceof ApiError && error.status === 404)
             ? current
             : {
                 status: "error",

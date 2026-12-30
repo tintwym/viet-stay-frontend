@@ -72,7 +72,7 @@ export default function PhrasesPage() {
         compact
       />
       <PageContainer as="section" pull>
-        <div className="mx-auto max-w-3xl space-y-3">
+        <div className="mx-auto grid max-w-5xl gap-2.5 sm:grid-cols-2 lg:grid-cols-3">
           {TRAVEL_PHRASES.map((phrase) => {
             const primary = locale === "my" ? phrase.my : locale === "vi" ? phrase.vi : phrase.en;
             const secondary =
@@ -82,21 +82,23 @@ export default function PhrasesPage() {
             return (
               <article
                 key={phrase.id}
-                className="flex items-start justify-between gap-4 rounded-2xl border border-[var(--line)] bg-white/80 px-4 py-3.5 text-left shadow-[0_8px_24px_-18px_rgba(18,63,54,0.35)] sm:px-5"
+                className="flex items-start justify-between gap-3 rounded-xl border border-[var(--border)] bg-white/80 px-3.5 py-2.5 text-left shadow-[0_6px_18px_-16px_rgba(18,63,54,0.35)]"
               >
                 <div className="min-w-0">
-                  <p className="text-base font-semibold text-[var(--ink)]">{primary}</p>
-                  <p className="mt-1 font-[family-name:var(--font-myanmar)] text-lg text-[var(--jade)]">
-                    {secondary}
+                  <p className="text-sm font-semibold text-[var(--ink)]">{primary}</p>
+                  <p className="flex flex-wrap items-baseline gap-x-2">
+                    <span className="text-base text-[var(--jade)]">{secondary}</span>
+                    <span className="text-xs text-[var(--ink-soft)]">{tertiary}</span>
                   </p>
-                  <p className="mt-0.5 text-sm text-[var(--ink-soft)]">{tertiary}</p>
-                  <p className="mt-2 text-xs tracking-wide text-[var(--lantern)]">
-                    <span className="font-semibold uppercase">{tx(copy.phrasesPronounce)}</span>
-                    <span className="mx-1.5 text-[var(--ink-soft)]/40">·</span>
+                  <p className="mt-1 text-xs text-[var(--lantern)]">
+                    <span className="text-[10px] font-semibold tracking-wide uppercase">
+                      {tx(copy.phrasesPronounce)}
+                    </span>
+                    <span className="mx-1 text-[var(--ink-soft)]/40">·</span>
                     <span className="italic text-[var(--ink-soft)]">{phrase.pronounce}</span>
                   </p>
                   {unavailable === phrase.id ? (
-                    <p role="status" className="mt-2 text-xs text-[var(--ink-soft)]">
+                    <p role="status" className="mt-1 text-xs text-[var(--ink-soft)]">
                       {tx(copy.phrasesNoVoice)}
                     </p>
                   ) : null}
@@ -105,15 +107,15 @@ export default function PhrasesPage() {
                   type="button"
                   onClick={() => speak(phrase)}
                   aria-label={`${tx(copy.phrasesListen)}: ${phrase.vi}`}
+                  title={tx(copy.phrasesListen)}
                   className={cn(
-                    "inline-flex h-9 shrink-0 items-center gap-1.5 rounded-full border px-3 text-xs font-medium transition-colors",
+                    "inline-flex size-9 shrink-0 items-center justify-center rounded-full border transition-colors",
                     active
                       ? "border-[var(--jade)] bg-[var(--jade)] text-white"
                       : "border-[var(--jade)]/30 bg-white text-[var(--jade-deep)] hover:bg-[var(--mist)]",
                   )}
                 >
                   <Volume2 className="size-4" aria-hidden />
-                  {tx(copy.phrasesListen)}
                 </button>
               </article>
             );

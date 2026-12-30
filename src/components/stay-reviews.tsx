@@ -1,7 +1,10 @@
 "use client";
 
+import { useEffect, useState } from "react";
 import { Star } from "lucide-react";
 import { useLocale } from "@/components/locale-provider";
+import { fetchListingExtras } from "@/lib/api";
+import { localeAlt } from "@/lib/locale-alt";
 import type { Review } from "@/lib/types";
 import type { Locale } from "@/lib/i18n";
 
@@ -36,8 +39,21 @@ function formatMonth(value: string, locale: Locale) {
   }).format(new Date(year, month - 1, 1));
 }
 
-export function StayReviews({ reviews }: { reviews: Review[] | null }) {
+export function StayReviews({ reviews, slug }: { reviews: Review[] | null; slug?: string }) {
   const { locale, copy, tx } = useLocale();
+  const [replies, setReplies] = useState<Record<string, string>>({});
+  useEffect(() => {
+    if (!slug) return;
+    let active = true;
+    fetchListingExtras("homestay", slug)
+      .then((x) => {
+        if (active) setReplies(Object.fromEntries((x.reviews ?? []).filter((r) => r.response).map((r) => [r.customerName, r.response!])));
+      })
+      .catch(() => {});
+    return () => {
+      active = false;
+    };
+  }, [slug]);
 
   const moderated = reviews?.filter((review) => review.source !== "sample") ?? [];
   const samples = reviews?.filter((review) => review.source === "sample") ?? [];
@@ -87,7 +103,7 @@ export function StayReviews({ reviews }: { reviews: Review[] | null }) {
                       {review.name}
                     </p>
                     <p className="truncate text-xs text-[var(--ink-soft)]">
-                      {countryLabel(review.country, locale)} · {formatMonth(review.date, locale)}
+                      {review.country && review.country !== "Unknown" ? `${countryLabel(review.country, locale)} · ` : ""}{formatMonth(review.date, locale)}
                     </p>
                   </div>
                 </div>
@@ -107,6 +123,12 @@ export function StayReviews({ reviews }: { reviews: Review[] | null }) {
                 <p className="mt-2 text-sm leading-relaxed text-[var(--ink-soft)]">
                   {tx(review.text)}
                 </p>
+                {review.source !== "sample" && replies[review.name] ? (
+                  <p className="mt-3 rounded-xl bg-[var(--mist)] p-3 text-sm text-[var(--ink-soft)]">
+                    <b className="text-[var(--ink)]">{localeAlt(locale, "Reply from host", "အိမ်ရှင်၏ အကြောင်းပြန်ချက်", "Phản hồi từ chủ nhà")}:</b>{" "}
+                    {replies[review.name]}
+                  </p>
+                ) : null}
               </li>
             ))}
           </ul>

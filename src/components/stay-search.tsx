@@ -95,6 +95,7 @@ export function StaySearch({ initialStays }: { initialStays: Homestay[] }) {
   const [visibleCount, setVisibleCount] = useState(9);
 
   useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- syncs form state with its inputs
     if (!hasSearched) setStays(initialStays);
   }, [initialStays, hasSearched]);
 

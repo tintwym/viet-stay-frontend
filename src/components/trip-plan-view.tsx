@@ -90,7 +90,7 @@ export function TripPlanView({
   /** When provided, Share uses a link instead of the itinerary text. */
   onShareLink?: () => Promise<void>;
 }) {
-  const { locale, copy, tx } = useLocale();
+  const { locale, copy, tx, txTitle } = useLocale();
   const [shareNote, setShareNote] = useState<string | null>(null);
   const days = withFoodTips(plan.days);
 
@@ -105,7 +105,8 @@ export function TripPlanView({
   const bookingHref = `${baseHref}${baseHref.includes("?") ? "&" : "?"}interest=both&plan=${encodeURIComponent(plan.id)}`;
 
   const text = (value: LocalizedString | undefined) => (value ? tx(value) : "");
-  const dayLabel = (day: TripPlanDay) => `${tx(copy.planDayShort)} ${day.day}: ${text(day.title)}`;
+  const heading = (value: LocalizedString | undefined) => (value ? txTitle(value) : "");
+  const dayLabel = (day: TripPlanDay) => `${tx(copy.planDayShort)} ${day.day}: ${heading(day.title)}`;
   const meta = [
     plan.checkIn && plan.checkOut ? `${plan.checkIn} → ${plan.checkOut}` : "",
     plan.guests ? `${plan.guests} ${tx(plan.guests === 1 ? copy.guestOne : copy.guestMany)}` : "",
@@ -129,7 +130,7 @@ export function TripPlanView({
           `<section><h2>${escapeHtml(dayLabel(day))}</h2>${(day.blocks ?? [])
             .map(
               (block) =>
-                `<p><strong>${escapeHtml(tx(copy[block.part] ?? copy.morning))} · ${escapeHtml(text(block.title))}</strong> — ${escapeHtml(text(block.detail))}</p>`,
+                `<p><strong>${escapeHtml(tx(copy[block.part] ?? copy.morning))} · ${escapeHtml(heading(block.title))}</strong> — ${escapeHtml(text(block.detail))}</p>`,
             )
             .join("")}</section>`,
       ),
@@ -149,7 +150,7 @@ export function TripPlanView({
       ...days.map((day) =>
         [
           dayLabel(day),
-          ...(day.blocks ?? []).map((block) => `• ${text(block.title)} — ${text(block.detail)}`),
+          ...(day.blocks ?? []).map((block) => `• ${heading(block.title)} — ${text(block.detail)}`),
         ].join("\n"),
       ),
     ].join("\n\n");

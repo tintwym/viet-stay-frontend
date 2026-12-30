@@ -473,8 +473,8 @@ const uiBase = {
   },
   travelTipsMoneyTitle: { en: "Money on the Ground", my: "နေရာရောက်ရင် ငွေ" },
   travelTipsMoneyBody: {
-    en: "Prices on An Việt are shown in USD (with optional VND / MMK display). Card and VietQR deposits appear on your quote when we request them.\n\nPrefer KBZPay / Wave / AYA from Myanmar? Tell us on WhatsApp or Telegram with your confirmation number — we send transfer steps.\n\nCarry some VND cash for cafes and Grab; ATMs are common in Hai Chau and An Thuong.",
-    my: "An Việt မှာ ဈေးကို USD နဲ့ ပြပါတယ် (VND / MMK လည်း ပြနိုင်)။ အပ်ငွေတောင်းရင် စာရင်းလင့်မှာ ကတ် / VietQR ပေါ်ပါတယ်။\n\nKBZPay / Wave / AYA သုံးချင်ရင် confirmation နံပါတ်နဲ့ WhatsApp သို့မဟုတ် Telegram ကနေ ဆက်သွယ်ပါ။\n\nကော်ဖီနဲ့ Grab အတွက် VND ငွေသား အနည်းငယ် ယူပါ — ဟိုင်ချောင်နဲ့ အန်ထွောင်မှာ ATM ရှိပါတယ်။",
+    en: "Prices on An Việt are shown in USD (with optional VND / MMK display). When we request a deposit, you pay by card through Stripe on your quote link.\n\nCarry some VND cash for cafes and Grab; ATMs are common in Hai Chau and An Thuong.",
+    my: "An Việt မှာ ဈေးကို USD နဲ့ ပြပါတယ် (VND / MMK လည်း ပြနိုင်)။ အပ်ငွေတောင်းရင် စာရင်းလင့်ကနေ Stripe မှတစ်ဆင့် ကတ်နဲ့ ပေးနိုင်ပါတယ်။\n\nကော်ဖီနဲ့ Grab အတွက် VND ငွေသား အနည်းငယ် ယူပါ — ဟိုင်ချောင်နဲ့ အန်ထွောင်မှာ ATM ရှိပါတယ်။",
   },
   legalUpdated: {
     en: "Last updated December 2026. We post changes on this page.",
@@ -482,8 +482,8 @@ const uiBase = {
   },
   termsTitle: { en: "Guest Terms", my: "ဧည့်သည် စည်းကမ်း" },
   termsSupport: {
-    en: "A plain guide for using An Việt — inquiries, accounts, and An Points — without payment on the site.",
-    my: "An Việt သုံးပုံ ရှင်းရှင်း — မေးမြန်းမှု၊ အကောင့်၊ An Points။ ဒီဆိုက်မှာ ငွေမချေရသေးပါ။",
+    en: "A plain guide for using An Việt — inquiries, deposits, accounts, and An Points.",
+    my: "An Việt သုံးပုံ ရှင်းရှင်း — မေးမြန်းမှု၊ အပ်ငွေ၊ အကောင့်၊ An Points။",
   },
   termsSecPurposeTitle: { en: "What An Việt Is", my: "An Việt ဘာလဲ" },
   termsSecPurposeBody: {
@@ -492,8 +492,8 @@ const uiBase = {
   },
   termsSecInquiryTitle: { en: "Send Inquiry", my: "မေးမြန်းစာ" },
   termsSecInquiryBody: {
-    en: "Sending an inquiry is free. You share dates, guest count, and notes; we reply with availability, options, and how to proceed — usually within one business day.\n\nWhen we request a deposit, you may pay by secure card checkout (when enabled) or by bank transfer using instructions on your quote link. We also explain any payment step on email, phone, WhatsApp, or Telegram. You are not obliged to book after an inquiry.",
-    my: "မေးမြန်းစာ ပို့တာ အခမဲ့ပါ။ ရက်၊ လူဦးရေ၊ မှတ်ချက် ပေးပါ — နေရာရမရ၊ ရွေးစရာ၊ နောက်အဆင့်ကို ပုံမှန် တစ်ရက်အတွင်း ပြန်ပြောပါမယ်။\n\nအပ်ငွေ တောင်းရင် ကတ် သို့မဟုတ် ဘဏ်လွှဲ (စာရင်းလင့်ပေါ်က ညွှန်ကြားချက်) နဲ့ ပေးနိုင်ပါတယ်။ အီးမေးလ်၊ ဖုန်း၊ WhatsApp၊ Telegram ကနေလည်း ရှင်းပြပါမယ်။ မေးပြီး မမှာယူချင်ရင် မယူလည်း ရပါတယ်။",
+    en: "Sending an inquiry is free. You share dates, guest count, and notes; we reply with availability, options, and how to proceed — usually within one business day.\n\nWhen we request a deposit, you pay by card through secure Stripe checkout on your quote link. We also explain any payment step on email, phone, WhatsApp, or Telegram. You are not obliged to book after an inquiry.",
+    my: "မေးမြန်းစာ ပို့တာ အခမဲ့ပါ။ ရက်၊ လူဦးရေ၊ မှတ်ချက် ပေးပါ — နေရာရမရ၊ ရွေးစရာ၊ နောက်အဆင့်ကို ပုံမှန် တစ်ရက်အတွင်း ပြန်ပြောပါမယ်။\n\nအပ်ငွေ တောင်းရင် စာရင်းလင့်ကနေ Stripe မှတစ်ဆင့် ကတ်နဲ့ လုံခြုံစွာ ပေးနိုင်ပါတယ်။ အီးမေးလ်၊ ဖုန်း၊ WhatsApp၊ Telegram ကနေလည်း ရှင်းပြပါမယ်။ မေးပြီး မမှာယူချင်ရင် မယူလည်း ရပါတယ်။",
   },
   termsSecAccountTitle: { en: "Your Guest Account", my: "သင့်အကောင့်" },
   termsSecAccountBody: {
@@ -640,8 +640,8 @@ const uiBase = {
   homeTrustReviewsCta: { en: "Browse Stays with Reviews", my: "အကြံပါတဲ့ နေစရာကြည့်မယ်" },
   homeTrustCancellationLink: { en: "Cancellation Policy", my: "ပယ်ဖျက်စည်းကမ်း" },
   homeTrustPaymentNote: {
-    en: "Deposits and payment are arranged after we confirm — never on this website.",
-    my: "အတည်ပြုပြီးမှ ငွေသွင်းခနဲ့ ပေးချေမှုကို စီစဉ်ပါတယ် — ဒီဝဘ်ဆိုက်မှာ ဘယ်တော့မှ မလုပ်ပါ။",
+    en: "Sending an inquiry is free. If we request a deposit, you pay securely by card through Stripe.",
+    my: "မေးမြန်းစာ ပို့တာ အခမဲ့ပါ။ အပ်ငွေ တောင်းရင် Stripe မှတစ်ဆင့် ကတ်နဲ့ လုံခြုံစွာ ပေးနိုင်ပါတယ်။",
   },
   priceBreakdownTitle: { en: "Price Estimate", my: "ခန့်မှန်းကုန်ကျ" },
   priceBreakdownHint: {
@@ -664,14 +664,6 @@ const uiBase = {
   fxDisclaimer: {
     en: "VND and MMK use indicative rates — not live FX quotes.",
     my: "VND / MMK က ခန့်မှန်းလဲနှုန်းသာ — တိုက်ရိုက်ဈေး မဟုတ်ပါ။",
-  },
-  myanmarPayTitle: {
-    en: "Paying from Myanmar",
-    my: "မြန်မာကနေ ငွေပေးချင်ရင်",
-  },
-  myanmarPayHint: {
-    en: "Once we set your deposit amount, you can pay here with MMQR using KBZPay, Wave, AYA Pay, or another supported app. Need help? Message us on WhatsApp or Telegram.",
-    my: "အပ်ငွေပမာဏ သတ်မှတ်ပေးပြီးရင် KBZPay၊ Wave၊ AYA Pay စတဲ့ app တွေနဲ့ MMQR ကနေ ဒီစာမျက်နှာမှာ ပေးနိုင်ပါတယ်။ အကူအညီလိုရင် WhatsApp သို့မဟုတ် Telegram ကနေ ဆက်သွယ်ပါ။",
   },
   bookingSummaryTitle: { en: "Trip Summary", my: "ခရီးအကျဉ်း" },
 

@@ -1,10 +1,11 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useId, useRef, useState, type FormEvent } from "react";
-import { MessageCircle, Send, X } from "lucide-react";
+import { useCallback, useEffect, useId, useRef, useState, type FormEvent } from "react";
+import { MessageCircle, RotateCcw, Send, X } from "lucide-react";
 import { useLocale } from "@/components/locale-provider";
 import { ApiError, askFaq } from "@/lib/api";
+import { useGuestSession } from "@/lib/auth";
 import { cn } from "@/lib/utils";
 
 type ChatMessage = {
@@ -12,9 +13,15 @@ type ChatMessage = {
   role: "user" | "assistant";
   text: string;
   href?: string | null;
+  topic?: string;
 };
 
 const OPEN_EVENT = "anviet-faq-open";
+/** Chat lives only in memory and is dropped after this much inactivity. */
+const IDLE_CLEAR_MS = 15 * 60_000;
+
+const TOPICS = ["faqChipVisa", "faqChipDeposit", "faqChipCancel"] as const;
+type Topic = (typeof TOPICS)[number];
 
 export function openFaqChat() {
   window.dispatchEvent(new Event(OPEN_EVENT));
@@ -46,6 +53,11 @@ export function FaqAskButton({
 
 export function FaqChat() {
   const { copy, tx, locale } = useLocale();
+  const { user } = useGuestSession();
+  const userId = user?.id ?? null;
+  const sessionRef = useRef(0);
+  const lastActiveRef = useRef(0);
+  const ownerRef = useRef<string | null>(null);
   const titleId = useId();
   const inputRef = useRef<HTMLInputElement>(null);
   const listRef = useRef<HTMLDivElement>(null);
@@ -55,6 +67,41 @@ export function FaqChat() {
   const [error, setError] = useState<string | null>(null);
   const [messages, setMessages] = useState<ChatMessage[]>([]);
   const [sheetHeight, setSheetHeight] = useState<string | null>(null);
+
+  const clearChat = useCallback(() => {
+    // Bumping the session makes any in-flight reply get ignored.
+    sessionRef.current += 1;
+    lastActiveRef.current = 0;
+    setMessages([]);
+    setDraft("");
+    setError(null);
+    setBusy(false);
+  }, []);
+
+  const hasChat = messages.length > 0 || draft.length > 0;
+
+  useEffect(() => {
+    if (!hasChat || busy) return;
+    const check = () => {
+      if (!lastActiveRef.current) lastActiveRef.current = Date.now();
+      const idle = Date.now() - lastActiveRef.current;
+      if (idle >= IDLE_CLEAR_MS) clearChat();
+      return idle;
+    };
+    const timer = window.setTimeout(check, Math.max(0, IDLE_CLEAR_MS - check()) + 50);
+    // Background tabs throttle timers, so re-check when the guest returns.
+    document.addEventListener("visibilitychange", check);
+    return () => {
+      window.clearTimeout(timer);
+      document.removeEventListener("visibilitychange", check);
+    };
+  }, [hasChat, busy, messages, draft, open, clearChat]);
+
+  useEffect(() => {
+    const previous = ownerRef.current;
+    ownerRef.current = userId;
+    if (previous && previous !== userId) clearChat();
+  }, [userId, clearChat]);
 
   useEffect(() => {
     const onOpen = () => setOpen(true);
@@ -104,25 +151,37 @@ export function FaqChat() {
     listRef.current?.scrollTo({ top: listRef.current.scrollHeight });
   }, [messages, busy, open]);
 
-  async function send(question: string) {
+  async function send(question: string, topic?: Topic) {
     const text = question.trim();
     if (!text || busy) return;
-    const userMessage: ChatMessage = { id: crypto.randomUUID(), role: "user", text };
+    const session = sessionRef.current;
+    const userMessage: ChatMessage = { id: crypto.randomUUID(), role: "user", text, topic };
     const history = messages.slice(-6).map((message) => ({ role: message.role, text: message.text }));
     setMessages((current) => [...current, userMessage]);
-    setDraft("");
+    if (!topic) setDraft("");
     setBusy(true);
     setError(null);
     try {
       const reply = await askFaq({ question: text, locale, history });
+      if (session !== sessionRef.current) return;
       setMessages((current) => [
         ...current,
         { id: crypto.randomUUID(), role: "assistant", text: reply.answer, href: reply.href },
       ]);
     } catch (err) {
+      if (session !== sessionRef.current) return;
+      // Let the guest pick the same topic again after a failure.
+      setMessages((current) =>
+        current.map((message) =>
+          message.id === userMessage.id ? { ...message, topic: undefined } : message,
+        ),
+      );
       setError(err instanceof ApiError ? err.message : tx(copy.faqFailed));
     } finally {
-      setBusy(false);
+      if (session === sessionRef.current) {
+        lastActiveRef.current = Date.now();
+        setBusy(false);
+      }
     }
   }
 
@@ -131,12 +190,7 @@ export function FaqChat() {
     void send(draft);
   }
 
-  const chips = [
-    tx(copy.faqChipVisa),
-    tx(copy.faqChipDeposit),
-    tx(copy.faqChipMmqr),
-    tx(copy.faqChipCancel),
-  ];
+  const topics = TOPICS.filter((topic) => !messages.some((message) => message.topic === topic));
 
   return (
     <>
@@ -175,32 +229,30 @@ export function FaqChat() {
                 </h2>
                 <p className="mt-0.5 text-xs leading-relaxed text-[var(--ink-soft)]">{tx(copy.faqHint)}</p>
               </div>
-              <button
-                type="button"
-                onClick={() => setOpen(false)}
-                aria-label={tx(copy.faqClose)}
-                className="flex size-8 shrink-0 items-center justify-center rounded-full text-[var(--ink-soft)] hover:bg-white"
-              >
-                <X className="size-4" aria-hidden />
-              </button>
+              <div className="flex shrink-0 items-center gap-1">
+                {messages.length > 0 ? (
+                  <button
+                    type="button"
+                    onClick={clearChat}
+                    aria-label={tx(copy.faqClear)}
+                    title={tx(copy.faqClear)}
+                    className="flex size-8 items-center justify-center rounded-full text-[var(--ink-soft)] hover:bg-white"
+                  >
+                    <RotateCcw className="size-4" aria-hidden />
+                  </button>
+                ) : null}
+                <button
+                  type="button"
+                  onClick={() => setOpen(false)}
+                  aria-label={tx(copy.faqClose)}
+                  className="flex size-8 items-center justify-center rounded-full text-[var(--ink-soft)] hover:bg-white"
+                >
+                  <X className="size-4" aria-hidden />
+                </button>
+              </div>
             </header>
 
             <div ref={listRef} className="min-h-0 flex-1 space-y-3 overflow-y-auto px-4 py-3">
-              {messages.length === 0 ? (
-                <div className="flex flex-wrap gap-2">
-                  {chips.map((chip) => (
-                    <button
-                      key={chip}
-                      type="button"
-                      disabled={busy}
-                      onClick={() => void send(chip)}
-                      className="rounded-full border border-[var(--jade)]/25 bg-white px-3 py-1.5 text-xs font-medium text-[var(--jade-deep)]"
-                    >
-                      {chip}
-                    </button>
-                  ))}
-                </div>
-              ) : null}
               {messages.map((message) => (
                 <div
                   key={message.id}
@@ -229,6 +281,25 @@ export function FaqChat() {
                   {error}
                 </p>
               ) : null}
+              {!busy && topics.length > 0 ? (
+                <div>
+                  {messages.length > 0 ? (
+                    <p className="mb-2 text-xs text-[var(--ink-soft)]">{tx(copy.faqMoreTopics)}</p>
+                  ) : null}
+                  <div className="flex flex-wrap gap-2">
+                    {topics.map((topic) => (
+                      <button
+                        key={topic}
+                        type="button"
+                        onClick={() => void send(tx(copy[topic]), topic)}
+                        className="rounded-full border border-[var(--jade)]/25 bg-white px-3 py-1.5 text-xs font-medium text-[var(--jade-deep)] hover:border-[var(--jade)]"
+                      >
+                        {tx(copy[topic])}
+                      </button>
+                    ))}
+                  </div>
+                </div>
+              ) : null}
             </div>
 
             <form onSubmit={onSubmit} className="border-t border-[var(--ink-soft)]/10 p-3 pb-[max(0.75rem,env(safe-area-inset-bottom))]">
@@ -236,7 +307,10 @@ export function FaqChat() {
                 <input
                   ref={inputRef}
                   value={draft}
-                  onChange={(event) => setDraft(event.target.value)}
+                  onChange={(event) => {
+                    lastActiveRef.current = Date.now();
+                    setDraft(event.target.value);
+                  }}
                   maxLength={500}
                   placeholder={tx(copy.faqPlaceholder)}
                   className="h-11 min-w-0 flex-1 rounded-full border border-[var(--ink-soft)]/15 bg-white px-4 text-sm text-[var(--ink)]"
@@ -250,6 +324,9 @@ export function FaqChat() {
                   <Send className="size-4" aria-hidden />
                 </button>
               </div>
+              <p className="mt-2 px-1 text-[11px] leading-snug text-[var(--ink-soft)]">
+                {tx(copy.faqPrivacy)}
+              </p>
             </form>
           </section>
         </div>

@@ -42,7 +42,7 @@ import {
   nightsBetween,
   rangesOverlap,
 } from "@/lib/dates";
-import { bookingConflictCopy } from "@/lib/booking-query";
+import { bookingConflictCopy, isBookingRuleError } from "@/lib/booking-query";
 import type { BookingTarget, ContactMethod } from "@/lib/types";
 import { clearPlanInquiry, readPlanInquiry } from "@/lib/plan-inquiry";
 import { cn } from "@/lib/utils";
@@ -210,11 +210,13 @@ function BookingFormFields({ onOwnQuery }: { onOwnQuery: (query: string) => void
     if (!planId || planApplied.current) return;
     planApplied.current = true;
     const planNotes = readPlanInquiry(planId).slice(0, NOTES_MAX);
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- syncs form state with its inputs
     if (planNotes) setForm((prev) => ({ ...prev, message: prev.message || planNotes }));
   }, [planId]);
 
   useEffect(() => {
     if (!user) {
+      // eslint-disable-next-line react-hooks/set-state-in-effect -- syncs form state with its inputs
       setRedemptions([]);
       setRedemptionId("");
       setTravelers([]);
@@ -384,7 +386,7 @@ function BookingFormFields({ onOwnQuery }: { onOwnQuery: (query: string) => void
         const code = error instanceof ApiError ? error.status : 0;
         const apiMessage = error instanceof ApiError ? error.message : "";
         setApiError(
-          tx(
+          isBookingRuleError(code, apiMessage) ? apiMessage : tx(
             code === 409
               ? bookingConflictCopy(apiMessage, {
                   datesUnavailable: copy.datesUnavailable,

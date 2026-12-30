@@ -12,7 +12,6 @@ import {
   CURRENCY_COOKIE,
   formatMoney,
   type DisplayCurrency,
-  parseDisplayCurrency,
 } from "@/lib/currency";
 import { useLocale } from "@/components/locale-provider";
 
@@ -26,9 +25,13 @@ const CurrencyContext = createContext<CurrencyContextValue | null>(null);
 
 export function CurrencyProvider({
   initialCurrency,
+  vndRate,
+  mmkRate,
   children,
 }: {
   initialCurrency: DisplayCurrency;
+  vndRate?: number;
+  mmkRate?: number;
   children: ReactNode;
 }) {
   const { locale } = useLocale();
@@ -40,8 +43,8 @@ export function CurrencyProvider({
   }, []);
 
   const formatPrice = useCallback(
-    (amountUsd: number) => formatMoney(amountUsd, currency, locale),
-    [currency, locale],
+    (amountUsd: number) => formatMoney(amountUsd, currency, locale, vndRate, mmkRate),
+    [currency, locale, vndRate, mmkRate],
   );
 
   const value = useMemo(

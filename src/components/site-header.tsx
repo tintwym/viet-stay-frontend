@@ -15,10 +15,12 @@ import { useLocale } from "@/components/locale-provider";
 import { avPageClass } from "@/components/page-container";
 import { useGuestSession } from "@/lib/auth";
 import { useSaved } from "@/lib/saved";
+import { useSiteConfig } from "@/components/site-config";
 import { cn } from "@/lib/utils";
 
 export function SiteHeader() {
   const { copy, tx } = useLocale();
+  const brand = useSiteConfig().siteName || copy.brandMark;
   const { saved } = useSaved();
   const { user } = useGuestSession();
   const { openAuth } = useAuthModal();
@@ -122,7 +124,7 @@ export function SiteHeader() {
         <div className="flex min-w-0 items-center gap-3 md:gap-5">
           <Link
             href="/"
-            aria-label={copy.brandMark}
+            aria-label={brand}
             className={cn(
               "inline-flex min-w-0 shrink-0 items-center gap-2 whitespace-nowrap font-[family-name:var(--font-display),family-name:var(--font-myanmar)] text-[1.35rem] leading-none tracking-tight md:text-[1.55rem]",
               solid ? "text-[var(--jade-deep)]" : "text-white drop-shadow-sm",
@@ -134,7 +136,7 @@ export function SiteHeader() {
               priority
               className={cn("shrink-0", !solid && "drop-shadow-sm")}
             />
-            <span className="hidden truncate min-[420px]:inline">{copy.brandMark}</span>
+            <span className="hidden truncate min-[420px]:inline">{brand}</span>
           </Link>
         </div>
 

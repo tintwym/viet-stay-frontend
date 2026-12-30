@@ -149,7 +149,7 @@ export const uiVi: Record<string, string> = {
   homeTrustReviewsCta: "Xem chỗ ở có đánh giá",
   homeTrustCancellationLink: "Chính sách hủy",
   homeTrustPaymentNote:
-    "Đặt cọc và thanh toán được sắp xếp sau khi chúng tôi xác nhận — không qua website này.",
+    "Gửi yêu cầu là miễn phí. Nếu chúng tôi yêu cầu đặt cọc, bạn thanh toán an toàn bằng thẻ qua Stripe.",
   priceBreakdownTitle: "Ước tính chi phí",
   priceBreakdownHint:
     "Ước tính khi gửi yêu cầu — không phải thanh toán trực tuyến.",
@@ -166,9 +166,6 @@ export const uiVi: Record<string, string> = {
   currencyMmk: "MMK",
   fxDisclaimer:
     "Tỷ giá VND và MMK chỉ mang tính tham khảo, không phải tỷ giá giao dịch trực tiếp.",
-  myanmarPayTitle: "Thanh toán từ Myanmar",
-  myanmarPayHint:
-    "Khi chúng tôi xác định số tiền đặt cọc, bạn có thể thanh toán tại đây bằng MMQR qua KBZPay, Wave, AYA Pay hoặc ứng dụng hỗ trợ khác. Cần hỗ trợ? Nhắn cho chúng tôi qua WhatsApp hoặc Telegram.",
   bookingSummaryTitle: "Tóm tắt chuyến đi",
   trustAria: "Cách hoạt động của yêu cầu",
   trustKicker: "Trước khi gửi",
@@ -386,7 +383,7 @@ export const uiVi: Record<string, string> = {
     "Lộ trình phổ biến: Yangon (RGN) → Bangkok hoặc Singapore → Đà Nẵng (DAD), hoặc qua Hà Nội / TP.HCM rồi bay nội địa ngắn.\n\nTừ DAD, Grab/taxi tới Mỹ Khê / Hải Châu thường 15–25 phút. Ghi số hiệu chuyến bay trong yêu cầu để chúng tôi gợi ý giờ nhận phòng hợp lý.\n\nĐến muộn: chọn chỗ gần sân bay hoặc nhờ chủ nhà đón có phí.",
   travelTipsMoneyTitle: "Tiền bạc khi đến nơi",
   travelTipsMoneyBody:
-    "Giá trên An Việt hiện bằng USD (có thể xem VND / MMK). Đặt cọc thẻ hoặc VietQR hiện trên liên kết báo giá khi chúng tôi yêu cầu.\n\nMuốn dùng KBZPay / Wave / AYA từ Myanmar? Nhắn WhatsApp hoặc Telegram kèm mã xác nhận — chúng tôi sẽ gửi các bước chuyển khoản.\n\nMang ít tiền mặt VND cho quán cà phê và Grab; ATM phổ biến ở Hải Châu và An Thượng.",
+    "Giá trên An Việt hiện bằng USD (có thể xem VND / MMK). Khi chúng tôi yêu cầu đặt cọc, bạn thanh toán bằng thẻ qua Stripe trên liên kết báo giá.\n\nMang ít tiền mặt VND cho quán cà phê và Grab; ATM phổ biến ở Hải Châu và An Thượng.",
   brand: "An Việt",
   planSupport:
     "Cho chúng tôi biết ngày, ngân sách và sở thích — nhận lịch trình Việt Nam theo từng ngày.",
@@ -461,13 +458,13 @@ export const uiVi: Record<string, string> = {
   legalUpdated: "Cập nhật lần cuối tháng 12 năm 2026. Chúng tôi đăng thay đổi trên trang này.",
   termsTitle: "Điều khoản dành cho khách",
   termsSupport:
-    "Hướng dẫn ngắn để dùng An Việt — yêu cầu, tài khoản và An Points — chưa thanh toán trên trang.",
+    "Hướng dẫn ngắn để dùng An Việt — yêu cầu, đặt cọc, tài khoản và An Points.",
   termsSecPurposeTitle: "An Việt là gì",
   termsSecPurposeBody:
     "An Việt giúp bạn khám phá tour Việt Nam và chỗ ở Đà Nẵng với lịch trình rõ theo ngày và quy trình gửi yêu cầu đơn giản. Chúng tôi là dịch vụ lập kế hoạch và điều phối cho khách — không phải cổng thanh toán trực tuyến.\n\nDanh sách, giá trên trang và lịch trình mẫu chỉ là hướng dẫn. Chuyến đi chỉ được xác nhận sau khi chúng tôi (và chủ nhà hoặc nhà điều hành, nếu có) thống nhất ngày, chỗ trống và bước tiếp theo qua email hoặc tin nhắn.",
   termsSecInquiryTitle: "Gửi yêu cầu",
   termsSecInquiryBody:
-    "Gửi yêu cầu là miễn phí. Bạn chia sẻ ngày, số khách và ghi chú; chúng tôi trả lời về chỗ trống, lựa chọn và cách tiếp tục — thường trong một ngày làm việc.\n\nKhi chúng tôi yêu cầu đặt cọc, bạn có thể thanh toán bằng thẻ bảo mật (khi được bật) hoặc chuyển khoản theo hướng dẫn trên đường dẫn báo giá. Chúng tôi cũng giải thích bước thanh toán qua email, điện thoại, WhatsApp hoặc Telegram. Bạn không bắt buộc phải đặt sau khi gửi yêu cầu.",
+    "Gửi yêu cầu là miễn phí. Bạn chia sẻ ngày, số khách và ghi chú; chúng tôi trả lời về chỗ trống, lựa chọn và cách tiếp tục — thường trong một ngày làm việc.\n\nKhi chúng tôi yêu cầu đặt cọc, bạn thanh toán bằng thẻ an toàn qua Stripe trên đường dẫn báo giá. Chúng tôi cũng giải thích bước thanh toán qua email, điện thoại, WhatsApp hoặc Telegram. Bạn không bắt buộc phải đặt sau khi gửi yêu cầu.",
   termsSecAccountTitle: "Tài khoản khách",
   termsSecAccountBody:
     "Tài khoản tùy chọn giúp bạn lưu chỗ ở và tour, xem lịch sử yêu cầu và theo dõi An Points. Hãy dùng thông tin liên hệ chính xác để chúng tôi và chủ nhà liên lạc được.\n\nGiữ mật khẩu riêng tư. Bạn chịu trách nhiệm về hoạt động trên tài khoản. Báo ngay nếu bạn nghĩ người khác đang truy cập.",

@@ -66,8 +66,7 @@ export function GuestSessionProvider({ children }: { children: ReactNode }) {
   const [user, setUser] = useState<GuestProfile | null>(null);
   const [loading, setLoading] = useState(true);
 
-  const refresh = useCallback(async () => {
-    setLoading(true);
+  const loadSession = useCallback(async () => {
     try {
       const profile = await fetchMe();
       setUser(profile);
@@ -83,10 +82,17 @@ export function GuestSessionProvider({ children }: { children: ReactNode }) {
     }
   }, []);
 
+  const refresh = useCallback(() => {
+    setLoading(true);
+    return loadSession();
+  }, [loadSession]);
+
   useEffect(() => {
+    // The token lives in browser storage, so it can only be read after hydration.
+    // eslint-disable-next-line react-hooks/set-state-in-effect
     setToken(readStoredToken());
-    void refresh();
-  }, [refresh]);
+    void loadSession();
+  }, [loadSession]);
 
   const login = useCallback(async (email: string, password: string) => {
     const result = await guestLogin({ email, password });

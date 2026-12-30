@@ -117,7 +117,13 @@ export const uiExtra = {
   },
   faqChipVisa: { en: "Visa", my: "ဗီဇာ", vi: "Visa" },
   faqChipDeposit: { en: "Deposit", my: "အပ်ငွေ", vi: "Đặt cọc" },
-  faqChipMmqr: { en: "MMQR", my: "MMQR", vi: "MMQR" },
   faqChipCancel: { en: "Cancel", my: "ပယ်ဖျက်", vi: "Hủy" },
   faqOpenPage: { en: "Open page", my: "စာမျက်နှာ ဖွင့်မယ်", vi: "Mở trang" },
+  faqMoreTopics: { en: "Ask about another topic", my: "တခြားအကြောင်း ဆက်မေးမယ်", vi: "Hỏi thêm chủ đề khác" },
+  faqClear: { en: "Clear chat", my: "စကားပြောခန်း ရှင်းမယ်", vi: "Xóa trò chuyện" },
+  faqPrivacy: {
+    en: "Chat clears after 15 idle minutes. Please don’t share passwords or payment details.",
+    my: "၁၅ မိနစ် မသုံးရင် စကားပြောခန်း အလိုအလျောက် ရှင်းသွားပါမယ်။ စကားဝှက်နဲ့ ငွေပေးချေမှု အချက်အလက် မမျှဝေပါနဲ့။",
+    vi: "Trò chuyện tự xóa sau 15 phút không dùng. Vui lòng không chia sẻ mật khẩu hay thông tin thanh toán.",
+  },
 } as const;

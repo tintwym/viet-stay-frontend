@@ -21,6 +21,7 @@ import {
 import { useLocale } from "@/components/locale-provider";
 import { avPageClass } from "@/components/page-container";
 import { CONTACT } from "@/lib/contact";
+import { useSiteConfig } from "@/components/site-config";
 import { cn } from "@/lib/utils";
 
 const EXPLORE_LINKS: {
@@ -50,6 +51,12 @@ const EXPLORE_LINKS: {
 
 export function SiteFooter() {
   const { copy, tx } = useLocale();
+  const config = useSiteConfig();
+  const brand = config.siteName || copy.brandMark;
+  const email = config.contactEmail || CONTACT.email;
+  const phone = config.contactPhone || CONTACT.phoneDisplay;
+  const phoneTel = config.contactPhone ? config.contactPhone.replace(/[^\d+]/g, "") : CONTACT.phoneTel;
+  const pages = (config.content ?? []).filter((page) => page.kind === "page");
 
   return (
     <footer className="mt-auto border-t border-[var(--jade)]/10 bg-[var(--jade-deep)] text-white">
@@ -62,10 +69,10 @@ export function SiteFooter() {
       >
         <div className="max-w-sm">
           <p className="font-[family-name:var(--font-display),family-name:var(--font-myanmar)] text-lg leading-none md:text-xl">
-            {copy.brandMark}
+            {brand}
           </p>
           <p className="mt-1.5 line-clamp-2 text-sm leading-snug text-white/75 md:mt-2 md:line-clamp-none md:leading-relaxed">
-            {tx(copy.footerTagline)}
+            {config.siteDescription || tx(copy.footerTagline)}
           </p>
         </div>
 
@@ -87,6 +94,16 @@ export function SiteFooter() {
                 <span className="leading-snug">{tx(copy[labelKey])}</span>
               </Link>
             ))}
+            {pages.map((page) => (
+              <Link
+                key={page.id}
+                href={`/pages/${page.id}`}
+                className="inline-flex min-h-8 items-center justify-center gap-1.5 rounded-md transition-colors hover:text-white md:justify-start md:gap-2"
+              >
+                <FileText className="size-3.5 shrink-0 text-[var(--lantern-on-dark)]" aria-hidden />
+                <span className="leading-snug">{page.title}</span>
+              </Link>
+            ))}
           </nav>
         </div>
 
@@ -101,14 +118,14 @@ export function SiteFooter() {
           <ul className="mt-3 space-y-3 text-[13px] text-white/85 md:mt-4 md:space-y-3.5 md:text-sm">
             <li className="flex items-center gap-2.5 md:gap-3">
               <Mail className="size-3.5 shrink-0 text-[var(--lantern-on-dark)] md:size-4" aria-hidden />
-              <a href={`mailto:${CONTACT.email}`} className="min-w-0 truncate hover:text-white">
-                {CONTACT.email}
+              <a href={`mailto:${email}`} className="min-w-0 truncate hover:text-white">
+                {email}
               </a>
             </li>
             <li className="flex flex-wrap items-center gap-x-2.5 gap-y-1">
               <Phone className="size-3.5 shrink-0 text-[var(--lantern-on-dark)] md:size-4" aria-hidden />
-              <a href={`tel:${CONTACT.phoneTel}`} className="hover:text-white">
-                {CONTACT.phoneDisplay}
+              <a href={`tel:${phoneTel}`} className="hover:text-white">
+                {phone}
               </a>
               <span className="text-white/35">·</span>
               <a
@@ -136,7 +153,7 @@ export function SiteFooter() {
             </li>
             <li className="flex items-start gap-2.5 md:gap-3">
               <MapPin className="mt-0.5 size-3.5 shrink-0 text-[var(--lantern-on-dark)] md:size-4" aria-hidden />
-              <p className="leading-relaxed">{tx(copy.footerAddressValue)}</p>
+              <p className="leading-relaxed">{config.contactAddress || tx(copy.footerAddressValue)}</p>
             </li>
             <li className="flex items-start gap-2.5 md:gap-3">
               <Clock className="mt-0.5 size-3.5 shrink-0 text-[var(--lantern-on-dark)] md:size-4" aria-hidden />
@@ -161,7 +178,7 @@ export function SiteFooter() {
           )}
         >
           <p>
-            © 2026 {copy.brandMark}. {tx(copy.footerRights)}
+            © 2026 {brand}. {tx(copy.footerRights)}
           </p>
           {/* Desktop only — terms/privacy/email already listed above on mobile */}
           <div className="hidden flex-wrap items-center gap-x-5 gap-y-2 md:flex">
@@ -171,8 +188,8 @@ export function SiteFooter() {
             <Link href="/privacy" className="hover:text-white">
               {tx(copy.footerPrivacy)}
             </Link>
-            <a href={`mailto:${CONTACT.email}`} className="hover:text-white">
-              {CONTACT.email}
+            <a href={`mailto:${email}`} className="hover:text-white">
+              {email}
             </a>
           </div>
         </div>
