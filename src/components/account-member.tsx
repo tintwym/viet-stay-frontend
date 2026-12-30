@@ -6,6 +6,7 @@ import { useLocale } from "@/components/locale-provider";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import {
   fetchMyCredits,
   fetchMyLoyalty,
@@ -17,6 +18,8 @@ import type {
   LoyaltyStatus,
   PaymentCredit,
 } from "@/lib/types";
+
+const CURRENCIES = ["USD", "VND", "MMK"].map((c) => ({ value: c, label: c }));
 
 export function AccountMember() {
   const { copy, tx } = useLocale();
@@ -189,16 +192,24 @@ export function AccountMember() {
           </div>
           <div>
             <Label htmlFor="currency">{tx(copy.currencyLabel)}</Label>
-            <select
-              id="currency"
+            <Select
+              items={CURRENCIES}
               value={currency}
-              onChange={(e) => setCurrency(e.target.value)}
-              className="mt-1.5 w-full rounded-xl border border-[var(--ink-soft)]/20 bg-white px-3 py-2 text-sm"
+              onValueChange={(value) => {
+                if (value != null) setCurrency(value);
+              }}
             >
-              <option value="USD">USD</option>
-              <option value="VND">VND</option>
-              <option value="MMK">MMK</option>
-            </select>
+              <SelectTrigger id="currency" className="mt-1.5">
+                <SelectValue />
+              </SelectTrigger>
+              <SelectContent>
+                {CURRENCIES.map((c) => (
+                  <SelectItem key={c.value} value={c.value}>
+                    {c.label}
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
           </div>
           <div className="sm:col-span-2">
             <Label htmlFor="neighborhood">{tx(copy.accountPrefsNeighborhood)}</Label>
