@@ -4,8 +4,10 @@ import type { BookingTarget, Homestay, Tour, TravelPackage } from "@/lib/types";
 const API_URL =
   process.env.NEXT_PUBLIC_API_URL?.replace(/\/$/, "") ?? "http://localhost:4851";
 
-async function getJson<T>(path: string, timeoutMs = 6_500): Promise<T | null> {
-  const delays = [0, 900];
+const CATALOG_TIMEOUT_MS = API_URL.includes("onrender.com") ? 90_000 : 6_500;
+
+async function getJson<T>(path: string, timeoutMs = CATALOG_TIMEOUT_MS): Promise<T | null> {
+  const delays = API_URL.includes("onrender.com") ? [0, 900, 1_800] : [0, 900];
   for (let attempt = 0; attempt < delays.length; attempt++) {
     if (delays[attempt] > 0) {
       await new Promise((resolve) => setTimeout(resolve, delays[attempt]));

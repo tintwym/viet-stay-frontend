@@ -1,6 +1,7 @@
 import { ApiError } from "@/lib/api-error";
 
 const DEFAULT_TIMEOUT_MS = 12_000;
+const RENDER_TIMEOUT_MS = 90_000;
 const RETRY_DELAYS_MS = [0, 700, 1_400];
 
 function sleep(ms: number) {
@@ -18,12 +19,16 @@ function isWakeRetryable(error: unknown): boolean {
     return error.status === 502 || error.status === 503 || error.status === 504;
   }
   if (error instanceof DOMException && error.name === "AbortError") {
-    return false;
+    return true;
   }
   if (error instanceof Error && error.name === "TimeoutError") {
-    return false;
+    return true;
   }
   return true;
+}
+
+function requestSignal(callerSignal: AbortSignal | null | undefined, timeoutMs: number) {
+  return callerSignal ?? AbortSignal.timeout(timeoutMs);
 }
 
 /** Guest catalog fetch with timeout + short retries (cold Render wake). */
@@ -39,7 +44,7 @@ export async function fetchGuestJson<T>(
   const allowWakeRetries =
     onRender && method === "GET" && callerSignal == null;
   const attempts = allowWakeRetries ? RETRY_DELAYS_MS.length : 1;
-  const signal = callerSignal ?? AbortSignal.timeout(DEFAULT_TIMEOUT_MS);
+  const timeoutMs = onRender ? RENDER_TIMEOUT_MS : DEFAULT_TIMEOUT_MS;
   const { signal: _ignored, ...rest } = init;
   let lastError: unknown;
 
@@ -50,7 +55,7 @@ export async function fetchGuestJson<T>(
     try {
       const response = await fetch(url, {
         ...rest,
-        signal,
+        signal: requestSignal(callerSignal, timeoutMs),
       });
       if (!response.ok) {
         const body = await response.text();
